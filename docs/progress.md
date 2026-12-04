@@ -147,8 +147,8 @@
 - `.gitignore`に`.env`・秘密鍵形式・依存物・ビルド生成物の除外を確認/追加。秘密鍵/API tokenらしい値のパターンスキャンは該当なし。個人メールはコミットに使わず、GitHub noreplyを使用。
 - WDIはData Catalog上でCC BY 4.0とWorld Bank追加条件を表示。属性・元提供者を各値に保持し、個別権利表示が異なる値は配布停止する既存ルールを維持。コード/リポジトリのライセンスは未選定のため注意書きを維持。
 - リポジトリ: `https://github.com/aqua2848/abundance-observatory`。Pages build_type=workflow、HTTPS有効。公開URL: `https://aqua2848.github.io/abundance-observatory/`。
-- 初回コミット`d896b1bbb862337762e9bb1615a1186cf0bced1b`をpush。push起点のCIとPages build/deployは成功。
-- 手動Deploy workflowもworkflow_dispatchから成功（run `47337427101`）。
+- 初回コミット`d896b1bbb862337762e9bb1615a1186cf0bced1b`と公開後確認用のfollow-up commit`7d5c8a067301f7e7a448ecb8f3d703556059e69f`をpush。両コミット起点のCIとPages build/deployは成功。
+- 手動Deploy workflowもworkflow_dispatchから成功（run `47337427101`）。公開ページ再確認でHTMLとroot再読込はHTTP 200。
 
 ### 動作・運用確認
 
