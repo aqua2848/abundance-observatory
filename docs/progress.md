@@ -315,6 +315,6 @@
 
 - 最終CIでPython lint/33 tests/schema/milestone/snapshot検証、およびFrontend lint/typecheck/Vitest/buildが成功。ローカルNode 18ではVite build/Vitestの`node:util.styleText`要件を満たせず、GitHub Actions Node 24の実行結果を最終判定に使用した。ローカルfrontend lint/typecheckは成功。
 - 新しいIRENA 2025指標を含む最終公開サイトでブラウザー検査済み。Pages公開URLは`https://aqua2848.github.io/abundance-observatory/`。Artifactsは一時保存で、2026-12-11に期限切れ。
-- GitHub connectorを通じて`main`へcommit/pushした。ローカル`gh auth status`の資格情報は無効で、workspaceの`.git`も書込不可のため、GitHub APIのGit Data経由でcommit objectを作成し、fast-forward ref更新した。最新リモートSHAは`d1a8608f89a42320c370ee1706ce94e3f7f0df05`。
+- GitHub connectorを通じて`main`へcommit/pushした。ローカル`gh auth status`の資格情報は無効で、workspaceの`.git`も書込不可のため、GitHub APIのGit Data経由でcommit objectを作成し、fast-forward ref更新した。Phase実装commitは`d1a8608f89a42320c370ee1706ce94e3f7f0df05`で、後続にこの進捗記録の更新commitを追加。
 - weekly candidate workflowはschedule/dispatch専用でpushでは動かず、現接続からworkflow_dispatchが提供されていないため今回fresh live dry-runは未実施。保持した旧queueのoffline再表示のみ。Issue作成・正式マイルストーン承認はいずれも0件。候補10件の内容を最終報告に明記し、live取得結果ではないことを各件に付す。
 - ATIおよび3軸スコアは算出不可。Phase 4編集レビュー待ち状態、Phase 4完了条件、既存pending_review状態を維持。Phase 5は未着手。
