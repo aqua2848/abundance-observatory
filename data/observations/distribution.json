@@ -18,5 +18,25 @@
     "is_demo": false,
     "revision": 1,
     "notes": "World Bank PIPの日本最新値。観測年2020。基礎調査・系列定義は各国/収録年で異なり、所得概念や税・移転の比較に制約がある。2020年より新しい値は当該系列で確認できず、補間しない。"
+  },
+  {
+    "observation_id": "gini_index:JPN:2020:r2",
+    "indicator_id": "gini_index",
+    "region": "JPN",
+    "observation_period": "2020",
+    "value": 32.3,
+    "unit": "Gini index (0–100)",
+    "published_at": null,
+    "retrieved_at": "2026-12-04T16:49:10.544474Z",
+    "source_id": "world_bank_pip_gini",
+    "source_url": "https://api.worldbank.org/v2/country/JPN/indicator/SI.POV.GINI?format=json",
+    "source_organization": "World Bank, Poverty and Inequality Platform. Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database. For more information and methodology, please see http://pip.worldbank.org., World Bank (WB), uri: http://pip.worldbank.org, note: Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database.",
+    "source_license": "CC BY 4.0 with World Bank dataset additional terms",
+    "source_last_updated": "2026-11-11",
+    "status": "observed",
+    "verification_status": "reported",
+    "is_demo": false,
+    "revision": 2,
+    "notes": "World Bank WDI reported observation. Attribution: The World Bank: World Development Indicators: World Bank, Poverty and Inequality Platform. Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database. For more information and methodology, please see http://pip.worldbank.org., World Bank (WB), uri: http://pip.worldbank.org, note: Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database.. Retrieved via the Indicators API; displayed without score normalization."
   }
 ]
