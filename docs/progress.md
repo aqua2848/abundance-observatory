@@ -374,3 +374,30 @@
 - Pages run `47376146717`はbuild/deploy両jobが成功。実公開サイトを対象としたPlaywright run `47376346662`も成功。1440/768/390pxの初期表示はそれぞれ2115/1457/1398ms、document scrollWidthは各viewportと一致、グラフ各2個、console error 0、failed request 0。3画面幅のスクリーンショットArtifact `15861669229`（約5.77MB、7日で期限切れ）を保存。
 - 公開サイトの幅3種ブラウザー検証とPages反映を確認したため、Phase 4.8の実装・検証は完了。ローカルDNS制約によるCPI/Giniの新規live収集、fresh milestone source dry-run、およびPhase 4.6報告72件から保持queue62件への完全な来歴復元は未解決のまま継続管理し、成功済みとして扱わない。Actions実行履歴はdashboardへ連携されず「未連携」のまま表示する。
 - Phase 5の判定は保留。fresh digest live dry-runと候補履歴の整合、およびCPI/Gini collectorのGitHub-hosted runner上での初回成功を確認してから移行条件を再判定する。手動更新期限台帳、leading/outcome分類、欠損・鮮度表示、基本生活労働時間の方法論案、未観測理由、CI/CDと公開サイト表示は整備済み。Phase 4の編集レビュー待ち・完了条件・既存pending_reviewは変更せず、Issue作成・正式承認・ATI/到達年の算出も行っていない。
+
+
+## 2026-12-05 — Phase 4.8 最終受入検証
+
+### Fresh milestone dry-run
+
+- GitHub Actions run [47379942084](https://github.com/aqua2848/abundance-observatory/actions/runs/47379942084)は2026-12-04 16:47:43 UTC（2026-12-05 01:47:43 JST）開始。collect成功、create-issuesはskip。report取得時刻は16:48:00 UTC、Artifact [15863723001](https://github.com/aqua2848/abundance-observatory/actions/runs/47379942084/artifacts/15863723001)にreport.jsonとqueue.jsonを90日保存。
+- 情報源6件はすべてstatus=ok: METR 0、Crossref 0、ClinicalTrials.gov 20、DOE RSS 0、arXiv 20、PubMed 0。エラー0。取得40件の候補IDはすべて前回queue IDと一致し、ID追加0。前回Artifact [15849569145](https://github.com/aqua2848/abundance-observatory/actions/runs/47352359614/artifacts/15849569145)の72 IDsと今回72 IDsを比較し、ID追加0/削除0。40レコードにメタデータ・分類・取得時刻等の差分があり32レコードは不変。レビュー状態変更0、既存Issue一致0。
+- quarantine: 将来日20、初回発見時点で古い候補12。最終queue 72件（ClinicalTrials 20、arXiv 20、PubMed 20、Crossref 12）、領域health 40/science 32。digest eligible 40件（ClinicalTrials 20、arXiv 20）、importance unknown 40件、high/medium/low各0。最大10件を選択、30件を繰越し、優先表示は最大3件。Issue作成0、milestone公開0。
+- digest優先10件はすべてClinicalTrials.gov登録メタデータ（health/unknown）。source_dateは全件null、date typeはregistry_first_post_date、event_date/planned_dateなし。確認済み事実はタイトル・登録ID・登録状態等のメタデータのみ。本文、試験結果、有効性、独立検証、実用化、社会的影響は未確認。優先3件はレビューリスト先頭3件で、確証やhigh importanceによる選定ではない。候補はrun Artifactを参照。
+- レポート直前時点のローカル保持queueは62件だったが、前回成功Actions Artifactと今回Artifactはいずれも72件。workflow Artifact chain内の72→72連続性は確認した一方、ローカル62件との差が生じた経路は復元できず、既知の履歴不整合として継続管理する。候補の推測復元・削除なし。
+
+### CPI・Gini実環境run
+
+- [Update technology and Japan labour observations run 47380109015](https://github.com/aqua2848/abundance-observatory/actions/runs/47380109015)は全体successだが、CPI stepは失敗。CSVの取得後に`CPI CSV has no recognizable monthly-period header`となった。continue-on-errorによりworkflow全体のsuccessとcollector失敗を区別する。collectorは保存処理前に終了しCPI既存5件を保持。CPIの更新・snapshot・commitなし。METRは0件、厚労省は4観測を保存し、commit `5cdba723f4f0a8579b4c44609fcea3784927f55a`で労働データ更新。
+- [Update WDI observations run 47380147403](https://github.com/aqua2848/abundance-observatory/actions/runs/47380147403)の診断ではWorld Bank APIのIPv4 HTTP 200、DNS/TCP/TLS成功、redirectなし。IPv6接続は利用不可。WDIは逐次6 requestすべてHTTP 200、9観測取得/revision追加0。Giniは1観測を取得し、観測年2020・値32.3の上流metadata変更をrevision 2（source last updated 2026-11-11）として追加。Observation SchemaはWDI9/Gini2件で成功。
+- snapshotは2026-12の既存ID `62899d2b0f8e57368cba1e24`を再利用し、新規追加なし。7 snapshotを検証。Gini provenance/revision差分のみをcommit `d2d1c9ec886c8123bcc0e692a518006b296073a2`でpush。不要なWDI更新・snapshot・空commitなし。
+- [Pages deploy run 47380256950](https://github.com/aqua2848/abundance-observatory/actions/runs/47380256950) build/deploy成功。公開URLはHTTP 200。公開JSON `data/observations/distribution.json`はHTTP 200でGini revision 2を返し、`japan_cost_of_living.json`もHTTP 200で既存CPI5系列・2026-10を返した。データcommit後のPlaywrightは未実行のため、HTTP asset確認とブラウザー確認を区別する。
+
+### 候補履歴・運用・テスト
+
+- 安定candidate IDと前回Artifact復元を確認し、今回の候補消失は0。Artifactは90日保持。report自体にはbefore/after差分台帳がなく、現在のdeltaはArtifact比較で復元した。将来のrunでは前回数、新規ID、重複、隔離、状態変更、削除、最終数を記録し、意図しない削除時は処理を止める。
+- [docs/operator-guide.md](operator-guide.md)を追加。通常確認の月30分はdashboard/Actions約10分、週次digest約5分×4を想定。13の手動指標すべての確認・更新を月30分で処理できる運用には未達で、値更新がある月は超過する。
+- Ruff成功、pytest 43件成功。MVP/WDI/CPI/Gini observation、milestone、snapshot CLI・7 snapshot schema検証成功。異常系データ保持テストもpass。
+- Frontend lint/typecheck成功。ローカルNode18ではVitest/buildが`node:util.styleText`をimportできず起動前に失敗。直近のNode24 CI [47376801918](https://github.com/aqua2848/abundance-observatory/actions/runs/47376801918)はVitest/buildを含め成功。公開サイトの最新データJSONはHTTP確認したが、その後のPlaywright画面確認は未確認。
+- Phase 5評価: 継続取得WARNING、CPI実環境FAIL（collector形式エラー）、Gini PASS、fresh milestone PASS、週次digest PASS、候補履歴WARNING、未承認情報の公開防止PASS、既存データ保護PASS、手動期限管理PASS、CI/CD PASS、公開サイトWARNING（JSON公開確認済、最新データ後のbrowser未確認）、運用手順PASS。
+- Phase 5は保留。現在の運用に直接影響する課題はCPI公式CSVの期間列解析。ローカル62対Artifact72の差は履歴上の不整合だが、Actions Artifact chainは72件を維持。Phase 4編集レビュー待ち・完了条件・既存pending_reviewを維持し、Issue作成・正式承認・ATI算出・Phase 5着手なし。
