@@ -53,13 +53,19 @@ jobs:
           assert all(item['signal_role'] in {'leading','outcome','contextual'} and item['signal_role_reason'] for item in data['indicators'])
           assert all(item['score_eligible'] is False for item in data['indicators'])
           PY
+      - name: Generate and validate append-only monthly snapshots
+        run: |
+          uv run python -m pipeline.snapshot
+          for snapshot in data/snapshots/*.json; do
+            uv run python -m pipeline.snapshot_check schemas/snapshot.schema.json "$snapshot"
+          done
       - name: Commit and redeploy only when public data changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/observations/metr_time_horizons.json data/observations/japan_labor.json data/observations/japan_cost_of_living.json
+          git add data/observations/metr_time_horizons.json data/observations/japan_labor.json data/observations/japan_cost_of_living.json data/snapshots/
           if git diff --cached --quiet; then
             echo 'No source changes; no commit or deploy.'
             exit 0

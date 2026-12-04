@@ -248,3 +248,15 @@ Phase 1では外部API・秘密情報・公開リポジトリを必要としな�
 - [Crossref access and authentication](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication)
 - [METR public analysis repository](https://github.com/METR/eval-analysis-public)
 - [METR time horizons and methodology overview](https://epoch.ai/benchmarks/metr-time-horizons)
+
+### Phase 5 — 充足社会移行仮説・評価方法論
+
+**目的:** ATI算出より先に、7つの移行仮説について支持・反証・不足を比較可能な形で記録する。既存3軸・10領域は維持し、仮説は追加レイヤーとする。
+
+**順序:** (1) CPI official CSV parserの実データ形式修正と回帰fixture、(2) 仮説・証拠関係をデータ辞書とSchemaに定義、(3) 評価状態/証拠強度/鮮度/比較可能性/coverage/review状態、(4) 初回の未レビュー評価snapshot、(5) 仮説評価・条件付きシナリオ・ボトルネック画面、(6) H6実測不可の理由表示、(7) テストとPages確認。
+
+**判定の制約:** 観測不足を停滞としない。進展/停滞/逆行には指標別の事前基準と比較可能な複数時点を要する。`mixed`には支持・反証双方を必要とする。未承認マイルストーンは使用しない。ATI/将来確率/到達年は算出しない。
+
+**完了条件:** CPI実CSVの取得・正規化・品質検証がActionsで成功するか、未完了理由を明記していること。7仮説のSchema/辞書対応が検証され、初回評価がpending_reviewで履歴保護されること。公開画面で状態・限界・条件付きscenarioとH6算出不可が分かること。既存の3軸/10領域、Phase 4編集レビュー条件、pending_review milestoneが維持され、CI/CDが成功すること。
+
+**Phase 6案（未承認）:** 独立レビュー後、比較可能な成果系列の拡充、仮説評価の複数地域/月次実運用、因果識別に必要な設計の検討、手動運用コストの削減を候補とする。Phase 5完了とユーザー承認まで着手しない。

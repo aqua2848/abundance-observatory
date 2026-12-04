@@ -5,7 +5,6 @@ from __future__ import annotations
 import csv
 import io
 import json
-import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -19,12 +18,14 @@ from pipeline.models import Observation
 CSV_URL = "https://www.stat.go.jp/data/cpi/2025/csv/zmi2025aa.csv"
 OUTPUT = Path("data/observations/japan_cost_of_living.json")
 LICENSE = "総務省統計局の公開統計。PDL1.0。引用時に出典を表示。"
+# The official monthly time-series CSV is a wide item-by-column table.  These
+# stable official group codes identify the five series independently of labels.
 CATEGORIES = {
-    "食料": ("cpi_food", "食料"),
-    "住居": ("cpi_housing", "住居"),
-    "光熱・水道": ("cpi_utilities", "光熱・水道"),
-    "保健医療": ("cpi_health", "保健医療"),
-    "交通・通信": ("cpi_transport_communications", "交通・通信"),
+    "0002": ("cpi_food", "食料"),
+    "0045": ("cpi_housing", "住居"),
+    "0054": ("cpi_utilities", "光熱・水道"),
+    "0107": ("cpi_health", "保健医療"),
+    "0111": ("cpi_transport_communications", "交通・通信"),
 }
 
 
@@ -41,13 +42,10 @@ def get(url: str = CSV_URL) -> bytes:
 
 def _period(value: str) -> str | None:
     text = value.strip()
-    match = re.search(r"(20\d{2})\s*(?:年|[-/])\s*(\d{1,2})\s*月?", text)
-    if not match:
-        match = re.fullmatch(r"(20\d{2})[-/](\d{1,2})", text)
-    if not match:
+    if len(text) != 6 or not text.isascii() or not text.isdigit():
         return None
-    year, month = int(match.group(1)), int(match.group(2))
-    return f"{year:04d}-{month:02d}" if 1 <= month <= 12 else None
+    year, month = int(text[:4]), int(text[4:])
+    return f"{year:04d}-{month:02d}" if year >= 2025 and 1 <= month <= 12 else None
 
 
 def normalize(payload: bytes, retrieved_at: str | None = None) -> list[Observation]:
@@ -56,35 +54,44 @@ def normalize(payload: bytes, retrieved_at: str | None = None) -> list[Observati
     except UnicodeDecodeError:
         text = payload.decode("cp932")
     rows = list(csv.reader(io.StringIO(text)))
-    header_index = max(
-        (index for index, row in enumerate(rows)
-         if sum(_period(cell) is not None for cell in row) >= 3),
-        key=lambda index: sum(_period(cell) is not None for cell in rows[index]),
-        default=-1,
-    )
-    if header_index < 0:
-        raise ValueError("CPI CSV has no recognizable monthly-period header")
-    header = rows[header_index]
-    period_columns = [(index, _period(cell)) for index, cell in enumerate(header)]
-    period_columns = [(index, period) for index, period in period_columns if period]
-    found: dict[str, dict[str, float]] = {}
-    for row in rows[header_index + 1:]:
-        labels = {re.sub(r"\s+", "", cell) for cell in row[:4]}
-        for label, (indicator_id, _) in CATEGORIES.items():
-            if label not in labels:
+    if len(rows) < 7 or not rows[0] or rows[0][0].strip() != "類・品目":
+        raise ValueError("CPI CSV does not match official 2025-base monthly table header")
+    if len(rows[2]) < 2 or rows[2][0].strip() != "類・品目符号(Group/Item code)":
+        raise ValueError("CPI CSV is missing the official Group/Item code row")
+
+    item_codes = rows[2]
+    columns: dict[str, int] = {}
+    for code in CATEGORIES:
+        matches = [index for index, value in enumerate(item_codes) if value.strip() == code]
+        if len(matches) != 1:
+            raise ValueError(
+                f"CPI CSV must contain one official group code {code}; found {len(matches)}"
+            )
+        columns[code] = matches[0]
+
+    found: dict[str, dict[str, float]] = {indicator: {} for indicator, _ in CATEGORIES.values()}
+    for row in rows[6:]:
+        if not row:
+            continue
+        period = _period(row[0])
+        if not period:
+            continue
+        for code, (indicator_id, _) in CATEGORIES.items():
+            column = columns[code]
+            if column >= len(row):
+                raise ValueError(f"CPI row {period} is shorter than required group code {code}")
+            value_text = row[column].strip().replace(",", "")
+            if not value_text:
                 continue
-            values = found.setdefault(indicator_id, {})
-            for column, period in period_columns:
-                if column >= len(row) or period is None:
-                    continue
-                value_text = row[column].strip().replace(",", "")
-                try:
-                    value = float(value_text)
-                except ValueError:
-                    continue
-                if not 0 < value < 1000:
-                    raise ValueError(f"implausible CPI index for {indicator_id}/{period}: {value}")
-                values[period] = value
+            try:
+                value = float(value_text)
+            except ValueError as error:
+                raise ValueError(
+                    f"invalid CPI value for {indicator_id}/{period}: {value_text}"
+                ) from error
+            if not 0 < value < 1000:
+                raise ValueError(f"implausible CPI index for {indicator_id}/{period}: {value}")
+            found[indicator_id][period] = value
     expected = {indicator for indicator, _ in CATEGORIES.values()}
     missing = sorted(indicator for indicator in expected if not found.get(indicator))
     if missing:

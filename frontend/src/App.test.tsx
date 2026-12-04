@@ -38,11 +38,20 @@ const demoMilestones = [{
 
 const demoMetr = [{ observation_id: 'metr:fixture', model_name: 'fixture-model', model_alias: 'fixture-model', model_release_date: '2026-09-01', evaluation_date: null, benchmark_name: 'METR-Horizon-v1.1', benchmark_version: '1.1', success_probability: 0.5, horizon_hours: 1.5, confidence_interval_hours: { low: 1, high: 2 }, evaluation_tasks: null, execution_environment: null, tasks_version: 'fixture', scaffolds: [], source_url: 'https://metr.org/time-horizons/', retrieved_at: '2026-12-04T00:00:00Z', revision: 1, status: 'observed' }]
 const demoJapanLabor = [{ observation_id: 'real_wage_yoy:JPN:2026-09:final', indicator_id: 'real_wage_yoy', region: 'JPN', observation_period: '2026-09', value: 2, revision: 1, unit: '%', retrieved_at: '2026-12-04T00:00:00Z', published_at: '2026-11-25', source_url: 'https://example.org/labor', source_organization: 'MHLW', source_license: 'PDL1.0', source_last_updated: null, status: 'observed', statistical_release_status: 'final' }]
+const hypothesisFixture = { hypotheses: [
+  { id: 'H1', name: '知的労働の供給制約が緩和される', description: 'fixture', relevance: 'fixture', supporting_observations: ['support pattern'], contrary_observations: ['counter pattern'], needed_indicators: ['AI capability'], indicator_links: [{ indicator_id: 'metr_time_horizon', evidence_relation: 'direct', reason: 'benchmark only' }], related_milestones: [], hypothesis_relations: 'not causal', evaluation_conditions: 'fixture', current_limits: 'fixture' },
+  { id: 'H7', name: '生活と雇用の結びつきが弱くなる', description: 'fixture', relevance: 'fixture', supporting_observations: [], contrary_observations: [], needed_indicators: ['income support'], indicator_links: [{ indicator_id: 'electricity_access', evidence_relation: 'indirect', reason: 'access only' }], related_milestones: [], hypothesis_relations: 'not causal', evaluation_conditions: 'fixture', current_limits: 'fixture' },
+] }
+const assessmentFixture = { assessments: [
+  { target_month: '2026-12', hypothesis_id: 'H1', state: 'mixed', evidence_strength: 'low', data_freshness: 'fresh', observation_period: '2025-2026', comparability: 'partially_comparable', indicator_coverage: { available: 1, required: 2, status: 'partial_or_unavailable' }, rationale: 'support and counterevidence coexist', supporting_evidence: ['support item'], contrary_evidence: ['counter item'], unknowns: ['task evaluation missing'], used_observation_snapshot_ids: [], approved_milestone_ids: [], methodology_version: '0.1.0', evaluated_at: '2026-12-05T00:00:00Z', review_status: 'pending_review' },
+  { target_month: '2026-12', hypothesis_id: 'H7', state: 'insufficient_evidence', evidence_strength: 'none', data_freshness: 'unknown', observation_period: null, comparability: 'insufficient', indicator_coverage: { available: 1, required: 4, status: 'partial_or_unavailable' }, rationale: 'not enough', supporting_evidence: [], contrary_evidence: [], unknowns: ['income support missing'], used_observation_snapshot_ids: [], approved_milestone_ids: [], methodology_version: '0.1.0', evaluated_at: '2026-12-05T00:00:00Z', review_status: 'pending_review' },
+] }
+const scenarioFixture = { scenarios: [] }
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve({
     ok: true,
-    json: async () => url.includes('manual_update_registry') ? { indicators: [] } : url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : url.includes('metr_time_horizons') ? demoMetr : url.includes('japan_labor') ? demoJapanLabor : url.includes('inference_prices') ? { records: [] } : /energy_costs|robotics|japan_cost_of_living|distribution/.test(url) ? [] : demoApiRecords,
+    json: async () => url.includes('manual_update_registry') ? { indicators: [] } : url.includes('hypotheses.json') ? hypothesisFixture : url.includes('hypothesis_assessments') ? assessmentFixture : url.includes('scenarios.json') ? scenarioFixture : url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : url.includes('metr_time_horizons') ? demoMetr : url.includes('japan_labor') ? demoJapanLabor : url.includes('inference_prices') ? { records: [] } : /energy_costs|robotics|japan_cost_of_living|distribution/.test(url) ? [] : demoApiRecords,
   })))
 })
 
@@ -105,6 +114,21 @@ describe('Abundance Observatory MVP', () => {
     expect(screen.getByText(/関連付けは達成の証拠を意味しません/)).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('方向で絞り込み'), { target: { value: 'regression' } })
     expect(screen.getByText(/この条件に一致する記録はありません/)).toBeInTheDocument()
+  })
+
+  it('shows hypothesis assessment as insufficient evidence and separates scenario data', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: '移行仮説' }))
+    expect(await screen.findByRole('heading', { name: '生活と雇用の結びつきが弱くなる' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '知的労働の供給制約が緩和される' })).toBeInTheDocument()
+    expect(screen.getByText('観測不足')).toBeInTheDocument()
+    expect(screen.getByText('混在')).toBeInTheDocument()
+    expect(screen.getByText(/fixture-model · 1.5 h · TH1.1/)).toBeInTheDocument()
+    expect(screen.getByText('support pattern')).toBeInTheDocument()
+    expect(screen.getByText('support item')).toBeInTheDocument()
+    expect(screen.getByText('counter item')).toBeInTheDocument()
+    expect(screen.getByText(/未承認マイルストーンは評価根拠に使用していません/)).toBeInTheDocument()
+    expect(screen.getByText('実測値は算出不可')).toBeInTheDocument()
   })
 
   it('switches the region and color theme accessibly', () => {

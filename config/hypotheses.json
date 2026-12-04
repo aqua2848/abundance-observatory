@@ -1,0 +1,340 @@
+{
+  "methodology_version": "0.1.0",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "name": "知的労働の供給制約が緩和される",
+      "description": "AIが多様な知的タスクを許容品質・費用で遂行し、必要な人間の介入が減る。",
+      "relevance": "知的能力の拡張は、知識・サービス供給への制約を緩め得るが、実利用や社会的便益を単独では示さない。",
+      "supporting_observations": [
+        "評価方式と対象タスクが安定した複数時点で能力・成功率が上がり、独立評価でも再現される。",
+        "実業務で同等品質の完了費用や人間の監督時間が下がる。"
+      ],
+      "contrary_observations": [
+        "適切な評価条件下で能力が停滞・低下する。",
+        "実運用で品質、安全性、介入負担または完了費用が改善しない。"
+      ],
+      "needed_indicators": [
+        "metr_time_horizon",
+        "ai_inference_token_price",
+        "AI能力評価",
+        "実務遂行能力",
+        "同等品質タスク完了コスト",
+        "人間の介入時間"
+      ],
+      "indicator_links": [
+        {
+          "indicator_id": "metr_time_horizon",
+          "evidence_relation": "direct",
+          "reason": "特定の人間タスク時間に対するベンチマーク成功能力を直接測るが、一般的知的労働の供給量には外挿しない。"
+        },
+        {
+          "indicator_id": "ai_inference_token_price",
+          "evidence_relation": "indirect",
+          "reason": "価格表上の単価であり、能力・品質・完了タスク当たりの費用を直接表さない。"
+        }
+      ],
+      "related_milestones": [
+        "AI研究、ソフトウェア開発能力、独立検証済み科学成果"
+      ],
+      "hypothesis_relations": "H4への入力となり得る。H5/H6への波及は別途検証する。",
+      "evaluation_conditions": "ベンチマーク版・タスク分布・scaffold・実行環境を分離。複数時点、評価条件の記録、可能なら独立再現を要する。",
+      "current_limits": "METR TH1.1は一部タスク群の成功確率に基づくtime horizonで、一般的知的労働の生産性や連続稼働時間ではない。推論単価は能力調整済みタスクコストではない。"
+    },
+    {
+      "id": "H2",
+      "name": "物理的労働の供給制約が緩和される",
+      "description": "ロボット・自動化が多様な物理作業を、必要な人間介入を抑えながら現場で担う。",
+      "relevance": "物理財・サービス供給の人手制約が減る可能性を評価する。生産台数だけでは利用や代替を示さない。",
+      "supporting_observations": [
+        "複数現場で継続した商用稼働、稼働率、作業範囲、介入頻度が確認される。",
+        "同じ品質・量の生産に必要な労働投入が下がる。"
+      ],
+      "contrary_observations": [
+        "実証が商用化に至らない、故障・介入負担が高い。",
+        "労働投入や供給量に改善が見られない。"
+      ],
+      "needed_indicators": [
+        "ロボット導入台数",
+        "商用稼働実績",
+        "導入・運用コスト",
+        "人間の介入頻度",
+        "生産量当たり労働投入"
+      ],
+      "indicator_links": [
+        {
+          "indicator_id": "industrial_robot_production",
+          "evidence_relation": "contextual",
+          "reason": "国内生産台数は設置・稼働・商用利用・労働投入の代理と断定できない背景情報。"
+        }
+      ],
+      "related_milestones": [
+        "産業用ロボット密度、導入・稼働・介入データ"
+      ],
+      "hypothesis_relations": "H4に関連し、雇用影響はH5-H7で独立に確認する。",
+      "evaluation_conditions": "生産、設置、稼働、予定、実証を区別。実労働投入と同じ産業・期間・生産単位で比較する。",
+      "current_limits": "現在の産業ロボット生産台数は設置・稼働・汎用性・労働代替の証拠ではない。商用介入指標が不足。"
+    },
+    {
+      "id": "H3",
+      "name": "エネルギーの供給制約が緩和される",
+      "description": "安定したエネルギー供給が拡大し、全体システム費用と利用者負担が許容可能な形で改善する。",
+      "relevance": "エネルギーは財・サービスの生産と生活の基礎入力である。発電技術費用と実際の供給条件を分ける。",
+      "supporting_observations": [
+        "比較可能なLCOEと蓄電費用の低下に加え、供給容量・信頼性が増す。",
+        "家計・事業者の実質エネルギー負担が低下またはアクセスが改善する。"
+      ],
+      "contrary_observations": [
+        "供給不足、停電、利用者負担が悪化する。",
+        "変動電源コスト低下が送電・蓄電を含むシステム費用改善に結びつかない。"
+      ],
+      "needed_indicators": [
+        "発電LCOE",
+        "蓄電システム費用",
+        "エネルギー供給能力",
+        "最終利用者エネルギー費用"
+      ],
+      "indicator_links": [
+        {
+          "indicator_id": "solar_pv_lcoe_2025_usd",
+          "evidence_relation": "direct",
+          "reason": "特定条件の発電原価に関する直接観測だが、系統・供給信頼性・利用者料金を含まない。"
+        },
+        {
+          "indicator_id": "onshore_wind_lcoe_2025_usd",
+          "evidence_relation": "direct",
+          "reason": "特定条件の発電原価に関する直接観測だが、系統・供給信頼性・利用者料金を含まない。"
+        },
+        {
+          "indicator_id": "offshore_wind_lcoe_2025_usd",
+          "evidence_relation": "direct",
+          "reason": "特定条件の発電原価に関する直接観測だが、系統・供給信頼性・利用者料金を含まない。"
+        },
+        {
+          "indicator_id": "battery_system_installed_cost_4h",
+          "evidence_relation": "direct",
+          "reason": "仕様を限定した蓄電システム費用を直接観測するが、実際の供給能力や家庭負担を示さない。"
+        }
+      ],
+      "related_milestones": [
+        "電力アクセス、発電量・容量、停電、家庭向け価格"
+      ],
+      "hypothesis_relations": "H4の生産入力。分配・アクセスはH5/H7と関連する。",
+      "evaluation_conditions": "通貨・価格年・地域・設備・蓄電/送電条件を合わせ、費用と供給・利用者成果を別系列で確認する。",
+      "current_limits": "現行LCOE/蓄電は限定年・グローバル集計で、実際の電力価格・安定供給・地域差を示さない。"
+    },
+    {
+      "id": "H4",
+      "name": "財・サービスの供給能力が向上する",
+      "description": "労働・エネルギー・資本投入当たりの必要な財・サービス量が改善し、品質とアクセスが維持される。",
+      "relevance": "供給能力の拡大は不足の緩和に寄与し得るが、手頃さや分配を保証しない。",
+      "supporting_observations": [
+        "同じ品質で生産性が上がり、単位コスト/労働投入が下がる。",
+        "必要な財・サービスの実際の利用可能性が広がる。"
+      ],
+      "contrary_observations": [
+        "生産性が下がる、必需品供給が不安定化する。",
+        "平均効率向上と同時に価格・アクセス格差が悪化する。"
+      ],
+      "needed_indicators": [
+        "労働生産性",
+        "製造・物流・農業コスト",
+        "基本生活費",
+        "財・サービスへのアクセス"
+      ],
+      "indicator_links": [
+        {
+          "indicator_id": "electricity_access",
+          "evidence_relation": "direct",
+          "reason": "基本的サービスへのアクセスを直接観測するが、一般の財・サービス供給能力全体ではない。"
+        },
+        {
+          "indicator_id": "basic_sanitation_access",
+          "evidence_relation": "direct",
+          "reason": "衛生サービスへのアクセスを直接観測するが、他の財・サービス供給全体ではない。"
+        },
+        {
+          "indicator_id": "cpi_food",
+          "evidence_relation": "indirect",
+          "reason": "食料価格指数の背景情報。価格指数だけでは生産量、購入可能性、最低生活費を示さない。"
+        },
+        {
+          "indicator_id": "cpi_housing",
+          "evidence_relation": "indirect",
+          "reason": "住宅関連価格指数の背景情報。実賃料、住居の利用可能性、世帯負担を直接示さない。"
+        },
+        {
+          "indicator_id": "cpi_utilities",
+          "evidence_relation": "indirect",
+          "reason": "光熱水道の価格変化に関する間接証拠。量・アクセス・請求総額ではない。"
+        },
+        {
+          "indicator_id": "cpi_health",
+          "evidence_relation": "indirect",
+          "reason": "医療価格の変化に関する間接証拠。医療サービス供給や利用可能性ではない。"
+        },
+        {
+          "indicator_id": "cpi_transport_communications",
+          "evidence_relation": "indirect",
+          "reason": "交通通信価格の変化に関する間接証拠。提供量やアクセスを直接示さない。"
+        }
+      ],
+      "related_milestones": [
+        "産業別労働生産性、単位生産労働投入、価格・供給/アクセス"
+      ],
+      "hypothesis_relations": "H1-H3の能力が供給へ波及する仮説。H5は便益分配、H6は生活費と労働の結果を扱う。",
+      "evaluation_conditions": "品質・数量・母集団・地域・価格調整を一定にし、投入と供給成果を複数年比較する。",
+      "current_limits": "CPIは価格指数で、量、支出負担、基本最低費用、サービス品質を示さない。産業別生産性・アクセス系列が限定的。"
+    },
+    {
+      "id": "H5",
+      "name": "生産性向上の恩恵が広く分配される",
+      "description": "自動化・生産性による便益が実質所得、生活保障、余暇、広いアクセスとして人口に行き渡る。",
+      "relevance": "技術的供給拡大が社会的充足に結びつくかを直接評価する中心仮説。",
+      "supporting_observations": [
+        "複数年で中央値実質可処分所得が伸び、貧困・不平等が改善し、労働分配や公共アクセスも整合的に改善する。"
+      ],
+      "contrary_observations": [
+        "中央値所得が停滞・低下し、格差・貧困・生活負担が持続的に悪化する。"
+      ],
+      "needed_indicators": [
+        "実質賃金",
+        "実質可処分所得",
+        "所得中央値",
+        "労働分配率",
+        "Gini",
+        "相対的貧困率"
+      ],
+      "indicator_links": [
+        {
+          "indicator_id": "real_wage_yoy",
+          "evidence_relation": "direct",
+          "reason": "賃金所得の実質変化に関する直接証拠だが、全所得分布や生産性便益との因果は示さない。"
+        },
+        {
+          "indicator_id": "real_wage_index",
+          "evidence_relation": "direct",
+          "reason": "賃金購買力に関する直接証拠だが、可処分所得中央値を代替しない。"
+        },
+        {
+          "indicator_id": "real_wage_index_ex_imputed_rent",
+          "evidence_relation": "direct",
+          "reason": "賃金購買力の代替CPI基準系列に関する直接証拠。所得分布を示さない。"
+        },
+        {
+          "indicator_id": "gini_index",
+          "evidence_relation": "direct",
+          "reason": "所得分布の不平等に関する直接証拠だが、技術便益との因果・中央値水準を示さない。"
+        }
+      ],
+      "related_milestones": [
+        "所得分布、社会保障給付、生活サービス利用"
+      ],
+      "hypothesis_relations": "H1-H4の技術・供給変化が社会成果へ転換するか検証する。H7と制度を介して関連し得る。",
+      "evaluation_conditions": "所得定義、世帯/個人、物価調整、期間、改定、分布の比較可能性を明示。単一指標で判定しない。",
+      "current_limits": "現行Giniは2020年の単一観測、賃金系列は限定的。生産性変化との因果は識別できず可処分所得中央値等が不足。"
+    },
+    {
+      "id": "H6",
+      "name": "生活維持に必要な労働時間が減少する",
+      "description": "明示した最低限の生活水準に必要な費用を、比較可能な手取り労働所得で賄う時間が減る。",
+      "relevance": "労働依存を測る結果指標候補だが、減少が生活困窮や労働機会喪失による場合は進展でない。",
+      "supporting_observations": [
+        "必要生活basketが実質的に維持され、必要労働時間と負担率が持続的に低下する。"
+      ],
+      "contrary_observations": [
+        "生活費負担が上昇、実質生活水準が低下、または労働時間減少が失業・所得減で生じる。"
+      ],
+      "needed_indicators": [
+        "基本生活維持に必要な労働時間",
+        "基本生活費の所得負担率",
+        "実労働時間",
+        "生活水準"
+      ],
+      "indicator_links": [
+        {
+          "indicator_id": "total_actual_work_hours",
+          "evidence_relation": "direct",
+          "reason": "調査対象労働者の実労働時間を直接観測するが、基本生活を賄うのに必要な時間ではない。"
+        },
+        {
+          "indicator_id": "scheduled_work_hours",
+          "evidence_relation": "direct",
+          "reason": "所定労働時間を直接観測するが、最低生活費との対応を示さない。"
+        },
+        {
+          "indicator_id": "overtime_work_hours",
+          "evidence_relation": "direct",
+          "reason": "所定外労働時間を直接観測するが、最低生活維持時間ではない。"
+        },
+        {
+          "indicator_id": "cpi_food",
+          "evidence_relation": "indirect",
+          "reason": "生活費構成要素の価格変化に関する間接証拠で、最低限必要量を示さない。"
+        },
+        {
+          "indicator_id": "cpi_housing",
+          "evidence_relation": "indirect",
+          "reason": "住居費用構成の価格指数であり、最低必要な賃料の直接測定ではない。"
+        },
+        {
+          "indicator_id": "cpi_utilities",
+          "evidence_relation": "indirect",
+          "reason": "光熱水道の価格指数で、最低利用量や家計負担を示さない。"
+        },
+        {
+          "indicator_id": "cpi_health",
+          "evidence_relation": "indirect",
+          "reason": "医療価格指数で、必要な医療利用量・自己負担を示さない。"
+        },
+        {
+          "indicator_id": "cpi_transport_communications",
+          "evidence_relation": "indirect",
+          "reason": "交通通信価格指数で、モデル世帯の必要支出を示さない。"
+        }
+      ],
+      "related_milestones": [
+        "最低生活basket価格、同一モデル世帯の手取り賃金、住宅・医療アクセス"
+      ],
+      "hypothesis_relations": "H4の供給・H5の分配から生じ得る結果。H7とは労働と保障の関係で重なる。",
+      "evaluation_conditions": "仮説式は月間最低生活basket費用÷手取り時給。世帯構成/地域/税給付/就業者数/時間の母集団を整合させ、生活水準も併記する。",
+      "current_limits": "家計平均支出は最低生活費でなく、現在は整合したモデル世帯・税給付控除後所得・最低basketが揃わず算出不可。"
+    },
+    {
+      "id": "H7",
+      "name": "生活と雇用の結びつきが弱くなる",
+      "description": "雇用を失う・選ばない場合にも、所得保障と公共サービス等を通じ基本的生活が保たれる。",
+      "relevance": "雇用条件への依存が減っても、制度の適用と実際の生活維持が伴う必要がある。",
+      "supporting_observations": [
+        "保障制度が施行され、対象人口・給付/サービスの十分性と実利用が確認され、雇用外でも基本生活が保たれる。"
+      ],
+      "contrary_observations": [
+        "保障対象縮小、実質給付低下、サービスアクセス悪化、雇用喪失後の貧困増。"
+      ],
+      "needed_indicators": [
+        "所得保障制度",
+        "公共サービスへのアクセス",
+        "非労働所得",
+        "雇用喪失時の生活維持可能性"
+      ],
+      "indicator_links": [
+        {
+          "indicator_id": "basic_sanitation_access",
+          "evidence_relation": "indirect",
+          "reason": "生活基盤サービスへのアクセスに関する間接証拠。雇用外での生活維持や所得保障を直接示さない。"
+        },
+        {
+          "indicator_id": "electricity_access",
+          "evidence_relation": "indirect",
+          "reason": "生活基盤サービスへのアクセスに関する間接証拠。雇用外での生活維持や所得保障を直接示さない。"
+        }
+      ],
+      "related_milestones": [
+        "給付対象・給付額、非労働所得分布、失業後所得/貧困、制度施行実績"
+      ],
+      "hypothesis_relations": "H5の分配・H6の必要労働時間を制度面から支える可能性。因果は未確立。",
+      "evaluation_conditions": "政策発表・成立・施行・対象人口・利用・事後評価を区別し、雇用状態別の生活成果を比較する。",
+      "current_limits": "現在は制度網羅データ・雇用喪失時の世帯データがなく、制度マイルストーンもレビュー済み記録が限定的。"
+    }
+  ]
+}

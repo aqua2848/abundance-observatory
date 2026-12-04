@@ -403,3 +403,14 @@
 - Phase 5は保留。現在の運用に直接影響する課題はCPI公式CSVの期間列解析。ローカル62対Artifact72の差は履歴上の不整合だが、Actions Artifact chainは72件を維持。Phase 4編集レビュー待ち・完了条件・既存pending_reviewを維持し、Issue作成・正式承認・ATI算出・Phase 5着手なし。
 
 - 進捗記録commit `e3b154d40aec6db5c96d31f1c01b55ba83c148d5`後の公開ブラウザーrun [47382874453](https://github.com/aqua2848/abundance-observatory/actions/runs/47382874453)も成功。1440/768/390px初期表示2,414/2,162/1,636ms、scrollWidth=viewport、chart各2、console/network error 0。スクリーンショットArtifact [15862404834](https://github.com/aqua2848/abundance-observatory/actions/runs/47382874453/artifacts/15862404834)（約5.79MB、2026-12-11まで）を保存。最新データdeploy後のPlaywrightは成功し、Phase 5評価の公開サイトはPASSへ更新。
+## 2026-12-05 — Phase 5 仮説評価方法論・CPI修正
+
+- Phase 5を承認範囲内で開始。既存の3軸・10観測領域を維持し、その上にH1〜H7の移行仮説を追加する方法論を`docs/methodology.md`に記録。仮説定義、支持/反証条件、指標とのdirect/indirect/contextual関係、必要データ、関連マイルストーン、相互関係、評価条件と限界は`config/hypotheses.json`、指標台帳の`hypothesis_links`にも反映。採点設定・ATIへは接続しない。
+- CPI失敗run `47380109015`の実形式を確認するため、統計局の公式URLからCSV全体を読み取り検査した。HTTP 200、173,489 bytes、BOMなし、CP932、カンマ区切り、先頭6行がヘッダー/メタデータ、以後は行方向にYYYYMM、列方向に品目コード。旧処理が月次横ヘッダー・系列縦行を仮定していたためheader検出に失敗していた。食料0002/住居0045/光熱水道0054/保健医療0107/交通通信0111を公式Group/Item codeで抽出するよう修正。
+- 実データの最小fixtureを追加（CP932、BOMなし、公式形式の6 metadata rows、2 periods、5 codes）。既存データ保護、異常形式失敗、冪等性テストを合わせて検証。実取得した公式CSVはリポジトリに保存しない。統計局PDL1.0の出典・加工表示条件を確認し`docs/data-sources.md`に記録。
+- 公式データの手元検査で2025-01〜2026-10、5系列110値を正規化し、Schema検証成功。既存の2026-10 5観測は削除せず、公式CSVの精度・出典URLへの訂正revisionを追加し、各系列で23記録（旧revisionを含む）、計115レコード。`published_at`はCSVにないため推定せずnull、取得時刻とは分離。実際のGitHub Actions取得・commit・Pages配信は変更push後に検証する。
+- H1〜H7の初期月次評価を`data/hypothesis_assessments/2026-12.json`へ作成。比較可能な期間や指標coverageが足りないため全件`insufficient_evidence`、証拠強度none、review_status pending_review、承認済みマイルストーンなし。観測snapshot `27e0083f785080d75a2629f2`を参照。月次ファイルを上書きしない書き込みhelperとSchema/history検証を実装。
+- Scenario A/B/Cを条件付きシナリオとして分離し、支持/反証、監視指標、条件、不確実性、見直し日を保存。発生確率・到達年・将来数値なし。Dashboardに7仮説の評価・証拠強度・支持/反証/不足・観測指標値・鮮度/比較可能性、ボトルネック候補、Scenario、H6の実測算出不可理由を表示する仮説ページを追加。Phase 4の10領域・pending_review milestoneは維持。
+- 検査: 51 pytest成功、Ruff成功、仮説・scenario・assessment schema/history検証成功、snapshot 8件検証成功、frontend ESLintとTypeScript typecheck成功。ローカルNode 18ではVitestが`node:util.styleText`不足で起動せず、frontend test/buildとブラウザーは未実行（GitHub Actions Node 24で再確認する）。
+- 未完: CPI修正後のGitHub-hosted runnerによるHTTP取得・正規化・Schema/品質検証・差分/snapshot・Pages公開・browser確認。`gh auth status`でローカルGitHub tokenがinvalid、GitHub connectorにworkflow_dispatch操作がない。ユーザーがGitHub Actionsから手動実行した場合はそのrun結果を確認する。`update-observations` workflowにはappend-only snapshot生成/全snapshot検証を追加。
+- ATIは算出不可のまま。H6も最低生活basket、同一世帯条件の手取り所得/給付/労働時間が不足するため実測値なし。Phase 6は計画案のみで着手しない。マイルストーンIssue作成・正式承認なし。

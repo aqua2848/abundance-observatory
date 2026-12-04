@@ -41,6 +41,7 @@ jobs:
       - run: uv run python -m pipeline.cli data/observations/world_bank.json
       - run: uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/world_bank.json
       - run: uv run python -m pipeline.milestone_check schemas/milestone.schema.json data/milestones/records.json
+      - run: uv run python -m pipeline.hypothesis_assessments
       - run: uv run python -m pipeline.snapshot
       - run: |
           for snapshot in data/snapshots/*.json; do

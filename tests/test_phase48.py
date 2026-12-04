@@ -93,22 +93,30 @@ def test_every_manual_indicator_has_a_deadline_record():
 
 
 def test_cpi_csv_normalization_uses_official_categories_and_period():
+    # Minimal fixture from the observed official 2025-base CSV layout: six
+    # metadata/header rows followed by rows keyed YYYYMM; CP932, no BOM.
     rows = [
-        ["item", "unit", "2025年1月", "2025年2月", "2026年10月"],
-        ["食料", "index", "100.0", "100.1", "104.3"],
-        ["住居", "index", "100.0", "100.1", "101.4"],
-        ["光熱・水道", "index", "100.0", "100.1", "100.4"],
-        ["保健医療", "index", "100.0", "100.1", "103.6"],
-        ["交通・通信", "index", "100.0", "100.1", "103.9"],
+        ["類・品目", "食料", "住居", "光熱・水道", "保健医療", "交通・通信"],
+        ["Group/Item", "Food", "Housing", "Fuel, light & water charges",
+         "Medical care", "Transportation & communication"],
+        ["類・品目符号(Group/Item code)", "0002", "0045", "0054", "0107", "0111"],
+        ["含類総連番(Serial number)", "001", "002", "003", "004", "005"],
+        ["ウエイト(Weight)", "1", "1", "1", "1", "1"],
+        ["ウエイト１万分比(Weight per 10000)", "1", "1", "1", "1", "1"],
+        ["202501", "99.010", "99.587", "102.217", "98.702", "98.777"],
+        ["202610", "104.299", "101.415", "100.375", "103.550", "103.857"],
     ]
-    payload = "\n".join(",".join(row) for row in rows).encode("utf-8")
+    payload = "\r\n".join(",".join(row) for row in rows).encode("cp932")
     records = normalize_cpi(payload, "2026-12-05T00:00:00Z")
-    assert len(records) == 15
-    assert {row.observation_period for row in records} == {"2025-01", "2025-02", "2026-10"}
+    assert len(records) == 10
+    assert {row.observation_period for row in records} == {"2025-01", "2026-10"}
     assert {row.unit for row in records} == {"index (2025=100)"}
     assert all(row.published_at is None for row in records)
-    assert next(row.value for row in records
-                if row.indicator_id == "cpi_food" and row.observation_period == "2026-10") == 104.3
+    food_latest = next(
+        row.value for row in records
+        if row.indicator_id == "cpi_food" and row.observation_period == "2026-10"
+    )
+    assert food_latest == 104.299
 
 
 def test_cpi_failed_download_preserves_existing_file(tmp_path):
@@ -126,18 +134,21 @@ def test_cpi_failed_download_preserves_existing_file(tmp_path):
 
 def test_cpi_collection_is_idempotent_after_history_append(tmp_path):
     rows = [
-        ["item", "unit", "2025年1月", "2025年2月", "2026年10月"],
-        ["食料", "index", "100.0", "100.1", "104.3"],
-        ["住居", "index", "100.0", "100.1", "101.4"],
-        ["光熱・水道", "index", "100.0", "100.1", "100.4"],
-        ["保健医療", "index", "100.0", "100.1", "103.6"],
-        ["交通・通信", "index", "100.0", "100.1", "103.9"],
+        ["類・品目", "食料", "住居", "光熱・水道", "保健医療", "交通・通信"],
+        ["Group/Item", "Food", "Housing", "Fuel, light & water charges",
+         "Medical care", "Transportation & communication"],
+        ["類・品目符号(Group/Item code)", "0002", "0045", "0054", "0107", "0111"],
+        ["含類総連番(Serial number)", "001", "002", "003", "004", "005"],
+        ["ウエイト(Weight)", "1", "1", "1", "1", "1"],
+        ["ウエイト１万分比(Weight per 10000)", "1", "1", "1", "1", "1"],
+        ["202501", "99.010", "99.587", "102.217", "98.702", "98.777"],
+        ["202610", "104.299", "101.415", "100.375", "103.550", "103.857"],
     ]
-    payload = "\n".join(",".join(row) for row in rows).encode()
+    payload = "\r\n".join(",".join(row) for row in rows).encode("cp932")
     output = tmp_path / "cpi.json"
-    assert collect_cpi(output, lambda _url: payload, "2026-12-05T00:00:00Z") == 15
+    assert collect_cpi(output, lambda _url: payload, "2026-12-05T00:00:00Z") == 10
     assert collect_cpi(output, lambda _url: payload, "2026-12-06T00:00:00Z") == 0
-    assert len(json.loads(output.read_text())) == 15
+    assert len(json.loads(output.read_text())) == 10
 
 
 def test_issue_draft_generation_never_calls_github_write_api(monkeypatch):

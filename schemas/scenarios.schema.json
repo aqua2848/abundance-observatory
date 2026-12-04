@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false, "required": ["scenarios"],
+  "properties": {"scenarios": {"type": "array", "minItems": 3, "maxItems": 3, "items": {
+    "type": "object", "additionalProperties": false,
+    "required": ["id", "name", "premise", "related_hypotheses", "supporting_observations", "contrary_observations", "watch_indicators", "conditions", "uncertainty", "last_reviewed"],
+    "properties": {
+      "id": {"enum": ["A", "B", "C"]}, "name": {"type": "string"}, "premise": {"type": "string"},
+      "related_hypotheses": {"type": "array", "items": {"enum": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"]}},
+      "supporting_observations": {"type": "array", "items": {"type": "string"}},
+      "contrary_observations": {"type": "array", "items": {"type": "string"}},
+      "watch_indicators": {"type": "array", "items": {"type": "string"}}, "conditions": {"type": "array", "items": {"type": "string"}},
+      "uncertainty": {"type": "string"}, "last_reviewed": {"type": "string", "format": "date"}
+    }
+  }}}
+}

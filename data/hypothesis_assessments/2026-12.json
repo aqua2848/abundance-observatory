@@ -1,0 +1,195 @@
+{
+  "assessment_month": "2026-12",
+  "methodology_version": "0.1.0",
+  "assessments": [
+    {
+      "target_month": "2026-12",
+      "hypothesis_id": "H1",
+      "state": "insufficient_evidence",
+      "evidence_strength": "very_low",
+      "data_freshness": "mixed_or_unknown",
+      "observation_period": null,
+      "comparability": "insufficient",
+      "indicator_coverage": {
+        "available": 2,
+        "required": 6,
+        "status": "partial_or_unavailable"
+      },
+      "rationale": "採用可能な複数時点の比較可能な証拠が不足。確定的な進展・停滞・逆行は判定しない。",
+      "supporting_evidence": [],
+      "contrary_evidence": [],
+      "unknowns": [
+        "指標・期間の比較可能性を確認できていない。"
+      ],
+      "used_observation_snapshot_ids": [
+        "27e0083f785080d75a2629f2"
+      ],
+      "approved_milestone_ids": [],
+      "methodology_version": "0.1.0",
+      "evaluated_at": "2026-12-05T00:00:00Z",
+      "review_status": "pending_review"
+    },
+    {
+      "target_month": "2026-12",
+      "hypothesis_id": "H2",
+      "state": "insufficient_evidence",
+      "evidence_strength": "very_low",
+      "data_freshness": "mixed_or_unknown",
+      "observation_period": null,
+      "comparability": "insufficient",
+      "indicator_coverage": {
+        "available": 1,
+        "required": 5,
+        "status": "partial_or_unavailable"
+      },
+      "rationale": "採用可能な複数時点の比較可能な証拠が不足。確定的な進展・停滞・逆行は判定しない。",
+      "supporting_evidence": [],
+      "contrary_evidence": [],
+      "unknowns": [
+        "指標・期間の比較可能性を確認できていない。"
+      ],
+      "used_observation_snapshot_ids": [
+        "27e0083f785080d75a2629f2"
+      ],
+      "approved_milestone_ids": [],
+      "methodology_version": "0.1.0",
+      "evaluated_at": "2026-12-05T00:00:00Z",
+      "review_status": "pending_review"
+    },
+    {
+      "target_month": "2026-12",
+      "hypothesis_id": "H3",
+      "state": "insufficient_evidence",
+      "evidence_strength": "very_low",
+      "data_freshness": "mixed_or_unknown",
+      "observation_period": null,
+      "comparability": "insufficient",
+      "indicator_coverage": {
+        "available": 4,
+        "required": 4,
+        "status": "partial_or_unavailable"
+      },
+      "rationale": "採用可能な複数時点の比較可能な証拠が不足。確定的な進展・停滞・逆行は判定しない。",
+      "supporting_evidence": [],
+      "contrary_evidence": [],
+      "unknowns": [
+        "指標・期間の比較可能性を確認できていない。"
+      ],
+      "used_observation_snapshot_ids": [
+        "27e0083f785080d75a2629f2"
+      ],
+      "approved_milestone_ids": [],
+      "methodology_version": "0.1.0",
+      "evaluated_at": "2026-12-05T00:00:00Z",
+      "review_status": "pending_review"
+    },
+    {
+      "target_month": "2026-12",
+      "hypothesis_id": "H4",
+      "state": "insufficient_evidence",
+      "evidence_strength": "very_low",
+      "data_freshness": "mixed_or_unknown",
+      "observation_period": null,
+      "comparability": "insufficient",
+      "indicator_coverage": {
+        "available": 7,
+        "required": 4,
+        "status": "partial_or_unavailable"
+      },
+      "rationale": "採用可能な複数時点の比較可能な証拠が不足。確定的な進展・停滞・逆行は判定しない。",
+      "supporting_evidence": [],
+      "contrary_evidence": [],
+      "unknowns": [
+        "指標・期間の比較可能性を確認できていない。"
+      ],
+      "used_observation_snapshot_ids": [
+        "27e0083f785080d75a2629f2"
+      ],
+      "approved_milestone_ids": [],
+      "methodology_version": "0.1.0",
+      "evaluated_at": "2026-12-05T00:00:00Z",
+      "review_status": "pending_review"
+    },
+    {
+      "target_month": "2026-12",
+      "hypothesis_id": "H5",
+      "state": "insufficient_evidence",
+      "evidence_strength": "very_low",
+      "data_freshness": "mixed_or_unknown",
+      "observation_period": null,
+      "comparability": "insufficient",
+      "indicator_coverage": {
+        "available": 4,
+        "required": 6,
+        "status": "partial_or_unavailable"
+      },
+      "rationale": "採用可能な複数時点の比較可能な証拠が不足。確定的な進展・停滞・逆行は判定しない。",
+      "supporting_evidence": [],
+      "contrary_evidence": [],
+      "unknowns": [
+        "指標・期間の比較可能性を確認できていない。"
+      ],
+      "used_observation_snapshot_ids": [
+        "27e0083f785080d75a2629f2"
+      ],
+      "approved_milestone_ids": [],
+      "methodology_version": "0.1.0",
+      "evaluated_at": "2026-12-05T00:00:00Z",
+      "review_status": "pending_review"
+    },
+    {
+      "target_month": "2026-12",
+      "hypothesis_id": "H6",
+      "state": "insufficient_evidence",
+      "evidence_strength": "very_low",
+      "data_freshness": "mixed_or_unknown",
+      "observation_period": null,
+      "comparability": "insufficient",
+      "indicator_coverage": {
+        "available": 8,
+        "required": 4,
+        "status": "partial_or_unavailable"
+      },
+      "rationale": "採用可能な複数時点の比較可能な証拠が不足。確定的な進展・停滞・逆行は判定しない。",
+      "supporting_evidence": [],
+      "contrary_evidence": [],
+      "unknowns": [
+        "指標・期間の比較可能性を確認できていない。"
+      ],
+      "used_observation_snapshot_ids": [
+        "27e0083f785080d75a2629f2"
+      ],
+      "approved_milestone_ids": [],
+      "methodology_version": "0.1.0",
+      "evaluated_at": "2026-12-05T00:00:00Z",
+      "review_status": "pending_review"
+    },
+    {
+      "target_month": "2026-12",
+      "hypothesis_id": "H7",
+      "state": "insufficient_evidence",
+      "evidence_strength": "very_low",
+      "data_freshness": "mixed_or_unknown",
+      "observation_period": null,
+      "comparability": "insufficient",
+      "indicator_coverage": {
+        "available": 2,
+        "required": 4,
+        "status": "partial_or_unavailable"
+      },
+      "rationale": "採用可能な複数時点の比較可能な証拠が不足。確定的な進展・停滞・逆行は判定しない。",
+      "supporting_evidence": [],
+      "contrary_evidence": [],
+      "unknowns": [
+        "指標・期間の比較可能性を確認できていない。"
+      ],
+      "used_observation_snapshot_ids": [
+        "27e0083f785080d75a2629f2"
+      ],
+      "approved_milestone_ids": [],
+      "methodology_version": "0.1.0",
+      "evaluated_at": "2026-12-05T00:00:00Z",
+      "review_status": "pending_review"
+    }
+  ]
+}

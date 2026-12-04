@@ -11,7 +11,10 @@ import {
 import { axisMeta, dashboardStats, demoTrend, domains, regions, roadmap, type AxisKey, type Region } from './data/demo'
 import { geometricAti } from './lib/scoring'
 
-type View = 'overview' | 'domains' | 'roadmap' | 'milestones' | 'method'
+type View = 'overview' | 'domains' | 'roadmap' | 'milestones' | 'hypotheses' | 'method'
+type Hypothesis = { id: string; name: string; description: string; relevance: string; supporting_observations: string[]; contrary_observations: string[]; needed_indicators: string[]; indicator_links: Array<{ indicator_id: string; evidence_relation: 'direct' | 'indirect' | 'contextual'; reason: string }>; related_milestones: string[]; hypothesis_relations: string; evaluation_conditions: string; current_limits: string }
+type HypothesisAssessment = { target_month: string; hypothesis_id: string; state: 'progressing' | 'early_signal' | 'mixed' | 'insufficient_evidence' | 'stagnant' | 'regressing'; evidence_strength: string; data_freshness: string; observation_period: string | null; comparability: string; indicator_coverage: { available: number; required: number; status: string }; rationale: string; supporting_evidence: string[]; contrary_evidence: string[]; unknowns: string[]; used_observation_snapshot_ids: string[]; approved_milestone_ids: string[]; methodology_version: string; evaluated_at: string; review_status: string }
+type Scenario = { id: string; name: string; premise: string; related_hypotheses: string[]; supporting_observations: string[]; contrary_observations: string[]; watch_indicators: string[]; conditions: string[]; uncertainty: string; last_reviewed: string }
 type Milestone = {
   milestone_id: string; date: string; title: string; summary: string
   direction: 'progress' | 'regression' | 'neutral'; domain_id: string; region: string
@@ -67,6 +70,9 @@ function App() {
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null)
   const [observationBundle, setObservationBundle] = useState<ObservationBundle>({ observations: [], indicators: [], metr: [], japanLabor: [], extra: [] })
   const [milestones, setMilestones] = useState<Milestone[]>([])
+  const [hypotheses, setHypotheses] = useState<Hypothesis[]>([])
+  const [assessments, setAssessments] = useState<HypothesisAssessment[]>([])
+  const [scenarios, setScenarios] = useState<Scenario[]>([])
   const [milestoneState, setMilestoneState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [observationState, setObservationState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [metrState, setMetrState] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -115,6 +121,19 @@ function App() {
     }).then((records) => {
       if (active) { setMilestones(records); setMilestoneState('ready') }
     }).catch(() => { if (active) setMilestoneState('error') })
+    Promise.all([
+      fetch(`${import.meta.env.BASE_URL}data/hypotheses.json`),
+      fetch(`${import.meta.env.BASE_URL}data/hypothesis_assessments.json`),
+      fetch(`${import.meta.env.BASE_URL}data/scenarios.json`),
+    ]).then(async ([hypothesisResponse, assessmentResponse, scenarioResponse]) => {
+      if (!hypothesisResponse.ok || !assessmentResponse.ok || !scenarioResponse.ok) throw new Error('hypothesis data unavailable')
+      const [hypothesisPayload, assessmentPayload, scenarioPayload] = await Promise.all([
+        hypothesisResponse.json() as Promise<{ hypotheses: Hypothesis[] }>,
+        assessmentResponse.json() as Promise<{ assessments: HypothesisAssessment[] }>,
+        scenarioResponse.json() as Promise<{ scenarios: Scenario[] }>,
+      ])
+      if (active) { setHypotheses(hypothesisPayload.hypotheses); setAssessments(assessmentPayload.assessments); setScenarios(scenarioPayload.scenarios) }
+    }).catch(() => { if (active) { setHypotheses([]); setAssessments([]); setScenarios([]) } })
     return () => { active = false }
   }, [])
 
@@ -168,6 +187,7 @@ function App() {
           <NavButton active={view === 'domains'} onClick={() => navigate('domains')} icon={<BarChart3 size={17} />}>観測領域 <span className="nav-count">10</span></NavButton>
           <NavButton active={view === 'roadmap'} onClick={() => navigate('roadmap')} icon={<Layers3 size={17} />}>社会ロードマップ</NavButton>
           <NavButton active={view === 'milestones'} onClick={() => navigate('milestones')} icon={<Clock3 size={17} />}>マイルストーン</NavButton>
+          <NavButton active={view === 'hypotheses'} onClick={() => navigate('hypotheses')} icon={<Activity size={17} />}>移行仮説</NavButton>
           <NavButton active={view === 'method'} onClick={() => navigate('method')} icon={<BookOpen size={17} />}>方法論・データ</NavButton>
         </nav>
         <div className="sidebar-divider" />
@@ -196,6 +216,7 @@ function App() {
           {view === 'domains' && <DomainsPage items={filteredDomains} query={query} setQuery={setQuery} onSelect={setSelectedDomain} />}
           {view === 'roadmap' && <RoadmapPage region={region} />}
           {view === 'milestones' && <MilestonesPage region={region} records={milestones} state={milestoneState} />}
+          {view === 'hypotheses' && <HypothesesPage hypotheses={hypotheses} assessments={assessments} scenarios={scenarios} bundle={observationBundle} />}
           {view === 'method' && <MethodPage />}
           <footer className="page-footer"><span>ABUNDANCE OBSERVATORY <span className="footer-dot">·</span> 方法論 v0.2</span><span>データの正確さは、結論の確かさに先立つ。</span></footer>
         </div>
@@ -206,7 +227,7 @@ function App() {
   )
 }
 
-function viewTitle(view: View) { return ({ overview: 'ダッシュボード', domains: '観測領域', roadmap: '社会ロードマップ', milestones: 'マイルストーン', method: '方法論・データ' })[view] }
+function viewTitle(view: View) { return ({ overview: 'ダッシュボード', domains: '観測領域', roadmap: '社会ロードマップ', milestones: 'マイルストーン', hypotheses: '移行仮説', method: '方法論・データ' })[view] }
 
 function NavButton({ active, onClick, icon, children }: { active: boolean; onClick: () => void; icon: React.ReactNode; children: React.ReactNode }) {
   return <button className={`nav-button ${active ? 'nav-active' : ''}`} onClick={onClick}>{icon}<span>{children}</span>{active && <span className="nav-active-bar" />}</button>
@@ -467,6 +488,56 @@ function MilestonesPage({ region, records, state }: { region: Region; records: M
       </div>
     </article>)}</div>
     <div className="note-panel"><ShieldCheck size={17} /><div><strong>一次資料の確認と編集レビューは別状態です。</strong><span>出典が一次資料でも、編集レビューが未完了の記録は「レビュー待ち」と表示します。訂正・撤回は元記録を消さず、関連記録として追記します。</span></div></div>
+  </>
+}
+
+function HypothesesPage({ hypotheses, assessments, scenarios, bundle }: { hypotheses: Hypothesis[]; assessments: HypothesisAssessment[]; scenarios: Scenario[]; bundle: ObservationBundle }) {
+  const [prices, setPrices] = useState<Array<{ provider: string; model: string; input_usd_per_million_tokens: number; output_usd_per_million_tokens: number; checked_at: string }>>([])
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}data/inference_prices.json`).then(async (response) => {
+      if (!response.ok) throw new Error('pricing data unavailable')
+      const payload = await response.json() as { records: typeof prices }
+      setPrices(Array.isArray(payload.records) ? payload.records : [])
+    }).catch(() => setPrices([]))
+  }, [])
+  const values = [...bundle.observations, ...bundle.extra, ...bundle.japanLabor]
+  const names = Object.fromEntries(bundle.indicators.map((item) => [item.id, item.name_ja]))
+  const labels: Record<string, string> = { progressing: '進展', early_signal: '初期兆候', mixed: '混在', insufficient_evidence: '観測不足', stagnant: '停滞', regressing: '逆行' }
+  const state = (value: string) => labels[value] ?? value
+  const relation = { direct: '直接的な証拠', indirect: '間接的な証拠', contextual: '背景情報' }
+  const evidence = (rows: string[]) => rows.length ? <ul>{rows.map((row) => <li key={row}>{row}</li>)}</ul> : <p>現時点で評価根拠として登録された項目はありません。</p>
+  return <>
+    <PageIntro kicker="TRANSITION HYPOTHESES" title={<>移行を支える仮説を、<br />証拠と反証で評価する。</>} description="7つの仮説は観測結果を解釈するための追加レイヤーです。既存の3軸・10領域を置き換えず、因果関係や総合点を確定しません。" />
+    <div className="hypothesis-notice"><ShieldCheck size={18} /><div><strong>初期評価: すべて「観測不足」・未レビュー</strong><span>単一観測や欠損を進展・停滞とみなしません。未承認マイルストーンは評価根拠に使用していません。</span></div><span>方法論 v0.1.0</span></div>
+    <div className="hypothesis-list">{hypotheses.map((hypothesis) => {
+      const assessment = assessments.find((item) => item.hypothesis_id === hypothesis.id)
+      const linked = hypothesis.indicator_links.map((link) => {
+        const matching = values
+          .filter((item) => item.indicator_id === link.indicator_id && item.status === 'observed' && item.value !== null)
+          .sort((a, b) => b.observation_period.localeCompare(a.observation_period) || b.revision - a.revision)
+        const latest = matching[0]
+        const metrRows = link.indicator_id === 'metr_time_horizon' ? [...bundle.metr].sort((a, b) => (b.model_release_date ?? '').localeCompare(a.model_release_date ?? '')).slice(0, 1) : []
+        const priceRows = link.indicator_id === 'ai_inference_token_price' ? prices : []
+        const specialValue = metrRows[0]
+          ? `${metrRows[0].model_name} · ${metrRows[0].horizon_hours} h · TH${metrRows[0].benchmark_version} · 公開 ${metrRows[0].model_release_date ?? '不明'}`
+          : priceRows.length
+            ? `${priceRows.length}モデルの公式価格表 · 最終確認 ${priceRows.map((item) => item.checked_at).sort().at(-1)}`
+            : null
+        return <div className="hypothesis-indicator" key={`${hypothesis.id}-${link.indicator_id}`}><div><strong>{names[link.indicator_id] ?? link.indicator_id}</strong><span className={`evidence-relation relation-${link.evidence_relation}`}>{relation[link.evidence_relation]}</span></div><small>{link.reason}</small><span className="hypothesis-value">{latest ? `${latest.value} ${latest.unit} · ${latest.region} · ${latest.observation_period}` : specialValue ?? '利用可能な実測値なし'}</span></div>
+      })
+      return <article className="hypothesis-card" key={hypothesis.id}>
+        <header><div><span className="section-kicker">{hypothesis.id} / HYPOTHESIS</span><h2>{hypothesis.name}</h2></div><span className="hypothesis-state">{state(assessment?.state ?? 'insufficient_evidence')}</span></header>
+        <p>{hypothesis.description}</p><p className="hypothesis-relevance">{hypothesis.relevance}</p>
+        <div className="hypothesis-meta"><span>証拠の強さ <b>{assessment?.evidence_strength ?? 'none'}</b></span><span>指標series <b>{assessment ? `${assessment.indicator_coverage.available}/${assessment.indicator_coverage.required}` : '—'}</b></span><span>期間 <b>{assessment?.observation_period ?? '不足'}</b></span><span>比較可能性 <b>{assessment?.comparability ?? '未評価'}</b></span><span>鮮度 <b>{assessment?.data_freshness ?? '未評価'}</b></span><span>レビュー <b>{assessment?.review_status === 'pending_review' ? '未レビュー' : assessment?.review_status ?? '未記録'}</b></span><span>評価日時 <b>{assessment?.evaluated_at ?? '未記録'}</b></span></div>
+        <p className="hypothesis-rationale">{assessment?.rationale ?? '初期評価記録が読み込めません。'}</p>
+        <div className="hypothesis-columns"><section><h3>関連する観測指標</h3><div className="hypothesis-indicators">{linked}</div></section><section><h3>支持する観測</h3>{evidence(assessment?.supporting_evidence ?? [])}<h3>反証・懸念</h3>{evidence(assessment?.contrary_evidence ?? [])}<h3>未確認事項</h3>{evidence(assessment?.unknowns ?? [hypothesis.current_limits])}</section></div>
+        <details className="hypothesis-details"><summary>評価条件・仮説間の関係・観測限界</summary><p><b>支持を検討する観測パターン（評価基準案）:</b></p><ul>{hypothesis.supporting_observations.map((item) => <li key={item}>{item}</li>)}</ul><p><b>反証を検討する観測パターン（評価基準案）:</b></p><ul>{hypothesis.contrary_observations.map((item) => <li key={item}>{item}</li>)}</ul><p><b>評価条件:</b> {hypothesis.evaluation_conditions}</p><p><b>関連:</b> {hypothesis.hypothesis_relations}</p><p><b>必要な指標:</b> {hypothesis.needed_indicators.join('、')}</p><p><b>関連マイルストーン:</b> {hypothesis.related_milestones.join('、') || '未登録。レビュー済みの記録のみ将来の評価根拠にできます。'}</p><p><b>観測限界:</b> {hypothesis.current_limits}</p></details>
+      </article>
+    })}</div>
+    <section className="section-block"><div className="section-heading"><div><div className="section-kicker">BOTTLENECK REVIEW</div><h2>移行を妨げる要因の候補。</h2><p>候補を整理する枠組みです。相関やデータ不足から原因を断定しません。</p></div></div><div className="bottleneck-grid">{['知的能力の制約','物理的自動化の制約','エネルギー供給の制約','生産・物流能力の制約','経済的利益の分配','社会制度','基本生活費','観測データ不足'].map((item) => <article key={item}><strong>{item}</strong><span>現時点で特定できる証拠が不足</span><small>支持・反証・未確認事項を仮説別に整理。原因の確定ではありません。</small></article>)}</div></section>
+    <section className="section-block"><div className="section-heading"><div><div className="section-kicker">CONDITIONAL SCENARIOS</div><h2>条件付きの将来シナリオ。</h2><p>到達年・発生確率・将来値は設定していません。</p></div></div><div className="scenario-grid">{scenarios.map((scenario) => <article className="scenario-card" key={scenario.id}><span className="section-kicker">SCENARIO {scenario.id}</span><h3>{scenario.name}</h3><p>{scenario.premise}</p><h4>支持し得る観測</h4>{evidence(scenario.supporting_observations)}<h4>反する観測</h4>{evidence(scenario.contrary_observations)}<h4>注目指標</h4><p>{scenario.watch_indicators.join('、')}</p><small>不確実性: {scenario.uncertainty} · 最終見直し {scenario.last_reviewed}</small></article>)}</div></section>
+    <section className="work-hours-panel"><div className="section-kicker">OUTCOME INDICATOR / H6</div><h2>基本生活維持に必要な労働時間</h2><div className="formula">月間最低生活basket費用 ÷ 手取り時給</div><strong>実測値は算出不可</strong><p>取得できているCPIは価格指数であり、最低生活費ではありません。同じモデル世帯について最低限の費用、税・社会保険後の労働所得、労働時間、給付を整合させた入力が不足しています。</p><div className="work-hours-columns"><span><b>取得済:</b> 一部CPI、賃金・労働時間統計</span><span><b>不足:</b> 最低生活basket、世帯条件に合う手取り所得・給付・時間</span><span><b>限界:</b> 労働時間減少だけでは生活維持を確認できない</span></div></section>
+    <div className="note-panel"><BookOpen size={17} /><div><strong>方法論と評価履歴</strong><span>仮説評価の判定条件、証拠強度、鮮度、カバレッジ、ATIとの関係は方法論に記載しています。現在の月次記録はpending_reviewです。</span></div><a href="https://github.com/aqua2848/abundance-observatory/blob/main/docs/methodology.md#phase-5-hypothesis-evaluation" target="_blank" rel="noreferrer">方法論を見る ↗</a></div>
   </>
 }
 

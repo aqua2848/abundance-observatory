@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["methodology_version", "hypotheses"],
+  "properties": {
+    "methodology_version": {"type": "string", "minLength": 1},
+    "hypotheses": {
+      "type": "array", "minItems": 7, "maxItems": 7,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "description", "relevance", "supporting_observations", "contrary_observations", "needed_indicators", "indicator_links", "related_milestones", "hypothesis_relations", "evaluation_conditions", "current_limits"],
+        "properties": {
+          "id": {"enum": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"]},
+          "name": {"type": "string", "minLength": 1}, "description": {"type": "string", "minLength": 1},
+          "relevance": {"type": "string", "minLength": 1},
+          "supporting_observations": {"type": "array", "items": {"type": "string"}},
+          "contrary_observations": {"type": "array", "items": {"type": "string"}},
+          "needed_indicators": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "indicator_links": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["indicator_id", "evidence_relation", "reason"], "properties": {"indicator_id": {"type": "string"}, "evidence_relation": {"enum": ["direct", "indirect", "contextual"]}, "reason": {"type": "string"}}}},
+          "related_milestones": {"type": "array", "items": {"type": "string"}},
+          "hypothesis_relations": {"type": "string"}, "evaluation_conditions": {"type": "string"}, "current_limits": {"type": "string"}
+        }
+      }
+    }
+  }
+}

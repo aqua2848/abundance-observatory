@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["assessment_month", "methodology_version", "assessments"],
+  "properties": {
+    "assessment_month": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"},
+    "methodology_version": {"type": "string"},
+    "assessments": {"type": "array", "items": {"$ref": "#/$defs/assessment"}}
+  },
+  "$defs": {"assessment": {
+    "type": "object", "additionalProperties": false,
+    "required": ["target_month", "hypothesis_id", "state", "evidence_strength", "data_freshness", "observation_period", "comparability", "indicator_coverage", "rationale", "supporting_evidence", "contrary_evidence", "unknowns", "used_observation_snapshot_ids", "approved_milestone_ids", "methodology_version", "evaluated_at", "review_status"],
+    "properties": {
+      "target_month": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"},
+      "hypothesis_id": {"enum": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"]},
+      "state": {"enum": ["progressing", "early_signal", "mixed", "insufficient_evidence", "stagnant", "regressing"]},
+      "evidence_strength": {"enum": ["none", "very_low", "low", "moderate", "strong"]},
+      "data_freshness": {"enum": ["fresh", "mixed_or_unknown", "stale", "unknown"]},
+      "observation_period": {"type": ["string", "null"]},
+      "comparability": {"enum": ["comparable", "partially_comparable", "insufficient", "not_assessed"]},
+      "indicator_coverage": {"type": "object", "required": ["available", "required", "status"], "properties": {"available": {"type": "integer", "minimum": 0}, "required": {"type": "integer", "minimum": 0}, "status": {"enum": ["complete", "partial_or_unavailable"]}}},
+      "rationale": {"type": "string", "minLength": 1},
+      "supporting_evidence": {"type": "array", "items": {"type": "string"}},
+      "contrary_evidence": {"type": "array", "items": {"type": "string"}},
+      "unknowns": {"type": "array", "items": {"type": "string"}},
+      "used_observation_snapshot_ids": {"type": "array", "items": {"type": "string"}},
+      "approved_milestone_ids": {"type": "array", "items": {"type": "string"}},
+      "methodology_version": {"type": "string"}, "evaluated_at": {"type": "string", "format": "date-time"},
+      "review_status": {"enum": ["pending_review", "reviewed", "rejected"]}
+    }
+  }}
+}

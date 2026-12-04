@@ -60,3 +60,19 @@ FREDはAPIキーと第三者系列の権利条件、OECD/e-Stat APIは登録条�
 | `mhlw_monthly_labor` | Real wage index with CPI all items and CPI excluding imputed rent | Japan; 2026-09 final; manual transcription from MHLW release | Direct official table/PDF download does not require an API app ID; public data attribution recorded | The existing monthly collector does not yet parse these index columns; do not label these two series automatically refreshed. API use would require e-Stat app registration; no registration was performed. |
 
 Manual entries and deadlines are listed in `config/manual_update_registry.json`. CPI/Gini are now scheduled collectors; their source freshness and successful execution remain distinct. METR, MHLW earnings/hours, CPI, and Gini are checked by the monthly technology/labour workflow (UTC `09:00` on the first day = `18:00` JST); WDI core and Gini are checked by the WDI workflow (UTC `07:20` on the first = `16:20` JST). Candidate digest runs weekly Monday `08:30` UTC = `17:30` JST. Actual last success/failure must be read from Actions run history; no run is claimed solely from these schedules.
+# Phase 5追加確認：総務省CPI公式CSV
+
+- 取得先: `https://www.stat.go.jp/data/cpi/2025/csv/zmi2025aa.csv`（全国、2025年基準、品目別価格指数、月次時系列）。
+- 2026-12-05の実取得はHTTP 200、173,489 bytes。BOMなし、UTF-8ではなくCP932、カンマ区切り。先頭6行は日本語/英語の項目名、公式Group/Item code、連番、ウェイト等。7行目以降は行方向に`YYYYMM`、列方向に品目コード別の指数。
+- 公式コード: 食料`0002`、住居`0045`、光熱・水道`0054`、保健医療`0107`、交通・通信`0111`。名称文字列や月列見出しの検索は使わない。
+- 実際のファイルで2025-01〜2026-10の5系列を取得できることを確認。公表日はCSV自体に含まれないため`published_at`に推測値を設定せず、取得日時と分離する。全国・原指数・2025年=100。基準改定系列は旧基準と無条件で接続しない。
+- 統計局利用規約はPDL1.0準拠、数値データは著作権対象外として自由利用可能と明記。出典の記載と加工した場合の表示を付す。数値のみを必要最小限のfixtureに利用し、CSV本体はリポジトリに保存しない。
+- 取得テストでカテゴリー列/年月行を取り違えた旧parserの不具合を再現し、実形式fixtureに置換した。回帰テストと欠損/異常時の既存ファイル保護テストを追加。
+
+## Phase 5 — 総務省CPI CSV実形式の確認
+
+2026-12-05に公式の[全国・月次、品目別価格指数CSV](https://www.stat.go.jp/data/cpi/2025/csv/zmi2025aa.csv)を取得した。応答200、173,489 bytes、BOMなし、CP932、カンマ区切り。先頭6行は日本語・英語の項目名、公式Group/Item code、連番、ウェイトのメタデータであり、7行目以後は`YYYYMM`を第1列、指数系列を品目コード列に配置する。旧parserは行/列の向きを逆に解釈していた。
+
+食料`0002`、住居`0045`、光熱・水道`0054`、保健医療`0107`、交通・通信`0111`を公式コードで特定し、2025-01〜2026-10の時系列を確認した。CSVに公表日は含まれないため、取得日時と分離し`published_at`は未設定にする。基準年は2025=100、全国原指数であり、価格指数を家計支出・利用量・負担率と同一視しない。2025年基準系列は旧基準と無条件に連結しない。
+
+統計局の[サイト利用条件](https://www.stat.go.jp/info/riyou.html)はPDL1.0準拠と出典表示を定め、数値データは自由利用可能としている。回帰fixtureは実形式を模した5コード・2期間の最小CSVとし、公式CSV全体はリポジトリへ保存しない。

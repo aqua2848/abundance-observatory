@@ -55,3 +55,59 @@ METR TH1.0/TH1.1 remain version-separated. The public TH1.1 records presently en
 Collector schedules, source-check reminders, and observed social/economic outcomes are separate facts. A configured schedule is not a successful run; the current static site therefore labels Actions run history and candidate backlog as unavailable until a verified run manifest is linked. Reminder due dates are not update timestamps. Candidate digests retain unreviewed items, and neither a digest nor a review Issue is a verified milestone.
 
 The candidate result indicator `required paid work hours/month` is not calculated. The conceptual formula is monthly cost of a specifically defined adequate-needs basket divided by matched after-tax labour earnings per paid hour. Average household expenditure is not a minimum needs basket; income, benefits, earners and working time must describe a compatible household/population. An estimate remains unavailable until basket, household composition, region, tax/benefit treatment, source populations, period, sensitivity range, and an independent check that basic services/consumption are maintained are recorded. It is excluded from ATI.
+
+<a id="phase-5-hypothesis-evaluation"></a>
+
+## Phase 5: 充足社会移行仮説と評価方法論（v0.1.0）
+
+7仮説は既存の技術・経済・社会の3軸と10観測領域に重ねる解釈レイヤーであり、これらの分類を置き換えない。定義、支持・反証の候補、必要指標、既存指標との証拠関係、関連マイルストーン、仮説間の関係、評価条件、観測限界は[`config/hypotheses.json`](../config/hypotheses.json)に記録する。`config/indicators.json`にも同じ仮説対応をデータ辞書として記録する。証拠関係は`direct`（その狭い観測対象を直接測る）、`indirect`（関連する結果・構成要素を測る）、`contextual`（解釈の背景となる）であり、仮説全体の成立を直接証明する意味ではない。例えばMETRは限定ベンチマークの遂行能力を直接評価するが、一般的知的労働の供給や社会的便益の証明ではない。ロボット生産台数は設置・稼働・代替を示さない背景情報である。
+
+### 仮説評価の状態と証拠
+
+評価レコードは「状態」と「証拠の強さ」を別々に保存する。状態は`progressing`, `early_signal`, `mixed`, `insufficient_evidence`, `stagnant`, `regressing`の6種類。証拠強度は`none`, `very_low`, `low`, `moderate`, `strong`、鮮度は`fresh`, `mixed_or_unknown`, `stale`, `unknown`、比較可能性は`comparable`, `partially_comparable`, `insufficient`, `not_assessed`とする。指標カバレッジ、対象期間、支持証拠、反証、未確認事項、使用した観測snapshot ID、承認済みマイルストーンID、方法論版、評価日時、レビュー状態も記録する。
+
+- 証拠強度`none`は根拠なし、`very_low`はタイトル/メタデータや単一・未検証の主張、`low`は出典を特定した限定的な観測、`moderate`は複数時点・安定定義または独立した裏付け、`strong`は独立した複数情報源・追試/再現と頑健な比較がある場合の目安。これは確率ではなく、主張の一般化可能性をレビューするための順序尺度。
+- 鮮度は指標台帳の更新頻度・許容遅延に対して判定する。複数指標の一部しか期限内でない場合は`mixed_or_unknown`、期限を超えたものは`stale`。取得日時だけで新鮮と判定せず、元データの観測期間と公表遅延を別に見る。
+- 比較可能性`comparable`は定義・単位・地域/母集団・基準・評価条件が期間間で整合、`partially_comparable`は変換/制約を明記して限定比較可能、`insufficient`は無理な接続ができず、`not_assessed`は未確認。
+- `indicator_coverage.available/required`は対応付け済み指標系列のうち観測レコードを得た数と対応系列数を示す。数値が揃っても、期間数・代表性・必要な成果条件が揃った意味にはならず、評価状態は別判定とする。
+- レビュー状態`pending_review`は未確認、`reviewed`は記載した証拠・反証・比較条件の人手確認済み、`rejected`は評価案を採用しない状態。レビュー済みでも原因の確定を意味しない。正式マイルストーンはレコード側の編集レビューが`reviewed`であるものだけ参照できる。
+
+- `insufficient_evidence`: 比較可能な期間、定義、カバレッジ、質のある証拠が不足。これは停滞を意味しない。初期状態では積極的に用いる。
+- `early_signal`: 限定された観測に支持の兆候があるが、期間・代表性・再現性が長期傾向を支えない。少なくとも低以上の証拠と、評価可能な根拠を記録する。
+- `mixed`: 同じ評価期間・定義の範囲で支持と反証がともに記録される。
+- `progressing` / `regressing`: 事前に定義した指標の実質的変化基準に沿い、比較可能な複数時点の証拠が同じ方向を示す場合に限る。技術能力のみでは社会的進展にしない。
+- `stagnant`: データが十分に新しく比較可能で、事前定義した観測窓・実質変化の許容範囲で明確な進展・逆行が認められない場合だけ。未観測・欠損・単一値は停滞としない。
+
+変化の閾値・観測窓は指標の定義、改定誤差、周期、測定不確実性を根拠に個別に事前登録する。未登録の仮説は方向状態を機械判定せず、`insufficient_evidence`または根拠を伴う`mixed`に留める。単一値による長期傾向の断定、異なる地域・母集団・基準の無根拠比較、失業率上昇を進展とする解釈、未承認マイルストーンの利用は禁止する。負の結果、訂正、撤回は出典と状態を保ち評価対象とする。
+
+初回評価は全7仮説を`insufficient_evidence`、証拠強度`none`、レビュー`pending_review`とした。現時点の利用可能な観測があっても、それは各仮説を評価するのに必要な比較可能な時系列・アクセス成果・分配結果を揃えていない。承認済みマイルストーンを根拠として登録していない。
+
+### 初期仮説の読み方
+
+- **H1 知的労働:** METR、能力評価、推論価格を使う。ベンチマーク能力・単価と、現実業務の品質調整済みタスク費用・監督時間を分ける。
+- **H2 物理的労働:** 生産台数、設置、商用稼働、コスト、介入頻度、生産単位あたり労働を分ける。台数だけから代替を推定しない。
+- **H3 エネルギー:** 発電LCOE・蓄電費用、供給容量・信頼性、最終利用者価格を分ける。LCOE低下だけを生活費改善とみなさない。
+- **H4 財・サービス供給:** 生産性、単位労働投入、基本サービスの実利用可能性と価格を同時に見る。CPIは価格指数で量・供給能力ではない。
+- **H5 分配:** 賃金、可処分所得中央値、労働分配率、Gini、貧困とアクセスを組み合わせる。現在は単一時点のGiniなど時系列が不足し、生産性との因果は識別できない。
+- **H6 必要労働時間:** `月間最低生活basket費用 ÷ 対応するモデル世帯の手取り時給`を仮式とする。最低basket、世帯、税・社会保険・給付、就業者と労働時間の母集団が一致しないため、実測値は算出不可。労働時間の減少と生活水準維持を別に検証する。
+- **H7 雇用からの分離:** 制度の発表・成立・施行、対象人口、給付・サービスの十分性と実利用を分け、雇用喪失時の生活維持を確認する。制度の存在だけで十分としない。
+
+### ボトルネック候補
+
+知的能力、物理的自動化、エネルギー供給、生産・物流、利益分配、社会制度、基本生活費、観測データ不足を候補として整理する。各項目に支持する証拠・反証・未確認事項を記録する。現時点ではいずれも確定した制約として特定していない。技術進展と社会成果の乖離が見えても、相関だけから制度・分配を原因と断定しない。
+
+### 条件付きシナリオ
+
+[`data/scenarios/scenarios.json`](../data/scenarios/scenarios.json)にA（技術・社会の協調的進展）、B（技術先行・社会遅延）、C（制約・停滞・逆行）を条件付きの比較枠として定義した。前提、関連仮説、支持・反証、注目指標、成立条件、不確実性、見直し日を保持する。発生確率、到達年、将来値は設定せず、観測値とは別のファイル・表示で扱う。
+
+### ATIとの関係
+
+仮説の状態はATIの点数や重みに直結させない。将来ATIを再検討する場合も、指標の概念妥当性、地域・期間別の基準/目標、方向、重みと根拠、欠損処理、最低coverage、感度分析、類似指標の重複、母集団の比較可能性、改定履歴を個別に検証する必要がある。等重みや数値化が説明力を高めず誤った精密さを与えるなら、ATIを採用しない選択肢を残す。
+
+### 月次評価履歴
+
+評価履歴は観測値snapshotと別に`data/hypothesis_assessments/YYYY-MM.json`へ保存する。Schemaと`pipeline.hypothesis_assessments`検証を通し、同じ月のファイルは上書きせず、再評価は新しい評価月または将来設計する明示的な訂正記録にする。各レコードはレビュー状態を持ち、初期値は`pending_review`。方向評価には根拠、`mixed`には支持と反証の両方が必要。未レビュー評価に承認マイルストーンIDを付けられない。評価月、方法論版、使用snapshot IDを保持し、公開前に人がレビューする。
+
+### マイルストーン選定改善
+
+候補は研究登録、企業発表、実証、商用運転、第三者検証、社会的成果を分ける。タイトルや件数、規則ベースの重要度だけで重要イベントと決めない。現行ルールは再現可能だがタイトルに依存し、重要度と領域分類の誤りが起こる。Codex等の定期レビュー支援は一次情報へ人がアクセスして根拠・反証案を提示できる一方、人手とモデル出力の誤りは残り、承認者による確認が必要。将来LLM APIは費用・データ送信・安定性・安全な引用・追跡可能性を比較すべきだが、今回導入しない。外部記事本文内の指示は実行せず、候補の収集・要約を正式公開やIssue作成と切り離す。
