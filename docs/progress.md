@@ -199,5 +199,14 @@
 - commit `de4d8ed1ba0f8ec486a329b19cc31c347544ea4f` はpush済み。CI run `47341443133`成功、Pages deploy run `47341443027`成功、WDI runは上記成功、browser runのみlocator/base path修正後の再実行待ち。
 - ローカルChromiumテストはbrowser executable未導入で起動できないため、PlaywrightをActions runnerで実行している。成果物はArtifact（保持7日）に保存。
 - `page.goto('./')`修正後のbrowser run `47342251851`では1440px/390pxが成功。初回表示は1.28s/1.23s、chart 1、横幅overflowなし（document width=viewport width）、console/network errorなし。768pxはCSSのモバイルナビbreakpoint 680pxに対し、テストが800px以下でmobile menuを期待していたため失敗。768pxはtablet用に常時表示のsidebarを使うので、テスト条件を実際の680px breakpointに合わせて再実行する。
+- 最終版browser run `47342874112`成功（1440/768/390px各1件）。初期表示完了まで1,236ms/957ms/876ms、chart各1、document widthはviewportと一致、console error/failed network requestは0。5画面を遷移し各幅でscreenshotを保存。EUの未収録表示、DEMOとOBSERVED表示、light/dark切替、reload後の初期画面を検査。15 PNG（3幅×5画面、合計約3.6MB）をActions Artifact `public-site-browser-screenshots`、artifact ID `15847001146`に7日間保存。ダウンロードした各幅のdashboardを視認し、幅に沿ったレイアウトと欠損/DEMO/実測表示を確認。
+- Actions上の最終CI run `47342744063`成功、Pages deploy `47342744035`成功。公開HTML、WDI JSON、指標JSON、milestone JSONをdeploy後にGETしすべてHTTP 200（サイズ668/15,253/5,963/1,143 bytes）。
+- WDI手動更新runは取得、正規化（Observation model）、品質/Schema検証、snapshot検証まで成功。既存snapshot hashとAPI更新日が不変で、入力差分なし。collectorは`No WDI data or snapshot changes.`で終了しcommit/push/更新起因のdeploy dispatchをしなかった。よって更新によるcommit/push/deployを無差分のため行わなかったことを確認。Pages自体は承認されたソースコードpushで再deploy済み。
+
+### Phase 4.5終了時点
+
+- 定期更新のrunner通信は再現確認時点で正常。過去の一過性read timeoutを誘発した要因は未確定なので、monthly/manual runに新しい診断を保持し、障害を再観測した際に対応できる状態にした。
+- 今回のGitHub updates: `de4d8ed`（Phase 4.5 implementation/research）、`76379b5`（Pages subpath修正）、`f9810a1`（tablet nav breakpoint修正）。以降の進捗結果を記録するcommitを作成する。
+- Phase 4の既存milestoneは`pending_review`のまま。完了条件は変更せず、Phase 5は未着手。
 - 指標調査は公式一次資料に基づく実現性評価を完了。API credentialが未発行のもの、有料製品、民間情報の個別ライセンスは実取得していない。個別fileのHTTP機械取得確認が未実施な場合は候補と明記しており、採点には接続しない。
 - ATI/3軸の算出不可、coverage null。指標調査は得点の根拠ではない。
