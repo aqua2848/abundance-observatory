@@ -367,3 +367,10 @@
 - CI `47375672208`: Python pipeline job成功（Ruff、43 pytest、observation/milestone/snapshot検証）。Frontend lint/typecheck/build成功。Vitestは追加した運用status testの「未連携」テキストが複数表示されるため`getByText`が曖昧になり1件失敗。テストを複数一致対応に修正し、追修正commitで再検証する。
 - Pages buildは成功し新しい静的成果物をdeploy。公開サイトPlaywright run `47375882534`は初回push SHAで実行中。追修正後のdeploy/browser runの成功を最終確認して追記する。
 - CPI/Giniの新規live collector、candidate weekly live dry-runはmanual workflow dispatchが未実施。Actions workflow上の予定実行と実成功を混同しない。
+
+### Phase 4.8 remote再検証・完了記録
+
+- 追修正commit `a81972895f3b484c5f88f62e78e519b9d1a0bfbf`を`main`へpush。CI run `47376146840`はfrontend（lint/typecheck/Vitest/build）とpipeline（Ruff、43 pytest、観測/マイルストーン/snapshot schema）がすべて成功。初回runのUIテスト失敗は複数表示のassertionを修正して解消。
+- Pages run `47376146717`はbuild/deploy両jobが成功。実公開サイトを対象としたPlaywright run `47376346662`も成功。1440/768/390pxの初期表示はそれぞれ2115/1457/1398ms、document scrollWidthは各viewportと一致、グラフ各2個、console error 0、failed request 0。3画面幅のスクリーンショットArtifact `15861669229`（約5.77MB、7日で期限切れ）を保存。
+- 公開サイトの幅3種ブラウザー検証とPages反映を確認したため、Phase 4.8の実装・検証は完了。ローカルDNS制約によるCPI/Giniの新規live収集、fresh milestone source dry-run、およびPhase 4.6報告72件から保持queue62件への完全な来歴復元は未解決のまま継続管理し、成功済みとして扱わない。Actions実行履歴はdashboardへ連携されず「未連携」のまま表示する。
+- Phase 5の判定は保留。fresh digest live dry-runと候補履歴の整合、およびCPI/Gini collectorのGitHub-hosted runner上での初回成功を確認してから移行条件を再判定する。手動更新期限台帳、leading/outcome分類、欠損・鮮度表示、基本生活労働時間の方法論案、未観測理由、CI/CDと公開サイト表示は整備済み。Phase 4の編集レビュー待ち・完了条件・既存pending_reviewは変更せず、Issue作成・正式承認・ATI/到達年の算出も行っていない。
