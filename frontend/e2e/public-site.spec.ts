@@ -34,7 +34,20 @@ for (const width of widths) {
       const rect = element.getBoundingClientRect()
       return { tag: element.tagName, className: typeof element.className === 'string' ? element.className : '', right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: element.scrollWidth }
     }).filter((element) => element.right > window.innerWidth + 1).slice(0, 20))
-    if (documentWidth > width) console.log(JSON.stringify({ width, documentWidth, overflow }))
+    if (documentWidth > width) {
+      const ancestors = await page.locator('.metr-table').evaluate((element) => {
+        const rows = []
+        let current: Element | null = element
+        while (current) {
+          const rect = current.getBoundingClientRect()
+          const style = getComputedStyle(current)
+          rows.push({ tag: current.tagName, className: typeof current.className === 'string' ? current.className : '', left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: current.scrollWidth, overflowX: style.overflowX, minWidth: style.minWidth })
+          current = current.parentElement
+        }
+        return rows
+      })
+      console.log(JSON.stringify({ width, documentWidth, overflow, ancestors }))
+    }
     expect(documentWidth).toBeLessThanOrEqual(width)
     expect(await page.locator('[aria-labelledby="observed-title"] .observed-card').count()).toBe(3)
     await expect(page.getByRole('img', { name: /METR-Horizon-v1\.1 p50 time horizon/ })).toBeVisible()
