@@ -3,6 +3,7 @@ frontend/dist/
 frontend/public/data/
 frontend/coverage/
 frontend/browser-artifacts/
+data/milestone_candidates/
 .venv/
 __pycache__/
 .pytest_cache/

@@ -1,16 +1,22 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "observations_collected_not_scored",
   "indicators": [
     {
       "id": "electricity_access",
+      "signal_role": "outcome",
+      "signal_role_reason": "実際に人口が電力サービスへアクセスできている状態を測るため、技術的な先行能力ではなく生活上の到達結果として扱う。",
       "source_indicator_id": "EG.ELC.ACCS.ZS",
       "name_ja": "電力へのアクセス",
       "name_en": "Access to electricity (% of population)",
       "definition": "人口に占める電力アクセスの割合。産業資料、国別調査、国際資料から収集される。",
       "unit": "% of population",
       "domain_id": "energy",
-      "regions": ["WLD", "JPN", "USA"],
+      "regions": [
+        "WLD",
+        "JPN",
+        "USA"
+      ],
       "source_id": "world_bank_wdi",
       "source_organization": "SDG 7.1.1 Electrification Dataset, World Bank (WB); ESMAP Tracking SDG7",
       "source_note": "最新のTracking SDG7報告の公開に合わせて更新される。",
@@ -35,13 +41,19 @@
     },
     {
       "id": "basic_sanitation_access",
+      "signal_role": "outcome",
+      "signal_role_reason": "世帯が衛生サービスを利用している実現状態を測るため。",
       "source_indicator_id": "SH.STA.BASS.ZS",
       "name_ja": "基本的な衛生サービスへのアクセス",
       "name_en": "People using at least basic sanitation services (% of population)",
       "definition": "他世帯と共有しない改善された衛生施設を利用する人口の割合。基本的サービスと安全に管理されたサービスの双方を含む。",
       "unit": "% of population",
       "domain_id": "institutions",
-      "regions": ["WLD", "JPN", "USA"],
+      "regions": [
+        "WLD",
+        "JPN",
+        "USA"
+      ],
       "source_id": "world_bank_wdi",
       "source_organization": "WHO/UNICEF Joint Monitoring Programme for Water Supply, Sanitation and Hygiene (JMP)",
       "source_note": "JMP data; the WDI API identifies WHO/UNICEF JMP as source organization.",
@@ -63,13 +75,19 @@
     },
     {
       "id": "life_expectancy_at_birth",
+      "signal_role": "outcome",
+      "signal_role_reason": "人口の健康・生存に現れた社会的結果を表すため。短期的な技術先行指標ではない。",
       "source_indicator_id": "SP.DYN.LE00.IN",
       "name_ja": "出生時平均余命",
       "name_en": "Life expectancy at birth, total (years)",
       "definition": "出生時点の死亡パターンが生涯続くと仮定した場合の新生児の平均余命。",
       "unit": "years",
       "domain_id": "health",
-      "regions": ["WLD", "JPN", "USA"],
+      "regions": [
+        "WLD",
+        "JPN",
+        "USA"
+      ],
       "source_id": "world_bank_wdi",
       "source_organization": "UN World Population Prospects; national statistical offices; Eurostat Demographic Statistics",
       "source_note": "WDI API notes that some values are derived from national statistical office and Eurostat sources.",
@@ -88,7 +106,182 @@
         "third_party_terms_review": "WDI dataset terms reviewed; underlying provider notices must be honored if stricter terms are identified"
       },
       "score_eligible": false
+    },
+    {
+      "id": "metr_time_horizon",
+      "source_indicator_id": "METR-Horizon",
+      "name_ja": "METR time horizon",
+      "name_en": "METR time horizon at p50 and p80",
+      "definition": "人間専門家が通常要するタスク時間を基準に、指定成功確率でAIエージェントが完遂する能力を推定した時間。連続自律稼働時間ではない。",
+      "unit": "hours of human task duration",
+      "domain_id": "intellectual_work",
+      "regions": [
+        "benchmark_tasks"
+      ],
+      "source_id": "metr",
+      "source_organization": "METR",
+      "update_cadence": "Official benchmark data update; monitored weekly",
+      "freshness_limit_years": null,
+      "signal_role": "leading",
+      "signal_role_reason": "特定タスク群で測ったAI能力の先行変化であり、実社会の労働代替を直接示さない。",
+      "score_eligible": false,
+      "score_eligibility_reason": "ベンチマーク版・タスク範囲・scaffoldの変更と社会への波及を分離し、正規化根拠を確定するまで採点しない。",
+      "reuse": {
+        "license": "CC BY 4.0 for METR benchmark results and plots (attribution required)",
+        "attribution": "METR, Time Horizons, https://metr.org/time-horizons/",
+        "third_party_terms_review": "公式ページ記載のCC BY 4.0を確認。各更新時も再確認する."
+      }
+    },
+    {
+      "id": "ai_inference_token_price",
+      "source_indicator_id": "provider_price_list",
+      "name_ja": "AI推論の公表トークン価格",
+      "name_en": "Published AI inference token list prices",
+      "definition": "公式料金表に掲載されたモデル・バージョン別の入力/出力トークン単価。タスク完了コストや品質調整済み単価とは別。",
+      "unit": "USD per million tokens",
+      "domain_id": "intellectual_work",
+      "regions": [
+        "provider_conditions"
+      ],
+      "source_id": "provider_pricing",
+      "source_organization": "AI model providers",
+      "update_cadence": "Monthly manual review; page changes can occur at any time",
+      "freshness_limit_years": null,
+      "signal_role": "leading",
+      "signal_role_reason": "公表された利用単価の変化を表す先行情報だが、品質・割引・キャッシュ条件を反映する実運用コストではない。",
+      "score_eligible": false,
+      "score_eligibility_reason": "各プロバイダーの価格体系、モデル能力、条件が異なり、共通タスク品質で正規化されていない。",
+      "reuse": {
+        "license": "Provider pricing page terms apply; factual list-price rows are manually transcribed with source and check date",
+        "attribution": "See config/inference_prices.json",
+        "third_party_terms_review": "Terms for each provider page are rechecked at each manual update."
+      }
+    },
+    {
+      "id": "real_wage_yoy",
+      "source_indicator_id": "MHLW Monthly Labour Survey wage index",
+      "name_ja": "実質賃金の前年同月比",
+      "name_en": "Real wage index, year-over-year change",
+      "definition": "現金給与総額の賃金指数を持家の帰属家賃を除く消費者物価指数で除した実質賃金の前年同月比。実質賃金指数そのものとは別。",
+      "unit": "% year-over-year",
+      "domain_id": "employment",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "mhlw_monthly_labor",
+      "source_organization": "Ministry of Health, Labour and Welfare, Japan",
+      "update_cadence": "Monthly; preliminary followed by final",
+      "freshness_limit_years": null,
+      "signal_role": "outcome",
+      "signal_role_reason": "雇用者の実質購買力に現れた労働環境・生活上の結果を示す。",
+      "score_eligible": false,
+      "score_eligibility_reason": "速報確報、標本規模、基準改定、物価系列の定義を揃えた比較モデルが未設定。",
+      "reuse": {
+        "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
+        "attribution": "厚生労働省「毎月勤労統計調査」",
+        "third_party_terms_review": "MHLW page terms checked; source-specific notices must be honored."
+      }
+    },
+    {
+      "id": "real_wage_index",
+      "source_indicator_id": "MHLW Monthly Labour Survey",
+      "name_ja": "実質賃金指数",
+      "name_en": "Real wage index level",
+      "definition": "物価変動を調整した賃金指数。現在確認した月次一括XLSXには前年同月比はあるが、この指標の直接値は確認できていない。",
+      "unit": "index",
+      "domain_id": "employment",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "mhlw_monthly_labor",
+      "source_organization": "Ministry of Health, Labour and Welfare, Japan",
+      "update_cadence": "Monthly",
+      "freshness_limit_years": null,
+      "signal_role": "outcome",
+      "signal_role_reason": "実質購買力の実現状態を表す結果指標。",
+      "score_eligible": false,
+      "score_eligibility_reason": "直接の実質賃金指数系列と基準年・改訂履歴の確認後に検討する。",
+      "reuse": {
+        "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
+        "attribution": "厚生労働省「毎月勤労統計調査」",
+        "third_party_terms_review": "MHLW page terms checked."
+      }
+    },
+    {
+      "id": "total_actual_work_hours",
+      "name_ja": "総実労働時間",
+      "definition": "就業形態計・調査産業計・規模5人以上の事業所における月間総実労働時間。",
+      "domain_id": "employment",
+      "source_indicator_id": "MHLW Monthly Labour Survey",
+      "name_en": "総実労働時間",
+      "unit": "hours/month",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "mhlw_monthly_labor",
+      "source_organization": "Ministry of Health, Labour and Welfare, Japan",
+      "update_cadence": "Monthly; preliminary followed by final",
+      "freshness_limit_years": null,
+      "signal_role": "outcome",
+      "signal_role_reason": "実際に働いた時間・残業時間を表す労働環境の結果指標。",
+      "score_eligible": false,
+      "score_eligibility_reason": "速報確報・標本範囲・統計改訂を確認中で、労働時間の望ましい水準は根拠未設定。",
+      "reuse": {
+        "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
+        "attribution": "厚生労働省「毎月勤労統計調査」",
+        "third_party_terms_review": "MHLW page terms checked."
+      }
+    },
+    {
+      "id": "scheduled_work_hours",
+      "name_ja": "所定内労働時間",
+      "definition": "同対象における月間所定内労働時間。",
+      "domain_id": "employment",
+      "source_indicator_id": "MHLW Monthly Labour Survey",
+      "name_en": "所定内労働時間",
+      "unit": "hours/month",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "mhlw_monthly_labor",
+      "source_organization": "Ministry of Health, Labour and Welfare, Japan",
+      "update_cadence": "Monthly; preliminary followed by final",
+      "freshness_limit_years": null,
+      "signal_role": "outcome",
+      "signal_role_reason": "実際に働いた時間・残業時間を表す労働環境の結果指標。",
+      "score_eligible": false,
+      "score_eligibility_reason": "速報確報・標本範囲・統計改訂を確認中で、労働時間の望ましい水準は根拠未設定。",
+      "reuse": {
+        "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
+        "attribution": "厚生労働省「毎月勤労統計調査」",
+        "third_party_terms_review": "MHLW page terms checked."
+      }
+    },
+    {
+      "id": "overtime_work_hours",
+      "name_ja": "所定外労働時間",
+      "definition": "同対象における月間所定外労働時間。",
+      "domain_id": "employment",
+      "source_indicator_id": "MHLW Monthly Labour Survey",
+      "name_en": "所定外労働時間",
+      "unit": "hours/month",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "mhlw_monthly_labor",
+      "source_organization": "Ministry of Health, Labour and Welfare, Japan",
+      "update_cadence": "Monthly; preliminary followed by final",
+      "freshness_limit_years": null,
+      "signal_role": "outcome",
+      "signal_role_reason": "実際に働いた時間・残業時間を表す労働環境の結果指標。",
+      "score_eligible": false,
+      "score_eligibility_reason": "速報確報・標本範囲・統計改訂を確認中で、労働時間の望ましい水準は根拠未設定。",
+      "reuse": {
+        "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
+        "attribution": "厚生労働省「毎月勤労統計調査」",
+        "third_party_terms_review": "MHLW page terms checked."
+      }
     }
   ],
-  "note": "Collected values are descriptive observations only. Do not include in scoring until normalization evidence, weights, coverage, freshness limits and source reuse terms are resolved for each indicator."
+  "note": "Collected values are descriptive observations only. Do not include in scoring until normalization evidence, weights, coverage, freshness limits and source reuse terms are resolved for each indicator. signal_role is descriptive classification only and is not an ATI weight or scoring input."
 }

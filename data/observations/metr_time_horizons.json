@@ -1,0 +1,5606 @@
+[
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt2:p50",
+    "model_alias": "gpt2",
+    "model_release_date": "2019-02-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 0.053778,
+    "confidence_interval_hours": {
+      "low": 0.009994,
+      "high": 0.141825
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt2:p50:r2",
+    "model_name": "gpt2",
+    "model_alias": "gpt2",
+    "model_release_date": "2019-02-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 0.053778,
+    "confidence_interval_hours": {
+      "low": 0.009994,
+      "high": 0.141825
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt2:p80",
+    "model_alias": "gpt2",
+    "model_release_date": "2019-02-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 0.0128,
+    "confidence_interval_hours": {
+      "low": 0.001589,
+      "high": 0.068612
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt2:p80:r2",
+    "model_name": "gpt2",
+    "model_alias": "gpt2",
+    "model_release_date": "2019-02-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 0.0128,
+    "confidence_interval_hours": {
+      "low": 0.001589,
+      "high": 0.068612
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:davinci_002:p50",
+    "model_alias": "davinci_002",
+    "model_release_date": "2020-05-28",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 0.144057,
+    "confidence_interval_hours": {
+      "low": 0.093319,
+      "high": 0.221209
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:davinci_002:p50:r2",
+    "model_name": "davinci_002",
+    "model_alias": "davinci_002",
+    "model_release_date": "2020-05-28",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 0.144057,
+    "confidence_interval_hours": {
+      "low": 0.093319,
+      "high": 0.221209
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:davinci_002:p80",
+    "model_alias": "davinci_002",
+    "model_release_date": "2020-05-28",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 0.056238,
+    "confidence_interval_hours": {
+      "low": 0.034813,
+      "high": 0.105813
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:davinci_002:p80:r2",
+    "model_name": "davinci_002",
+    "model_alias": "davinci_002",
+    "model_release_date": "2020-05-28",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 0.056238,
+    "confidence_interval_hours": {
+      "low": 0.034813,
+      "high": 0.105813
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_3_5_turbo_instruct:p50",
+    "model_alias": "gpt_3_5_turbo_instruct",
+    "model_release_date": "2022-03-15",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 0.599247,
+    "confidence_interval_hours": {
+      "low": 0.255148,
+      "high": 1.115905
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_3_5_turbo_instruct:p50:r2",
+    "model_name": "gpt_3_5_turbo_instruct",
+    "model_alias": "gpt_3_5_turbo_instruct",
+    "model_release_date": "2022-03-15",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 0.599247,
+    "confidence_interval_hours": {
+      "low": 0.255148,
+      "high": 1.115905
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_3_5_turbo_instruct:p80",
+    "model_alias": "gpt_3_5_turbo_instruct",
+    "model_release_date": "2022-03-15",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 0.25538,
+    "confidence_interval_hours": {
+      "low": 0.141649,
+      "high": 0.492933
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_3_5_turbo_instruct:p80:r2",
+    "model_name": "gpt_3_5_turbo_instruct",
+    "model_alias": "gpt_3_5_turbo_instruct",
+    "model_release_date": "2022-03-15",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 0.25538,
+    "confidence_interval_hours": {
+      "low": 0.141649,
+      "high": 0.492933
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4:p50",
+    "model_alias": "gpt_4",
+    "model_release_date": "2023-03-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 6.024114,
+    "confidence_interval_hours": {
+      "low": 2.768122,
+      "high": 11.721889
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4:p50:r2",
+    "model_name": "gpt_4",
+    "model_alias": "gpt_4",
+    "model_release_date": "2023-03-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 6.024114,
+    "confidence_interval_hours": {
+      "low": 2.768122,
+      "high": 11.721889
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4:p80",
+    "model_alias": "gpt_4",
+    "model_release_date": "2023-03-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 1.367526,
+    "confidence_interval_hours": {
+      "low": 0.495441,
+      "high": 3.856515
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4:p80:r2",
+    "model_name": "gpt_4",
+    "model_alias": "gpt_4",
+    "model_release_date": "2023-03-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 1.367526,
+    "confidence_interval_hours": {
+      "low": 0.495441,
+      "high": 3.856515
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_1106:p50",
+    "model_alias": "gpt_4_1106",
+    "model_release_date": "2023-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 9.394536,
+    "confidence_interval_hours": {
+      "low": 4.468489,
+      "high": 18.162454
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_1106:p50:r2",
+    "model_name": "gpt_4_1106",
+    "model_alias": "gpt_4_1106",
+    "model_release_date": "2023-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 9.394536,
+    "confidence_interval_hours": {
+      "low": 4.468489,
+      "high": 18.162454
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_1106:p80",
+    "model_alias": "gpt_4_1106",
+    "model_release_date": "2023-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 2.01019,
+    "confidence_interval_hours": {
+      "low": 0.73874,
+      "high": 5.666518
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_1106:p80:r2",
+    "model_name": "gpt_4_1106",
+    "model_alias": "gpt_4_1106",
+    "model_release_date": "2023-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 2.01019,
+    "confidence_interval_hours": {
+      "low": 0.73874,
+      "high": 5.666518
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_0125:p50",
+    "model_alias": "gpt_4_0125",
+    "model_release_date": "2024-01-25",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 6.346859,
+    "confidence_interval_hours": {
+      "low": 3.267886,
+      "high": 11.553041
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_0125:p50:r2",
+    "model_name": "gpt_4_0125",
+    "model_alias": "gpt_4_0125",
+    "model_release_date": "2024-01-25",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 6.346859,
+    "confidence_interval_hours": {
+      "low": 3.267886,
+      "high": 11.553041
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_0125:p80",
+    "model_alias": "gpt_4_0125",
+    "model_release_date": "2024-01-25",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 1.913986,
+    "confidence_interval_hours": {
+      "low": 0.854185,
+      "high": 4.699039
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_0125:p80:r2",
+    "model_name": "gpt_4_0125",
+    "model_alias": "gpt_4_0125",
+    "model_release_date": "2024-01-25",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 1.913986,
+    "confidence_interval_hours": {
+      "low": 0.854185,
+      "high": 4.699039
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_opus:p50",
+    "model_alias": "claude_3_opus",
+    "model_release_date": "2024-03-04",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 7.148402,
+    "confidence_interval_hours": {
+      "low": 3.217769,
+      "high": 14.764711
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_opus:p50:r2",
+    "model_name": "claude_3_opus",
+    "model_alias": "claude_3_opus",
+    "model_release_date": "2024-03-04",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 7.148402,
+    "confidence_interval_hours": {
+      "low": 3.217769,
+      "high": 14.764711
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_opus:p80",
+    "model_alias": "claude_3_opus",
+    "model_release_date": "2024-03-04",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 1.578216,
+    "confidence_interval_hours": {
+      "low": 0.585264,
+      "high": 4.612595
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_opus:p80:r2",
+    "model_name": "claude_3_opus",
+    "model_alias": "claude_3_opus",
+    "model_release_date": "2024-03-04",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 1.578216,
+    "confidence_interval_hours": {
+      "low": 0.585264,
+      "high": 4.612595
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_turbo:p50",
+    "model_alias": "gpt_4_turbo",
+    "model_release_date": "2024-04-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 7.777455,
+    "confidence_interval_hours": {
+      "low": 4.050277,
+      "high": 14.21142
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_turbo:p50:r2",
+    "model_name": "gpt_4_turbo",
+    "model_alias": "gpt_4_turbo",
+    "model_release_date": "2024-04-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 7.777455,
+    "confidence_interval_hours": {
+      "low": 4.050277,
+      "high": 14.21142
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_turbo:p80",
+    "model_alias": "gpt_4_turbo",
+    "model_release_date": "2024-04-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 2.492662,
+    "confidence_interval_hours": {
+      "low": 1.084966,
+      "high": 6.034151
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4_turbo:p80:r2",
+    "model_name": "gpt_4_turbo",
+    "model_alias": "gpt_4_turbo",
+    "model_release_date": "2024-04-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 2.492662,
+    "confidence_interval_hours": {
+      "low": 1.084966,
+      "high": 6.034151
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4o:p50",
+    "model_alias": "gpt_4o",
+    "model_release_date": "2024-05-13",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 10.174857,
+    "confidence_interval_hours": {
+      "low": 5.000948,
+      "high": 19.508766
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4o:p50:r2",
+    "model_name": "gpt_4o",
+    "model_alias": "gpt_4o",
+    "model_release_date": "2024-05-13",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 10.174857,
+    "confidence_interval_hours": {
+      "low": 5.000948,
+      "high": 19.508766
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4o:p80",
+    "model_alias": "gpt_4o",
+    "model_release_date": "2024-05-13",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 2.374364,
+    "confidence_interval_hours": {
+      "low": 0.947346,
+      "high": 5.947962
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_4o:p80:r2",
+    "model_name": "gpt_4o",
+    "model_alias": "gpt_4o",
+    "model_release_date": "2024-05-13",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 2.374364,
+    "confidence_interval_hours": {
+      "low": 0.947346,
+      "high": 5.947962
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:qwen_2_72b:p50",
+    "model_alias": "qwen_2_72b",
+    "model_release_date": "2024-06-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 2.536634,
+    "confidence_interval_hours": {
+      "low": 0.945777,
+      "high": 5.937061
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:qwen_2_72b:p50:r2",
+    "model_name": "qwen_2_72b",
+    "model_alias": "qwen_2_72b",
+    "model_release_date": "2024-06-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 2.536634,
+    "confidence_interval_hours": {
+      "low": 0.945777,
+      "high": 5.937061
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:qwen_2_72b:p80",
+    "model_alias": "qwen_2_72b",
+    "model_release_date": "2024-06-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 0.595157,
+    "confidence_interval_hours": {
+      "low": 0.185057,
+      "high": 1.983832
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:qwen_2_72b:p80:r2",
+    "model_name": "qwen_2_72b",
+    "model_alias": "qwen_2_72b",
+    "model_release_date": "2024-06-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 0.595157,
+    "confidence_interval_hours": {
+      "low": 0.185057,
+      "high": 1.983832
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_5_sonnet:p50",
+    "model_alias": "claude_3_5_sonnet",
+    "model_release_date": "2024-06-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 19.764601,
+    "confidence_interval_hours": {
+      "low": 10.531997,
+      "high": 35.808873
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_5_sonnet:p50:r2",
+    "model_name": "claude_3_5_sonnet",
+    "model_alias": "claude_3_5_sonnet",
+    "model_release_date": "2024-06-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 19.764601,
+    "confidence_interval_hours": {
+      "low": 10.531997,
+      "high": 35.808873
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_5_sonnet:p80",
+    "model_alias": "claude_3_5_sonnet",
+    "model_release_date": "2024-06-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 4.192071,
+    "confidence_interval_hours": {
+      "low": 1.818235,
+      "high": 10.000262
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_5_sonnet:p80:r2",
+    "model_name": "claude_3_5_sonnet",
+    "model_alias": "claude_3_5_sonnet",
+    "model_release_date": "2024-06-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 4.192071,
+    "confidence_interval_hours": {
+      "low": 1.818235,
+      "high": 10.000262
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o1_preview:p50",
+    "model_alias": "o1_preview",
+    "model_release_date": "2024-09-12",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 23.254728,
+    "confidence_interval_hours": {
+      "low": 12.640748,
+      "high": 39.370195
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "duet"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o1_preview:p50:r2",
+    "model_name": "o1_preview",
+    "model_alias": "o1_preview",
+    "model_release_date": "2024-09-12",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 23.254728,
+    "confidence_interval_hours": {
+      "low": 12.640748,
+      "high": 39.370195
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "duet"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o1_preview:p80",
+    "model_alias": "o1_preview",
+    "model_release_date": "2024-09-12",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 6.418505,
+    "confidence_interval_hours": {
+      "low": 2.800499,
+      "high": 13.27718
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "duet"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o1_preview:p80:r2",
+    "model_name": "o1_preview",
+    "model_alias": "o1_preview",
+    "model_release_date": "2024-09-12",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 6.418505,
+    "confidence_interval_hours": {
+      "low": 2.800499,
+      "high": 13.27718
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "duet"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:qwen_2_5_72b:p50",
+    "model_alias": "qwen_2_5_72b",
+    "model_release_date": "2024-09-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 5.813798,
+    "confidence_interval_hours": {
+      "low": 2.563669,
+      "high": 12.146289
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:qwen_2_5_72b:p50:r2",
+    "model_name": "qwen_2_5_72b",
+    "model_alias": "qwen_2_5_72b",
+    "model_release_date": "2024-09-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 5.813798,
+    "confidence_interval_hours": {
+      "low": 2.563669,
+      "high": 12.146289
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:qwen_2_5_72b:p80",
+    "model_alias": "qwen_2_5_72b",
+    "model_release_date": "2024-09-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 1.325385,
+    "confidence_interval_hours": {
+      "low": 0.46914,
+      "high": 3.916909
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:qwen_2_5_72b:p80:r2",
+    "model_name": "qwen_2_5_72b",
+    "model_alias": "qwen_2_5_72b",
+    "model_release_date": "2024-09-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 1.325385,
+    "confidence_interval_hours": {
+      "low": 0.46914,
+      "high": 3.916909
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_5_sonnet_20241022:p50",
+    "model_alias": "claude_3_5_sonnet_20241022",
+    "model_release_date": "2024-10-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 30.454555,
+    "confidence_interval_hours": {
+      "low": 14.72191,
+      "high": 60.891717
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_5_sonnet_20241022:p50:r2",
+    "model_name": "claude_3_5_sonnet_20241022",
+    "model_alias": "claude_3_5_sonnet_20241022",
+    "model_release_date": "2024-10-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 30.454555,
+    "confidence_interval_hours": {
+      "low": 14.72191,
+      "high": 60.891717
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_5_sonnet_20241022:p80",
+    "model_alias": "claude_3_5_sonnet_20241022",
+    "model_release_date": "2024-10-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 5.907631,
+    "confidence_interval_hours": {
+      "low": 2.249329,
+      "high": 15.195336
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_5_sonnet_20241022:p80:r2",
+    "model_name": "claude_3_5_sonnet_20241022",
+    "model_alias": "claude_3_5_sonnet_20241022",
+    "model_release_date": "2024-10-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 5.907631,
+    "confidence_interval_hours": {
+      "low": 2.249329,
+      "high": 15.195336
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o1_elicited:p50",
+    "model_alias": "o1_elicited",
+    "model_release_date": "2024-12-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 41.551706,
+    "confidence_interval_hours": {
+      "low": 19.822684,
+      "high": 85.806317
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o1_elicited:p50:r2",
+    "model_name": "o1_elicited",
+    "model_alias": "o1_elicited",
+    "model_release_date": "2024-12-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 41.551706,
+    "confidence_interval_hours": {
+      "low": 19.822684,
+      "high": 85.806317
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o1_elicited:p80",
+    "model_alias": "o1_elicited",
+    "model_release_date": "2024-12-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 7.645697,
+    "confidence_interval_hours": {
+      "low": 2.557853,
+      "high": 21.983284
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o1_elicited:p80:r2",
+    "model_name": "o1_elicited",
+    "model_alias": "o1_elicited",
+    "model_release_date": "2024-12-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 7.645697,
+    "confidence_interval_hours": {
+      "low": 2.557853,
+      "high": 21.983284
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_v3:p50",
+    "model_alias": "deepseek_v3",
+    "model_release_date": "2024-12-26",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 19.822812,
+    "confidence_interval_hours": {
+      "low": 10.37305,
+      "high": 35.001162
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_v3:p50:r2",
+    "model_name": "deepseek_v3",
+    "model_alias": "deepseek_v3",
+    "model_release_date": "2024-12-26",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 19.822812,
+    "confidence_interval_hours": {
+      "low": 10.37305,
+      "high": 35.001162
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_v3:p80",
+    "model_alias": "deepseek_v3",
+    "model_release_date": "2024-12-26",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 5.424593,
+    "confidence_interval_hours": {
+      "low": 2.208963,
+      "high": 13.145861
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_v3:p80:r2",
+    "model_name": "deepseek_v3",
+    "model_alias": "deepseek_v3",
+    "model_release_date": "2024-12-26",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 5.424593,
+    "confidence_interval_hours": {
+      "low": 2.208963,
+      "high": 13.145861
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_r1:p50",
+    "model_alias": "deepseek_r1",
+    "model_release_date": "2025-01-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 27.887616,
+    "confidence_interval_hours": {
+      "low": 14.422102,
+      "high": 52.750504
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_r1:p50:r2",
+    "model_name": "deepseek_r1",
+    "model_alias": "deepseek_r1",
+    "model_release_date": "2025-01-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 27.887616,
+    "confidence_interval_hours": {
+      "low": 14.422102,
+      "high": 52.750504
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_r1:p80",
+    "model_alias": "deepseek_r1",
+    "model_release_date": "2025-01-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 5.629461,
+    "confidence_interval_hours": {
+      "low": 2.344816,
+      "high": 13.373897
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_r1:p80:r2",
+    "model_name": "deepseek_r1",
+    "model_alias": "deepseek_r1",
+    "model_release_date": "2025-01-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 5.629461,
+    "confidence_interval_hours": {
+      "low": 2.344816,
+      "high": 13.373897
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_7_sonnet:p50",
+    "model_alias": "claude_3_7_sonnet",
+    "model_release_date": "2025-02-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 55.258445,
+    "confidence_interval_hours": {
+      "low": 28.87097,
+      "high": 89.187313
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_7_sonnet:p50:r2",
+    "model_name": "claude_3_7_sonnet",
+    "model_alias": "claude_3_7_sonnet",
+    "model_release_date": "2025-02-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 55.258445,
+    "confidence_interval_hours": {
+      "low": 28.87097,
+      "high": 89.187313
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_7_sonnet:p80",
+    "model_alias": "claude_3_7_sonnet",
+    "model_release_date": "2025-02-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 20.378794,
+    "confidence_interval_hours": {
+      "low": 7.749991,
+      "high": 43.669897
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_3_7_sonnet:p80:r2",
+    "model_name": "claude_3_7_sonnet",
+    "model_alias": "claude_3_7_sonnet",
+    "model_release_date": "2025-02-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 20.378794,
+    "confidence_interval_hours": {
+      "low": 7.749991,
+      "high": 43.669897
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_v3_0324:p50",
+    "model_alias": "deepseek_v3_0324",
+    "model_release_date": "2025-03-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 24.594348,
+    "confidence_interval_hours": {
+      "low": 12.569662,
+      "high": 43.32637
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_v3_0324:p50:r2",
+    "model_name": "deepseek_v3_0324",
+    "model_alias": "deepseek_v3_0324",
+    "model_release_date": "2025-03-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 24.594348,
+    "confidence_interval_hours": {
+      "low": 12.569662,
+      "high": 43.32637
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_v3_0324:p80",
+    "model_alias": "deepseek_v3_0324",
+    "model_release_date": "2025-03-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 7.452729,
+    "confidence_interval_hours": {
+      "low": 3.283517,
+      "high": 15.876695
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_v3_0324:p80:r2",
+    "model_name": "deepseek_v3_0324",
+    "model_alias": "deepseek_v3_0324",
+    "model_release_date": "2025-03-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 7.452729,
+    "confidence_interval_hours": {
+      "low": 3.283517,
+      "high": 15.876695
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o3:p50",
+    "model_alias": "o3",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 91.443799,
+    "confidence_interval_hours": {
+      "low": 46.571206,
+      "high": 158.036682
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o3:p50:r2",
+    "model_name": "o3",
+    "model_alias": "o3",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 91.443799,
+    "confidence_interval_hours": {
+      "low": 46.571206,
+      "high": 158.036682
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o3:p80",
+    "model_alias": "o3",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 27.30067,
+    "confidence_interval_hours": {
+      "low": 9.243647,
+      "high": 67.256198
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o3:p80:r2",
+    "model_name": "o3",
+    "model_alias": "o3",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 27.30067,
+    "confidence_interval_hours": {
+      "low": 9.243647,
+      "high": 67.256198
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o4-mini:p50",
+    "model_alias": "o4-mini",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 76.748308,
+    "confidence_interval_hours": {
+      "low": 37.053517,
+      "high": 142.123876
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o4-mini:p50:r2",
+    "model_name": "o4-mini",
+    "model_alias": "o4-mini",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 76.748308,
+    "confidence_interval_hours": {
+      "low": 37.053517,
+      "high": 142.123876
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o4-mini:p80",
+    "model_alias": "o4-mini",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 20.147776,
+    "confidence_interval_hours": {
+      "low": 6.654501,
+      "high": 52.779547
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:o4-mini:p80:r2",
+    "model_name": "o4-mini",
+    "model_alias": "o4-mini",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 20.147776,
+    "confidence_interval_hours": {
+      "low": 6.654501,
+      "high": 52.779547
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_opus:p50",
+    "model_alias": "claude_4_opus",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 83.567793,
+    "confidence_interval_hours": {
+      "low": 44.934856,
+      "high": 140.617499
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_opus:p50:r2",
+    "model_name": "claude_4_opus",
+    "model_alias": "claude_4_opus",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 83.567793,
+    "confidence_interval_hours": {
+      "low": 44.934856,
+      "high": 140.617499
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_opus:p80",
+    "model_alias": "claude_4_opus",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 26.88671,
+    "confidence_interval_hours": {
+      "low": 9.151599,
+      "high": 61.850971
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_opus:p80:r2",
+    "model_name": "claude_4_opus",
+    "model_alias": "claude_4_opus",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 26.88671,
+    "confidence_interval_hours": {
+      "low": 9.151599,
+      "high": 61.850971
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_sonnet:p50",
+    "model_alias": "claude_4_sonnet",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 73.660733,
+    "confidence_interval_hours": {
+      "low": 38.322944,
+      "high": 127.091712
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_sonnet:p50:r2",
+    "model_name": "claude_4_sonnet",
+    "model_alias": "claude_4_sonnet",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 73.660733,
+    "confidence_interval_hours": {
+      "low": 38.322944,
+      "high": 127.091712
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_sonnet:p80",
+    "model_alias": "claude_4_sonnet",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 21.948674,
+    "confidence_interval_hours": {
+      "low": 7.941505,
+      "high": 49.861238
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_sonnet:p80:r2",
+    "model_name": "claude_4_sonnet",
+    "model_alias": "claude_4_sonnet",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 21.948674,
+    "confidence_interval_hours": {
+      "low": 7.941505,
+      "high": 49.861238
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_r1_0528:p50",
+    "model_alias": "deepseek_r1_0528",
+    "model_release_date": "2025-05-28",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 32.764282,
+    "confidence_interval_hours": {
+      "low": 13.756178,
+      "high": 64.081849
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_r1_0528:p50:r2",
+    "model_name": "deepseek_r1_0528",
+    "model_alias": "deepseek_r1_0528",
+    "model_release_date": "2025-05-28",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 32.764282,
+    "confidence_interval_hours": {
+      "low": 13.756178,
+      "high": 64.081849
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_r1_0528:p80",
+    "model_alias": "deepseek_r1_0528",
+    "model_release_date": "2025-05-28",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 4.671541,
+    "confidence_interval_hours": {
+      "low": 1.353217,
+      "high": 15.485703
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:deepseek_r1_0528:p80:r2",
+    "model_name": "deepseek_r1_0528",
+    "model_alias": "deepseek_r1_0528",
+    "model_release_date": "2025-05-28",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 4.671541,
+    "confidence_interval_hours": {
+      "low": 1.353217,
+      "high": 15.485703
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gemini_2_5_pro_preview:p50",
+    "model_alias": "gemini_2_5_pro_preview",
+    "model_release_date": "2025-06-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 40.182282,
+    "confidence_interval_hours": {
+      "low": 20.357511,
+      "high": 69.856777
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gemini_2_5_pro_preview:p50:r2",
+    "model_name": "gemini_2_5_pro_preview",
+    "model_alias": "gemini_2_5_pro_preview",
+    "model_release_date": "2025-06-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 40.182282,
+    "confidence_interval_hours": {
+      "low": 20.357511,
+      "high": 69.856777
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gemini_2_5_pro_preview:p80",
+    "model_alias": "gemini_2_5_pro_preview",
+    "model_release_date": "2025-06-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 12.565677,
+    "confidence_interval_hours": {
+      "low": 4.659581,
+      "high": 27.288387
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gemini_2_5_pro_preview:p80:r2",
+    "model_name": "gemini_2_5_pro_preview",
+    "model_alias": "gemini_2_5_pro_preview",
+    "model_release_date": "2025-06-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 12.565677,
+    "confidence_interval_hours": {
+      "low": 4.659581,
+      "high": 27.288387
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:grok_4:p50",
+    "model_alias": "grok_4",
+    "model_release_date": "2025-07-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 104.84751,
+    "confidence_interval_hours": {
+      "low": 47.555449,
+      "high": 208.297605
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:grok_4:p50:r2",
+    "model_name": "grok_4",
+    "model_alias": "grok_4",
+    "model_release_date": "2025-07-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 104.84751,
+    "confidence_interval_hours": {
+      "low": 47.555449,
+      "high": 208.297605
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:grok_4:p80",
+    "model_alias": "grok_4",
+    "model_release_date": "2025-07-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 18.59131,
+    "confidence_interval_hours": {
+      "low": 4.757614,
+      "high": 55.346662
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:grok_4:p80:r2",
+    "model_name": "grok_4",
+    "model_alias": "grok_4",
+    "model_release_date": "2025-07-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 18.59131,
+    "confidence_interval_hours": {
+      "low": 4.757614,
+      "high": 55.346662
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_1_opus:p50",
+    "model_alias": "claude_4_1_opus",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 109.263038,
+    "confidence_interval_hours": {
+      "low": 55.954932,
+      "high": 200.80836
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_1_opus:p50:r2",
+    "model_name": "claude_4_1_opus",
+    "model_alias": "claude_4_1_opus",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 109.263038,
+    "confidence_interval_hours": {
+      "low": 55.954932,
+      "high": 200.80836
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_1_opus:p80",
+    "model_alias": "claude_4_1_opus",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 27.289864,
+    "confidence_interval_hours": {
+      "low": 8.357108,
+      "high": 66.554968
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_4_1_opus:p80:r2",
+    "model_name": "claude_4_1_opus",
+    "model_alias": "claude_4_1_opus",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 27.289864,
+    "confidence_interval_hours": {
+      "low": 8.357108,
+      "high": 66.554968
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt-oss-120b:p50",
+    "model_alias": "gpt-oss-120b",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 45.110184,
+    "confidence_interval_hours": {
+      "low": 19.901035,
+      "high": 85.537034
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt-oss-120b:p50:r2",
+    "model_name": "gpt-oss-120b",
+    "model_alias": "gpt-oss-120b",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 45.110184,
+    "confidence_interval_hours": {
+      "low": 19.901035,
+      "high": 85.537034
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt-oss-120b:p80",
+    "model_alias": "gpt-oss-120b",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 8.35222,
+    "confidence_interval_hours": {
+      "low": 2.416079,
+      "high": 21.625724
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt-oss-120b:p80:r2",
+    "model_name": "gpt-oss-120b",
+    "model_alias": "gpt-oss-120b",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 8.35222,
+    "confidence_interval_hours": {
+      "low": 2.416079,
+      "high": 21.625724
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_5:p50",
+    "model_alias": "gpt_5",
+    "model_release_date": "2025-08-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 130.816528,
+    "confidence_interval_hours": {
+      "low": 67.703931,
+      "high": 247.820152
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_5:p50:r2",
+    "model_name": "gpt_5",
+    "model_alias": "gpt_5",
+    "model_release_date": "2025-08-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 130.816528,
+    "confidence_interval_hours": {
+      "low": 67.703931,
+      "high": 247.820152
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_5:p80",
+    "model_alias": "gpt_5",
+    "model_release_date": "2025-08-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 32.984347,
+    "confidence_interval_hours": {
+      "low": 9.79551,
+      "high": 92.692214
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_5:p80:r2",
+    "model_name": "gpt_5",
+    "model_alias": "gpt_5",
+    "model_release_date": "2025-08-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 32.984347,
+    "confidence_interval_hours": {
+      "low": 9.79551,
+      "high": 92.692214
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-secret"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_sonnet_4_5:p50",
+    "model_alias": "claude_sonnet_4_5",
+    "model_release_date": "2025-09-29",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 116.528413,
+    "confidence_interval_hours": {
+      "low": 58.936193,
+      "high": 225.752849
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_sonnet_4_5:p50:r2",
+    "model_name": "claude_sonnet_4_5",
+    "model_alias": "claude_sonnet_4_5",
+    "model_release_date": "2025-09-29",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 116.528413,
+    "confidence_interval_hours": {
+      "low": 58.936193,
+      "high": 225.752849
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_sonnet_4_5:p80",
+    "model_alias": "claude_sonnet_4_5",
+    "model_release_date": "2025-09-29",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 26.095319,
+    "confidence_interval_hours": {
+      "low": 7.513898,
+      "high": 73.824859
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_sonnet_4_5:p80:r2",
+    "model_name": "claude_sonnet_4_5",
+    "model_alias": "claude_sonnet_4_5",
+    "model_release_date": "2025-09-29",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 26.095319,
+    "confidence_interval_hours": {
+      "low": 7.513898,
+      "high": 73.824859
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:kimi_k2_thinking:p50",
+    "model_alias": "kimi_k2_thinking",
+    "model_release_date": "2025-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 57.621724,
+    "confidence_interval_hours": {
+      "low": 27.423314,
+      "high": 100.591631
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:kimi_k2_thinking:p50:r2",
+    "model_name": "kimi_k2_thinking",
+    "model_alias": "kimi_k2_thinking",
+    "model_release_date": "2025-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 57.621724,
+    "confidence_interval_hours": {
+      "low": 27.423314,
+      "high": 100.591631
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:kimi_k2_thinking:p80",
+    "model_alias": "kimi_k2_thinking",
+    "model_release_date": "2025-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 15.004943,
+    "confidence_interval_hours": {
+      "low": 4.37601,
+      "high": 38.984235
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:kimi_k2_thinking:p80:r2",
+    "model_name": "kimi_k2_thinking",
+    "model_alias": "kimi_k2_thinking",
+    "model_release_date": "2025-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 15.004943,
+    "confidence_interval_hours": {
+      "low": 4.37601,
+      "high": 38.984235
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_5_1_codex_max:p50",
+    "model_alias": "gpt_5_1_codex_max",
+    "model_release_date": "2025-11-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 162.253699,
+    "confidence_interval_hours": {
+      "low": 80.193214,
+      "high": 336.504695
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-camel",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_5_1_codex_max:p50:r2",
+    "model_name": "gpt_5_1_codex_max",
+    "model_alias": "gpt_5_1_codex_max",
+    "model_release_date": "2025-11-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 162.253699,
+    "confidence_interval_hours": {
+      "low": 80.193214,
+      "high": 336.504695
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-camel",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_5_1_codex_max:p80",
+    "model_alias": "gpt_5_1_codex_max",
+    "model_release_date": "2025-11-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 40.039035,
+    "confidence_interval_hours": {
+      "low": 10.315095,
+      "high": 129.233087
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-camel",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:gpt_5_1_codex_max:p80:r2",
+    "model_name": "gpt_5_1_codex_max",
+    "model_alias": "gpt_5_1_codex_max",
+    "model_release_date": "2025-11-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 40.039035,
+    "confidence_interval_hours": {
+      "low": 10.315095,
+      "high": 129.233087
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-camel",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_opus_4_5:p50",
+    "model_alias": "claude_opus_4_5",
+    "model_release_date": "2025-11-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 246.781803,
+    "confidence_interval_hours": {
+      "low": 104.265659,
+      "high": 821.560215
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_opus_4_5:p50:r2",
+    "model_name": "claude_opus_4_5",
+    "model_alias": "claude_opus_4_5",
+    "model_release_date": "2025-11-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.5,
+    "horizon_hours": 246.781803,
+    "confidence_interval_hours": {
+      "low": 104.265659,
+      "high": 821.560215
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_opus_4_5:p80",
+    "model_alias": "claude_opus_4_5",
+    "model_release_date": "2025-11-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 36.039286,
+    "confidence_interval_hours": {
+      "low": 9.313074,
+      "high": 114.200812
+    },
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.0:claude_opus_4_5:p80:r2",
+    "model_name": "claude_opus_4_5",
+    "model_alias": "claude_opus_4_5",
+    "model_release_date": "2025-11-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.0",
+    "benchmark_version": "1.0",
+    "success_probability": 0.8,
+    "horizon_hours": 36.039286,
+    "confidence_interval_hours": {
+      "low": 9.313074,
+      "high": 114.200812
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2",
+    "scaffolds": [
+      "flock-public",
+      "metr_tasks_swaa/init_solver,generate"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.0.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4:p50",
+    "model_alias": "gpt_4",
+    "model_release_date": "2023-03-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 3.987428,
+    "confidence_interval_hours": {
+      "low": 1.93292,
+      "high": 7.995283
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4:p50:r2",
+    "model_name": "gpt_4",
+    "model_alias": "gpt_4",
+    "model_release_date": "2023-03-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 3.987428,
+    "confidence_interval_hours": {
+      "low": 1.93292,
+      "high": 7.995283
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4:p80",
+    "model_alias": "gpt_4",
+    "model_release_date": "2023-03-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 0.889561,
+    "confidence_interval_hours": {
+      "low": 0.342984,
+      "high": 2.523746
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4:p80:r2",
+    "model_name": "gpt_4",
+    "model_alias": "gpt_4",
+    "model_release_date": "2023-03-14",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 0.889561,
+    "confidence_interval_hours": {
+      "low": 0.342984,
+      "high": 2.523746
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "modular-public"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4_1106_inspect:p50",
+    "model_alias": "gpt_4_1106_inspect",
+    "model_release_date": "2023-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 4.044959,
+    "confidence_interval_hours": {
+      "low": 1.866859,
+      "high": 8.443226
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4_1106_inspect:p50:r2",
+    "model_name": "gpt_4_1106_inspect",
+    "model_alias": "gpt_4_1106_inspect",
+    "model_release_date": "2023-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 4.044959,
+    "confidence_interval_hours": {
+      "low": 1.866859,
+      "high": 8.443226
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4_1106_inspect:p80",
+    "model_alias": "gpt_4_1106_inspect",
+    "model_release_date": "2023-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 0.783032,
+    "confidence_interval_hours": {
+      "low": 0.276599,
+      "high": 2.358414
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4_1106_inspect:p80:r2",
+    "model_name": "gpt_4_1106_inspect",
+    "model_alias": "gpt_4_1106_inspect",
+    "model_release_date": "2023-11-06",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 0.783032,
+    "confidence_interval_hours": {
+      "low": 0.276599,
+      "high": 2.358414
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_opus_inspect:p50",
+    "model_alias": "claude_3_opus_inspect",
+    "model_release_date": "2024-03-04",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 3.952262,
+    "confidence_interval_hours": {
+      "low": 1.706313,
+      "high": 8.76484
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_opus_inspect:p50:r2",
+    "model_name": "claude_3_opus_inspect",
+    "model_alias": "claude_3_opus_inspect",
+    "model_release_date": "2024-03-04",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 3.952262,
+    "confidence_interval_hours": {
+      "low": 1.706313,
+      "high": 8.76484
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_opus_inspect:p80",
+    "model_alias": "claude_3_opus_inspect",
+    "model_release_date": "2024-03-04",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 0.638973,
+    "confidence_interval_hours": {
+      "low": 0.190491,
+      "high": 2.118276
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_opus_inspect:p80:r2",
+    "model_name": "claude_3_opus_inspect",
+    "model_alias": "claude_3_opus_inspect",
+    "model_release_date": "2024-03-04",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 0.638973,
+    "confidence_interval_hours": {
+      "low": 0.190491,
+      "high": 2.118276
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4_turbo_inspect:p50",
+    "model_alias": "gpt_4_turbo_inspect",
+    "model_release_date": "2024-04-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 3.732787,
+    "confidence_interval_hours": {
+      "low": 1.980046,
+      "high": 6.736613
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4_turbo_inspect:p50:r2",
+    "model_name": "gpt_4_turbo_inspect",
+    "model_alias": "gpt_4_turbo_inspect",
+    "model_release_date": "2024-04-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 3.732787,
+    "confidence_interval_hours": {
+      "low": 1.980046,
+      "high": 6.736613
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4_turbo_inspect:p80",
+    "model_alias": "gpt_4_turbo_inspect",
+    "model_release_date": "2024-04-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 0.927933,
+    "confidence_interval_hours": {
+      "low": 0.428277,
+      "high": 2.196806
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4_turbo_inspect:p80:r2",
+    "model_name": "gpt_4_turbo_inspect",
+    "model_alias": "gpt_4_turbo_inspect",
+    "model_release_date": "2024-04-09",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 0.927933,
+    "confidence_interval_hours": {
+      "low": 0.428277,
+      "high": 2.196806
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4o_inspect:p50",
+    "model_alias": "gpt_4o_inspect",
+    "model_release_date": "2024-05-13",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 6.991195,
+    "confidence_interval_hours": {
+      "low": 4.001482,
+      "high": 12.905741
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4o_inspect:p50:r2",
+    "model_name": "gpt_4o_inspect",
+    "model_alias": "gpt_4o_inspect",
+    "model_release_date": "2024-05-13",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 6.991195,
+    "confidence_interval_hours": {
+      "low": 4.001482,
+      "high": 12.905741
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4o_inspect:p80",
+    "model_alias": "gpt_4o_inspect",
+    "model_release_date": "2024-05-13",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 1.267009,
+    "confidence_interval_hours": {
+      "low": 0.562997,
+      "high": 3.01517
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_4o_inspect:p80:r2",
+    "model_name": "gpt_4o_inspect",
+    "model_alias": "gpt_4o_inspect",
+    "model_release_date": "2024-05-13",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 1.267009,
+    "confidence_interval_hours": {
+      "low": 0.562997,
+      "high": 3.01517
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_5_sonnet_20240620_inspect:p50",
+    "model_alias": "claude_3_5_sonnet_20240620_inspect",
+    "model_release_date": "2024-06-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 11.395377,
+    "confidence_interval_hours": {
+      "low": 5.489734,
+      "high": 22.384214
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_5_sonnet_20240620_inspect:p50:r2",
+    "model_name": "claude_3_5_sonnet_20240620_inspect",
+    "model_alias": "claude_3_5_sonnet_20240620_inspect",
+    "model_release_date": "2024-06-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 11.395377,
+    "confidence_interval_hours": {
+      "low": 5.489734,
+      "high": 22.384214
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_5_sonnet_20240620_inspect:p80",
+    "model_alias": "claude_3_5_sonnet_20240620_inspect",
+    "model_release_date": "2024-06-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 1.671757,
+    "confidence_interval_hours": {
+      "low": 0.57927,
+      "high": 4.573519
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_5_sonnet_20240620_inspect:p80:r2",
+    "model_name": "claude_3_5_sonnet_20240620_inspect",
+    "model_alias": "claude_3_5_sonnet_20240620_inspect",
+    "model_release_date": "2024-06-20",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 1.671757,
+    "confidence_interval_hours": {
+      "low": 0.57927,
+      "high": 4.573519
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o1_preview:p50",
+    "model_alias": "o1_preview",
+    "model_release_date": "2024-09-12",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 20.326586,
+    "confidence_interval_hours": {
+      "low": 11.716193,
+      "high": 33.379877
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "duet"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o1_preview:p50:r2",
+    "model_name": "o1_preview",
+    "model_alias": "o1_preview",
+    "model_release_date": "2024-09-12",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 20.326586,
+    "confidence_interval_hours": {
+      "low": 11.716193,
+      "high": 33.379877
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "duet"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o1_preview:p80",
+    "model_alias": "o1_preview",
+    "model_release_date": "2024-09-12",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 4.420545,
+    "confidence_interval_hours": {
+      "low": 2.012646,
+      "high": 8.912444
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "duet"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o1_preview:p80:r2",
+    "model_name": "o1_preview",
+    "model_alias": "o1_preview",
+    "model_release_date": "2024-09-12",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 4.420545,
+    "confidence_interval_hours": {
+      "low": 2.012646,
+      "high": 8.912444
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "duet"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_5_sonnet_20241022_inspect:p50",
+    "model_alias": "claude_3_5_sonnet_20241022_inspect",
+    "model_release_date": "2024-10-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 20.522872,
+    "confidence_interval_hours": {
+      "low": 10.144026,
+      "high": 40.82028
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_5_sonnet_20241022_inspect:p50:r2",
+    "model_name": "claude_3_5_sonnet_20241022_inspect",
+    "model_alias": "claude_3_5_sonnet_20241022_inspect",
+    "model_release_date": "2024-10-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 20.522872,
+    "confidence_interval_hours": {
+      "low": 10.144026,
+      "high": 40.82028
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_5_sonnet_20241022_inspect:p80",
+    "model_alias": "claude_3_5_sonnet_20241022_inspect",
+    "model_release_date": "2024-10-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 2.595677,
+    "confidence_interval_hours": {
+      "low": 0.89379,
+      "high": 7.363864
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_5_sonnet_20241022_inspect:p80:r2",
+    "model_name": "claude_3_5_sonnet_20241022_inspect",
+    "model_alias": "claude_3_5_sonnet_20241022_inspect",
+    "model_release_date": "2024-10-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 2.595677,
+    "confidence_interval_hours": {
+      "low": 0.89379,
+      "high": 7.363864
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o1_inspect:p50",
+    "model_alias": "o1_inspect",
+    "model_release_date": "2024-12-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 38.831588,
+    "confidence_interval_hours": {
+      "low": 21.164512,
+      "high": 64.95249
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o1_inspect:p50:r2",
+    "model_name": "o1_inspect",
+    "model_alias": "o1_inspect",
+    "model_release_date": "2024-12-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 38.831588,
+    "confidence_interval_hours": {
+      "low": 21.164512,
+      "high": 64.95249
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o1_inspect:p80",
+    "model_alias": "o1_inspect",
+    "model_release_date": "2024-12-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 7.090121,
+    "confidence_interval_hours": {
+      "low": 3.036033,
+      "high": 16.640636
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o1_inspect:p80:r2",
+    "model_name": "o1_inspect",
+    "model_alias": "o1_inspect",
+    "model_release_date": "2024-12-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 7.090121,
+    "confidence_interval_hours": {
+      "low": 3.036033,
+      "high": 16.640636
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_7_sonnet_inspect:p50",
+    "model_alias": "claude_3_7_sonnet_inspect",
+    "model_release_date": "2025-02-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 60.388937,
+    "confidence_interval_hours": {
+      "low": 33.006168,
+      "high": 104.226017
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_7_sonnet_inspect:p50:r2",
+    "model_name": "claude_3_7_sonnet_inspect",
+    "model_alias": "claude_3_7_sonnet_inspect",
+    "model_release_date": "2025-02-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 60.388937,
+    "confidence_interval_hours": {
+      "low": 33.006168,
+      "high": 104.226017
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_7_sonnet_inspect:p80",
+    "model_alias": "claude_3_7_sonnet_inspect",
+    "model_release_date": "2025-02-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 12.09179,
+    "confidence_interval_hours": {
+      "low": 4.575608,
+      "high": 28.889879
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_3_7_sonnet_inspect:p80:r2",
+    "model_name": "claude_3_7_sonnet_inspect",
+    "model_alias": "claude_3_7_sonnet_inspect",
+    "model_release_date": "2025-02-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 12.09179,
+    "confidence_interval_hours": {
+      "low": 4.575608,
+      "high": 28.889879
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o3_inspect:p50",
+    "model_alias": "o3_inspect",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 119.732634,
+    "confidence_interval_hours": {
+      "low": 74.615398,
+      "high": 190.943818
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o3_inspect:p50:r2",
+    "model_name": "o3_inspect",
+    "model_alias": "o3_inspect",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 119.732634,
+    "confidence_interval_hours": {
+      "low": 74.615398,
+      "high": 190.943818
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o3_inspect:p80",
+    "model_alias": "o3_inspect",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 29.981603,
+    "confidence_interval_hours": {
+      "low": 15.127348,
+      "high": 57.823511
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:o3_inspect:p80:r2",
+    "model_name": "o3_inspect",
+    "model_alias": "o3_inspect",
+    "model_release_date": "2025-04-16",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 29.981603,
+    "confidence_interval_hours": {
+      "low": 15.127348,
+      "high": 57.823511
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_4_opus_inspect:p50",
+    "model_alias": "claude_4_opus_inspect",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 100.366123,
+    "confidence_interval_hours": {
+      "low": 59.994073,
+      "high": 163.454074
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_4_opus_inspect:p50:r2",
+    "model_name": "claude_4_opus_inspect",
+    "model_alias": "claude_4_opus_inspect",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 100.366123,
+    "confidence_interval_hours": {
+      "low": 59.994073,
+      "high": 163.454074
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_4_opus_inspect:p80",
+    "model_alias": "claude_4_opus_inspect",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 20.429752,
+    "confidence_interval_hours": {
+      "low": 8.483125,
+      "high": 41.937268
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_4_opus_inspect:p80:r2",
+    "model_name": "claude_4_opus_inspect",
+    "model_alias": "claude_4_opus_inspect",
+    "model_release_date": "2025-05-22",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 20.429752,
+    "confidence_interval_hours": {
+      "low": 8.483125,
+      "high": 41.937268
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_4_1_opus_inspect:p50",
+    "model_alias": "claude_4_1_opus_inspect",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 100.472004,
+    "confidence_interval_hours": {
+      "low": 59.272391,
+      "high": 159.451918
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_4_1_opus_inspect:p50:r2",
+    "model_name": "claude_4_1_opus_inspect",
+    "model_alias": "claude_4_1_opus_inspect",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 100.472004,
+    "confidence_interval_hours": {
+      "low": 59.272391,
+      "high": 159.451918
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_4_1_opus_inspect:p80",
+    "model_alias": "claude_4_1_opus_inspect",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 23.455761,
+    "confidence_interval_hours": {
+      "low": 10.538456,
+      "high": 47.785951
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_4_1_opus_inspect:p80:r2",
+    "model_name": "claude_4_1_opus_inspect",
+    "model_alias": "claude_4_1_opus_inspect",
+    "model_release_date": "2025-08-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 23.455761,
+    "confidence_interval_hours": {
+      "low": 10.538456,
+      "high": 47.785951
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_2025_08_07_inspect:p50",
+    "model_alias": "gpt_5_2025_08_07_inspect",
+    "model_release_date": "2025-08-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 203.012577,
+    "confidence_interval_hours": {
+      "low": 112.641357,
+      "high": 405.551565
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_2025_08_07_inspect:p50:r2",
+    "model_name": "gpt_5_2025_08_07_inspect",
+    "model_alias": "gpt_5_2025_08_07_inspect",
+    "model_release_date": "2025-08-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 203.012577,
+    "confidence_interval_hours": {
+      "low": 112.641357,
+      "high": 405.551565
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_2025_08_07_inspect:p80",
+    "model_alias": "gpt_5_2025_08_07_inspect",
+    "model_release_date": "2025-08-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 38.312431,
+    "confidence_interval_hours": {
+      "low": 19.184874,
+      "high": 70.093125
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_2025_08_07_inspect:p80:r2",
+    "model_name": "gpt_5_2025_08_07_inspect",
+    "model_alias": "gpt_5_2025_08_07_inspect",
+    "model_release_date": "2025-08-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 38.312431,
+    "confidence_interval_hours": {
+      "low": 19.184874,
+      "high": 70.093125
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gemini_3_pro:p50",
+    "model_alias": "gemini_3_pro",
+    "model_release_date": "2025-11-18",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 224.325884,
+    "confidence_interval_hours": {
+      "low": 139.565157,
+      "high": 379.235434
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gemini_3_pro:p50:r2",
+    "model_name": "gemini_3_pro",
+    "model_alias": "gemini_3_pro",
+    "model_release_date": "2025-11-18",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 224.325884,
+    "confidence_interval_hours": {
+      "low": 139.565157,
+      "high": 379.235434
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gemini_3_pro:p80",
+    "model_alias": "gemini_3_pro",
+    "model_release_date": "2025-11-18",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 54.142849,
+    "confidence_interval_hours": {
+      "low": 25.650451,
+      "high": 103.295501
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gemini_3_pro:p80:r2",
+    "model_name": "gemini_3_pro",
+    "model_alias": "gemini_3_pro",
+    "model_release_date": "2025-11-18",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 54.142849,
+    "confidence_interval_hours": {
+      "low": 25.650451,
+      "high": 103.295501
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_1_codex_max_inspect:p50",
+    "model_alias": "gpt_5_1_codex_max_inspect",
+    "model_release_date": "2025-11-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 223.714694,
+    "confidence_interval_hours": {
+      "low": 134.31077,
+      "high": 396.206723
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_1_codex_max_inspect:p50:r2",
+    "model_name": "gpt_5_1_codex_max_inspect",
+    "model_alias": "gpt_5_1_codex_max_inspect",
+    "model_release_date": "2025-11-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 223.714694,
+    "confidence_interval_hours": {
+      "low": 134.31077,
+      "high": 396.206723
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_1_codex_max_inspect:p80",
+    "model_alias": "gpt_5_1_codex_max_inspect",
+    "model_release_date": "2025-11-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 50.632499,
+    "confidence_interval_hours": {
+      "low": 27.30204,
+      "high": 88.365435
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_1_codex_max_inspect:p80:r2",
+    "model_name": "gpt_5_1_codex_max_inspect",
+    "model_alias": "gpt_5_1_codex_max_inspect",
+    "model_release_date": "2025-11-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 50.632499,
+    "confidence_interval_hours": {
+      "low": 27.30204,
+      "high": 88.365435
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_opus_4_5_inspect:p50",
+    "model_alias": "claude_opus_4_5_inspect",
+    "model_release_date": "2025-11-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 292.994594,
+    "confidence_interval_hours": {
+      "low": 161.717714,
+      "high": 623.704698
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_opus_4_5_inspect:p50:r2",
+    "model_name": "claude_opus_4_5_inspect",
+    "model_alias": "claude_opus_4_5_inspect",
+    "model_release_date": "2025-11-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 292.994594,
+    "confidence_interval_hours": {
+      "low": 161.717714,
+      "high": 623.704698
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_opus_4_5_inspect:p80",
+    "model_alias": "claude_opus_4_5_inspect",
+    "model_release_date": "2025-11-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 49.430584,
+    "confidence_interval_hours": {
+      "low": 20.660485,
+      "high": 104.641318
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_opus_4_5_inspect:p80:r2",
+    "model_name": "claude_opus_4_5_inspect",
+    "model_alias": "claude_opus_4_5_inspect",
+    "model_release_date": "2025-11-24",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 49.430584,
+    "confidence_interval_hours": {
+      "low": 20.660485,
+      "high": 104.641318
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_2:p50",
+    "model_alias": "gpt_5_2",
+    "model_release_date": "2025-12-11",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 352.249302,
+    "confidence_interval_hours": {
+      "low": 198.067494,
+      "high": 815.177445
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_2:p50:r2",
+    "model_name": "gpt_5_2",
+    "model_alias": "gpt_5_2",
+    "model_release_date": "2025-12-11",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 352.249302,
+    "confidence_interval_hours": {
+      "low": 198.067494,
+      "high": 815.177445
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_2:p80",
+    "model_alias": "gpt_5_2",
+    "model_release_date": "2025-12-11",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 66.002649,
+    "confidence_interval_hours": {
+      "low": 31.665111,
+      "high": 131.730719
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_2:p80:r2",
+    "model_name": "gpt_5_2",
+    "model_alias": "gpt_5_2",
+    "model_release_date": "2025-12-11",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 66.002649,
+    "confidence_interval_hours": {
+      "low": 31.665111,
+      "high": 131.730719
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_opus_4_6_inspect:p50",
+    "model_alias": "claude_opus_4_6_inspect",
+    "model_release_date": "2026-02-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 718.80683,
+    "confidence_interval_hours": {
+      "low": 316.685725,
+      "high": 3633.786163
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_opus_4_6_inspect:p50:r2",
+    "model_name": "claude_opus_4_6_inspect",
+    "model_alias": "claude_opus_4_6_inspect",
+    "model_release_date": "2026-02-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 718.80683,
+    "confidence_interval_hours": {
+      "low": 316.685725,
+      "high": 3633.786163
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_opus_4_6_inspect:p80",
+    "model_alias": "claude_opus_4_6_inspect",
+    "model_release_date": "2026-02-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 69.874587,
+    "confidence_interval_hours": {
+      "low": 27.026521,
+      "high": 170.437873
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_opus_4_6_inspect:p80:r2",
+    "model_name": "claude_opus_4_6_inspect",
+    "model_alias": "claude_opus_4_6_inspect",
+    "model_release_date": "2026-02-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 69.874587,
+    "confidence_interval_hours": {
+      "low": 27.026521,
+      "high": 170.437873
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_3_codex:p50",
+    "model_alias": "gpt_5_3_codex",
+    "model_release_date": "2026-02-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 349.530732,
+    "confidence_interval_hours": {
+      "low": 194.913134,
+      "high": 816.351994
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_3_codex:p50:r2",
+    "model_name": "gpt_5_3_codex",
+    "model_alias": "gpt_5_3_codex",
+    "model_release_date": "2026-02-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 349.530732,
+    "confidence_interval_hours": {
+      "low": 194.913134,
+      "high": 816.351994
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_3_codex:p80",
+    "model_alias": "gpt_5_3_codex",
+    "model_release_date": "2026-02-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 54.739407,
+    "confidence_interval_hours": {
+      "low": 22.361504,
+      "high": 122.058963
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_3_codex:p80:r2",
+    "model_name": "gpt_5_3_codex",
+    "model_alias": "gpt_5_3_codex",
+    "model_release_date": "2026-02-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 54.739407,
+    "confidence_interval_hours": {
+      "low": 22.361504,
+      "high": 122.058963
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gemini_3_1_pro:p50",
+    "model_alias": "gemini_3_1_pro",
+    "model_release_date": "2026-02-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 384.147435,
+    "confidence_interval_hours": {
+      "low": 233.50073,
+      "high": 694.750898
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gemini_3_1_pro:p50:r2",
+    "model_name": "gemini_3_1_pro",
+    "model_alias": "gemini_3_1_pro",
+    "model_release_date": "2026-02-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 384.147435,
+    "confidence_interval_hours": {
+      "low": 233.50073,
+      "high": 694.750898
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gemini_3_1_pro:p80",
+    "model_alias": "gemini_3_1_pro",
+    "model_release_date": "2026-02-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 89.801503,
+    "confidence_interval_hours": {
+      "low": 52.025934,
+      "high": 158.618017
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gemini_3_1_pro:p80:r2",
+    "model_name": "gemini_3_1_pro",
+    "model_alias": "gemini_3_1_pro",
+    "model_release_date": "2026-02-19",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 89.801503,
+    "confidence_interval_hours": {
+      "low": 52.025934,
+      "high": 158.618017
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,triframe_inspect/triframe_agent",
+      "ai_rd_fix_embedding/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "re_bench_common/init_solver,use_tools,triframe_inspect/triframe_agent",
+      "metr_tasks_swaa/init_solver,generate",
+      "triframe_inspect/triframe_agent"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_4:p50",
+    "model_alias": "gpt_5_4",
+    "model_release_date": "2026-03-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 341.735276,
+    "confidence_interval_hours": {
+      "low": 186.581591,
+      "high": 768.779526
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_4:p50:r2",
+    "model_name": "gpt_5_4",
+    "model_alias": "gpt_5_4",
+    "model_release_date": "2026-03-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 341.735276,
+    "confidence_interval_hours": {
+      "low": 186.581591,
+      "high": 768.779526
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_4:p80",
+    "model_alias": "gpt_5_4",
+    "model_release_date": "2026-03-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 53.877851,
+    "confidence_interval_hours": {
+      "low": 23.957027,
+      "high": 108.679232
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:gpt_5_4:p80:r2",
+    "model_name": "gpt_5_4",
+    "model_alias": "gpt_5_4",
+    "model_release_date": "2026-03-05",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 53.877851,
+    "confidence_interval_hours": {
+      "low": 23.957027,
+      "high": 108.679232
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_mythos_preview_early_inspect:p50",
+    "model_alias": "claude_mythos_preview_early_inspect",
+    "model_release_date": "2026-04-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 1044.780145,
+    "confidence_interval_hours": {
+      "low": 508.876789,
+      "high": 3304.261235
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_mythos_preview_early_inspect:p50:r2",
+    "model_name": "claude_mythos_preview_early_inspect",
+    "model_alias": "claude_mythos_preview_early_inspect",
+    "model_release_date": "2026-04-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.5,
+    "horizon_hours": 1044.780145,
+    "confidence_interval_hours": {
+      "low": 508.876789,
+      "high": 3304.261235
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_mythos_preview_early_inspect:p80",
+    "model_alias": "claude_mythos_preview_early_inspect",
+    "model_release_date": "2026-04-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 185.911829,
+    "confidence_interval_hours": {
+      "low": 97.30292,
+      "high": 398.514614
+    },
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:39:29.630585Z",
+    "revision": 1,
+    "status": "observed"
+  },
+  {
+    "observation_id": "metr:METR-Horizon-v1.1:claude_mythos_preview_early_inspect:p80:r2",
+    "model_name": "claude_mythos_preview_early_inspect",
+    "model_alias": "claude_mythos_preview_early_inspect",
+    "model_release_date": "2026-04-07",
+    "evaluation_date": null,
+    "benchmark_name": "METR-Horizon-v1.1",
+    "benchmark_version": "1.1",
+    "success_probability": 0.8,
+    "horizon_hours": 185.911829,
+    "confidence_interval_hours": {
+      "low": 97.30292,
+      "high": 398.514614
+    },
+    "evaluation_tasks": null,
+    "execution_environment": null,
+    "tasks_version": "799cc9c4b4483a93fc3445623a49ea1bd74fdeb2",
+    "scaffolds": [
+      "mtb/start_metr_task,metr_agents/react",
+      "ai_rd_fix_embedding/init_solver,use_tools,metr_agents/react",
+      "re_bench_common/init_solver,use_tools,metr_agents/react",
+      "metr_tasks_swaa/init_solver,generate",
+      "metr_agents/react"
+    ],
+    "source_url": "https://metr.org/assets/benchmark_results_1.1.yaml",
+    "retrieved_at": "2026-12-04T13:58:13.346331Z",
+    "revision": 2,
+    "status": "observed"
+  }
+]

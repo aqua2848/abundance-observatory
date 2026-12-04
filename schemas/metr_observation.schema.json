@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {"$ref":"#/$defs/record"},
+    {"$ref":"#/$defs/legacyRecord"},
+    {"type":"array","items":{"oneOf":[{"$ref":"#/$defs/record"},{"$ref":"#/$defs/legacyRecord"}]}}
+  ],
+  "$defs": {"record": {
+    "type": "object",
+    "required": ["observation_id", "model_name", "model_alias", "model_release_date", "evaluation_date", "benchmark_name", "benchmark_version", "success_probability", "horizon_hours", "confidence_interval_hours", "evaluation_tasks", "execution_environment", "tasks_version", "scaffolds", "source_url", "retrieved_at", "revision", "status"],
+    "properties": {
+    "observation_id": {"type": "string"}, "model_name": {"type": "string"}, "model_alias": {"type": "string"},
+    "model_release_date": {"type": ["string", "null"], "format": "date"},
+    "evaluation_date": {"type": ["string", "null"], "format": "date"},
+    "benchmark_name": {"type": "string"}, "benchmark_version": {"type": "string"},
+    "success_probability": {"enum": [0.5, 0.8]}, "horizon_hours": {"type": "number", "exclusiveMinimum": 0},
+    "confidence_interval_hours": {"type": "object", "required": ["low", "high"], "properties": {"low": {"type": "number", "exclusiveMinimum": 0}, "high": {"type": "number", "exclusiveMinimum": 0}}, "additionalProperties": false},
+    "evaluation_tasks": {"type": ["array", "null"], "items": {"type": "string"}}, "execution_environment": {"type": ["string", "null"]},
+    "tasks_version": {"type": "string"}, "scaffolds": {"type": "array", "items": {"type": "string"}},
+    "source_url": {"type": "string", "format": "uri"}, "retrieved_at": {"type": "string", "format": "date-time"},
+    "revision": {"type": "integer", "minimum": 1}, "status": {"const": "observed"}
+    }, "additionalProperties": false
+  },
+  "legacyRecord": {
+    "type":"object",
+    "required":["observation_id","model_alias","model_release_date","evaluation_date","benchmark_name","benchmark_version","success_probability","horizon_hours","confidence_interval_hours","tasks_version","scaffolds","source_url","retrieved_at","revision","status"],
+    "properties": {
+      "observation_id":{"type":"string"}, "model_alias":{"type":"string"},
+      "model_release_date":{"type":["string","null"],"format":"date"}, "evaluation_date":{"type":["string","null"],"format":"date"},
+      "benchmark_name":{"type":"string"}, "benchmark_version":{"type":"string"}, "success_probability":{"enum":[0.5,0.8]}, "horizon_hours":{"type":"number","exclusiveMinimum":0},
+      "confidence_interval_hours":{"type":"object","required":["low","high"],"properties":{"low":{"type":"number","exclusiveMinimum":0},"high":{"type":"number","exclusiveMinimum":0}},"additionalProperties":false},
+      "tasks_version":{"type":"string"}, "scaffolds":{"type":"array","items":{"type":"string"}}, "source_url":{"type":"string","format":"uri"}, "retrieved_at":{"type":"string","format":"date-time"}, "revision":{"type":"integer","minimum":1}, "status":{"const":"observed"}
+    }, "additionalProperties":false
+  }
+  }
+}

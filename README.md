@@ -49,6 +49,10 @@ Viteの`base`は`/abundance-observatory/`です。`main`へのpushまたはdeplo
 
 - UIサンプルは`frontend/src/data/demo.ts`にあり、各画面でDEMO表示を行います。
 - `data/observations/world_bank.json`にWorld Bank WDIの3系列（電力アクセス、基本的な衛生サービス、出生時平均余命）をWorld/Japan/USで収録しています。各表示に観測期間、WDI更新日、元提供者、帰属を記録しています。
+- `data/observations/metr_time_horizons.json`はMETR TH1.0/TH1.1を別系列として保存します。METR公式公開ページは人間専門家のタスク所要時間に対するp50/p80成功確率での評価と説明しており、AIの連続稼働時間ではありません。版、信頼区間、モデル公開日、取得日を確認できます。
+- `data/observations/japan_labor.json`は厚労省の毎月勤労統計から実質賃金前年同月比と月次労働時間を収録します。速報/確報を分け、直接取得できない実質賃金指数は欠損として表示します。
+- `config/inference_prices.json`は公式料金表の手動確認記録です。トークン単価は品質調整済みのタスク完了コストではありません。API呼び出しはしていません。
+- `config/milestone_sources.json`の公式RSS/APIから週次で候補metadataを収集し、dry-runレポートをActions Artifactに保存します。候補は未確認のままで、Issue作成は人手でレポートを確認した後の明示的な手動実行に限ります。
 - これらの観測値は記述目的のみで、ATIや軸スコアには使いません。各軸は採点対象指標の100%カバレッジを要求します。年次系列の鮮度上限は観測年から3年以内という暫定運用方針です。欧州と中国の値は未収録です。
 - APIの系列定義・元提供者・利用条件は[`docs/data-sources.md`](docs/data-sources.md)と`config/indicators.json`を参照してください。
 - 欠損値は補完せず、未観測として扱います。算出根拠がないため、現在ATIは「算出不可」です。

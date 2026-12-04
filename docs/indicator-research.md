@@ -56,6 +56,50 @@
 
 初期実装でもスコアには直結させず、観測台帳でデータ定義/単位/地域/出典/正規化証拠/重み/頻度/鮮度/再利用条件の要件を満たすまで`score_eligible=false`を維持する。
 
+## Phase 4.6 — 取得テストと実装判断（2026-12-04）
+
+前節の候補調査から、利用条件と取得方法を確認できた6情報源で候補収集を実装した。候補は検証済みデータではなく、公開マイルストーン・ATI採点には使わない。収集ソースは`config/milestone_sources.json`を正とする。候補の本文・全文・要約は保存せず、タイトル、日付、URL、取得日時とレビュー用メタデータだけを保存する。
+
+|実装対象|定義・観測単位|取得/更新/履歴|利用条件・認証|品質上の注意・ATI利用|難易度|
+|---|---|---|---|---|---|
+|METR time horizon|人間専門家のタスク所要時間を基準に、AI agentが成功する確率がp50/p80となる時間。単位時間。モデルalias、公開日、評価日、版、タスク版、CIを保存。|公式版別YAML `benchmark_results_1_0.yaml` / `benchmark_results_1_1.yaml` をHTTP GET。2026-12-04の取得テストはいずれもHTTP 200。ページに掲載される評価は不定期で、ページ自体は2026-09-08以降更新なし。YAMLは公表されているモデル分の履歴。評価日、個別タスク名、実行環境は項目にないためnull。各行の版識別を確認し、同じファイルに残る1.0行を1.1系列へ混ぜない。変更はrevision追記、取得失敗時は既存ファイル保持。|公開データ・APIキー不要。ページ上の図表/データはCC BY 4.0、METR帰属を表示。商用API・料金なし。|人間タスク所要時間に対する成功確率であり、AIの連続自律稼働時間ではない。16時間超は現行タスクセットで不確かさが大きい。ベンチマーク版を越えた単純結合・将来外挿はしない。先行指標として表示のみ、採点不可。中。|
+|AI推論価格|提供者が掲載するモデルの入出力トークン単価。価格の実績であり、品質あたりタスク完了費用ではない。|公式価格ページを手動で照合して日付付きJSON台帳へ登録。月次に再確認する運用候補。適用開始日・モデルバージョンが明記されなければnull。価格改定時は旧recordを残して追記。|APIキー不要の料金表を閲覧。取得やAPI呼び出しは行わない。価格表記の出典リンク付き。表示金額は適用条件・地域・モデル/モードの条件を持つ。|単価の差は品質、context長、Fast/Batch/cache、地域別条件の差を含み、能力比較や実利用コストと同一視しない。leadingの文脈指標、ATI採点不可。低（手動）。|
+|日本の実質賃金・労働時間|毎月勤労統計調査の実質賃金（現金給与総額）の前年同月比、総実労働時間、所定内、所定外。日本、調査産業計、事業所5人以上、雇用形態計。時間は月あたり。|厚労省の各月ページから最新XLSXをHTTP取得し、速報/確報ページとシートを正規化。2026-09確報の公開日2026-11-25、対象期間2026-09。月次、複数年の月次履歴は公式サイト掲載分。API認証なしのXLSXを実取得。更新/訂正は既存値を消さずrevisionで保存。|厚労省ウェブの公共データ利用規約（PDL1.0）を適用し、出典と加工を明記。利用可能な系列・ページ個別表示を再確認。e-Stat APIはユーザー登録とapp IDが必要なので使わず、秘密情報も要求しない。|抽出した実質賃金前年比は実質賃金指数そのものではない。直接値を得られない実質賃金指数は未観測のまま表示。速報/確報、標本替え、訂正、基準年、季節調整差を区別する。結果指標、ATI採点不可。中。|
+
+### 取得した実測結果
+
+- METRの2つの公式YAMLを取得・正規化。取得ファイル内の行レベルbenchmark名でTH1.0とTH1.1を分離し、p50/p80・推定値・信頼区間・モデル公開日・タスクセット版・scaffold・出典URL・取得日時を保持する。公式ファイルにないevaluation date、individual task list、execution environmentはnullで、推測補完しない。
+- 厚労省の2026年9月確報XLSXで、実質賃金前年同月比+2.0%、総実労働時間132.7時間、所定内123.0時間、所定外9.7時間を確認。実質賃金指数はこの抽出位置から得られなかったため`not_collected`のnull記録を別に保持し、前年同月比で代用しない。
+- e-Stat APIを使用するにはe-Statのユーザー登録後、アプリケーションID発行が必要。利用規約は高頻度の大量アクセスを禁じ、負荷に応じたアクセス制限を認める。今回アカウント登録・ID発行は行わない。将来APIへ切り替える場合のSecret名候補は`ESTAT_APP_ID`。GitHub Actionsへ登録するかは別途承認後に行う。匿名で取得できる厚労省公式XLSXを優先する。
+- AI価格台帳は料金ページ掲載内容の手動記録であり、推論APIを呼んでいない。価格単位はUSD/100万token。model versionと適用開始日が明示されない項目はnull。月次点検対象。
+
+### 無償候補収集source allowlist
+
+1. METR public GitHub Releases API（公式データrepo metadata）
+2. Crossref REST metadata API（DOIを一次論文ページへのlinkとして保持）
+3. ClinicalTrials.gov v2 API（試験登録は有効性/承認を意味しない）
+4. US Department of Energy公式RSS（本文でなくfeed metadataのみ）
+5. arXiv Atom API（論文ページmetadataのみ）
+6. PubMed E-utilities（低頻度public metadata query、タイトル・日付・論文link）
+
+公式RSSの再配布条件が不明確なOpenAIニュースは採用しない。厚労省RSSも同省の再配布制限を踏まえず、公式XLSXの統計取得に限定する。各source metadataの利用規約、機械取得方法、対象領域、再配布注意はsource allowlistに記録。要求を個別逐次に限定し、応答サイズを上限管理し、外部XMLのDTD/ENTITYを拒否する。候補タイトルは命令でなく未信頼文字列として保存し、内容の解釈/実行はしない。候補はURL/DOI hashで重複排除し、1run最大10件、超過は永続queueに残す。マイルストーン候補Issue作成はdry-run artifactを確認してから専用手動workflowを明示的に動かす方式とし、collection jobは`issues:read`のみ。今回Issueは作らない。
+
+### 実装後の制約・残課題
+
+- Candidate classifierはタイトルの固定語彙による暫定分類で、意味理解・検証・一次情報保証はしない。出典リンクが一次資料か、独立検証、社会影響、撤回情報をレビューする必要がある。
+- MHLW自動更新は最新月を取得する。最新月確報の訂正はrevision保存するが、過去月全体の遡及訂正巡回は未実装。季節調整値は現行レコードに含めない。
+- MHLW公式ファイル改変時にXLSXの列構造を見失う場合はcollectorが失敗し、既存値を維持する。実質賃金指数、IT求人、生活必需費、所得保障、電力/電池費用等は追加実装が必要。
+- METR公式ページは現在更新停止を明記しているため、データ系列が定期的に増える保証はない。workflowは月次確認を続けるが、No changeで履歴改変や不要commit/deployをしない。
+
+### 参照したPhase 4.6一次資料
+
+- [METR公式time horizon定義、版、CC BY 4.0、16時間の信頼性注意](https://metr.org/time-horizons/)
+- [METR公式TH1.0 YAML](https://metr.org/assets/benchmark_results_1_0.yaml)、[TH1.1 YAML](https://metr.org/assets/benchmark_results_1_1.yaml)、[METR公開分析repo](https://github.com/METR/eval-analysis-public)
+- [厚労省毎月勤労統計調査](https://www.mhlw.go.jp/toukei/list/30-1a.html)、[2026年9月確報ページ](https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r08/2609r/2609r.html)、[厚労省著作権・PDL案内](https://www.mhlw.go.jp/chosakuken/)
+- [e-Stat API利用ガイド](https://www.e-stat.go.jp/api/api-info/api-guide)、[API利用規約](https://www.e-stat.go.jp/api/terms-of-use)
+- [OpenAI公式API料金表](https://developers.openai.com/api/docs/pricing)
+- [Crossref REST metadata access](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication)、[ClinicalTrials.gov API](https://clinicaltrials.gov/data-api/about-api)、[arXiv API user manual](https://info.arxiv.org/help/api/user-manual.html)、[NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/)、[DOE web reuse policy](https://www.energy.gov/web-policies)
+
 ## 参照した一次・公式資料
 
 - [METR Time Horizon](https://metr.org/time-horizons/)、[METR公開分析repo](https://github.com/METR/eval-analysis-public)、[METR Time Horizon 1.1の方法論変更](https://metr.org/blog/2026-01-29-time-horizon-1-1/)

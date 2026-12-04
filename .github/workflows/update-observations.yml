@@ -1,0 +1,64 @@
+name: Update technology and Japan labour observations
+
+on:
+  schedule:
+    # Monthly check; JST is UTC+9.
+    - cron: '0 9 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-technology-labour-observations
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.7'
+          python-version: '3.12'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --extra dev
+      - name: Fetch official METR and MHLW source data
+        run: |
+          uv run python -m pipeline.collectors.metr
+          uv run python -m pipeline.collectors.japan_labor
+      - name: Validate normalized public observations
+        run: |
+          uv run python -m pipeline.schema_check schemas/metr_observation.schema.json data/observations/metr_time_horizons.json
+          uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/japan_labor.json
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import validate
+          validate(json.loads(Path('config/indicators.json').read_text()), {'type':'object'})
+          data=json.loads(Path('config/indicators.json').read_text())
+          assert all(item['signal_role'] in {'leading','outcome','contextual'} and item['signal_role_reason'] for item in data['indicators'])
+          assert all(item['score_eligible'] is False for item in data['indicators'])
+          PY
+      - name: Commit and redeploy only when public data changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/observations/metr_time_horizons.json data/observations/japan_labor.json
+          if git diff --cached --quiet; then
+            echo 'No source changes; no commit or deploy.'
+            exit 0
+          fi
+          git commit -m 'Update METR and Japan labour observations'
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"

@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "公式に公表されたトークン価格の手動記録台帳。品質調整済みタスク完了コストとは別の系列であり、ATIの採点には使わない。",
+  "records": [
+    {
+      "provider": "OpenAI",
+      "model": "GPT-6.2 Sol",
+      "model_version": null,
+      "price_applies_from": null,
+      "checked_at": "2026-12-04",
+      "input_usd_per_million_tokens": 2.0,
+      "output_usd_per_million_tokens": 10.0,
+      "cached_input_usd_per_million_tokens": 0.1,
+      "batch_input_usd_per_million_tokens": 1.0,
+      "batch_output_usd_per_million_tokens": 5.0,
+      "currency": "USD",
+      "conditions": "公式API料金表のStandard表示価格（入力2.00、出力10.00、キャッシュ入力0.10 USD/1M tokens）とBatch（入力1.00、出力5.00、キャッシュ入力0.05 USD/1M tokens）を手動記録。モデル固有の制限、地域、契約、コンテキスト長、価格改定の条件を照合する必要がある。",
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "source_type": "provider_published_list_price",
+      "score_eligible": false,
+      "reuse_note": "料金表の公開数値を出典・確認日付きで手動記録。料金ページの条件と表示変更を毎月再確認し、無条件の比較や品質調整を行わない。"
+    }
+  ]
+}

@@ -12,6 +12,10 @@
 | clinicaltrials | [ClinicalTrials.gov API](https://clinicaltrials.gov/data-api/api) | 公開試験レコードの取得手段あり | APIスキーマ、更新、地域範囲。登録状況と有効性・承認・普及を区別 |
 | crossref | [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api) | 登録不要。polite poolと応答ヘッダーの制限あり | メタデータの範囲・ライセンス。論文書誌を成果の検証と誤認しない |
 | metr | [METR公開解析データ](https://github.com/METR/eval-analysis-public) | GitHub公開リポジトリ | ライセンス、データ資産の取得方法、評価バージョン、ベンチマーク範囲 |
+| metr_time_horizon | [METR Time Horizons](https://metr.org/time-horizons/) / 版別公式YAML | APIキー不要。TH1.0/TH1.1ファイルを取得テスト済み。CC BY 4.0、METR帰属。 | 評価日・評価対象タスク・実行環境は公開YAMLに含まれないためnull。ベンチマーク版別に保持 |
+| mhlw_monthly_labor | [厚労省 毎月勤労統計調査](https://www.mhlw.go.jp/toukei/list/30-1a.html) | 公式XLSXを認証なしで取得テスト済み。PDL1.0対象表示を確認し、出典と加工を明記。 | 速報/確報別に月次取得。訂正/改訂はrevisionを追記。実質賃金の前年比と指数を区別 |
+| inference_prices | [OpenAI API pricing](https://developers.openai.com/api/docs/pricing) | 公式価格ページを人手で確認して日付付き登録。APIアクセスなし。 | 月次の手動更新候補。モデル・適用日が不明なら空欄。トークン単価と品質調整コストを区別 |
+| milestone_sources | [METR](https://github.com/METR/eval-analysis-public)、[Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、[ClinicalTrials.gov](https://clinicaltrials.gov/data-api/about-api)、[DOE](https://www.energy.gov/web-policies)、[arXiv](https://info.arxiv.org/help/api/user-manual.html)、[PubMed](https://www.ncbi.nlm.nih.gov/books/NBK25501/) | 6情報源を公開RSS/API/Release metadataのallowlistに登録。週次収集。本文は保存せず候補を人手レビュー待ちにする。 | 規約・取得方法は`config/milestone_sources.json`と[`indicator-research.md`](indicator-research.md)に記録。候補を実証済みマイルストーンへ自動登録しない |
 
 ## 初回データ候補の優先順位
 
@@ -41,4 +45,4 @@ Phase 3で、完全カバレッジ（軸に設定された全採点指標が鮮�
 - [Indicators API documentation](https://datahelpdesk.worldbank.org/knowledgebase/articles/889392) と [API call structures](https://datahelpdesk.worldbank.org/knowledgebase/articles/898581): JSON形式および指標・国コードの呼び出し構造を確認。
 - 指標名、説明、source note、source organizationは取得器が各指標APIメタデータから記録。値は指標・地域APIから取得。
 
-FREDはAPIキーと第三者系列の権利条件、OECD/e-Stat/METRは個別の系列定義・再配布条件が未確認のため候補のままです。
+FREDはAPIキーと第三者系列の権利条件、OECD/e-Stat APIは登録条件があるため候補のままです。METR time horizonとMHLW月次統計は確認済みの別source IDで取得しています。

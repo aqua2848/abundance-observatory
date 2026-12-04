@@ -210,3 +210,33 @@
 - Phase 4の既存milestoneは`pending_review`のまま。完了条件は変更せず、Phase 5は未着手。
 - 指標調査は公式一次資料に基づく実現性評価を完了。API credentialが未発行のもの、有料製品、民間情報の個別ライセンスは実取得していない。個別fileのHTTP機械取得確認が未実施な場合は候補と明記しており、採点には接続しない。
 - ATI/3軸の算出不可、coverage null。指標調査は得点の根拠ではない。
+
+## 2026-12-04 — Phase 4.6: 本格観測開始（実施中）
+
+### 計画・指標・収集の実装
+
+- `docs/implementation-plan.md`へPhase 4.6を追加。Phase 4は引き続き編集レビュー待ち、既存マイルストーンも`pending_review`のまま。Phase 5は未着手。
+- 指標辞書をv0.3.0へ更新し、各指標に`leading` / `outcome` / `contextual`と分類理由を追加。先行/結果分類をATIの重み付けには使用せず、全指標`score_eligible=false`。
+- METRの公式TH1.0/TH1.1 YAMLを実取得済み。ファイル単位で版を分け、YAML行レベルで版を検証し、1.1ファイルに含まれる1.0履歴行を無条件で連結しない。p50/p80、CI、model alias、公開日、タスク版、scaffold、出典と取得日時を保持。評価日、個別タスク名、実行環境など非提供項目はnull。既存記録をrevision append-onlyで保持し、取得失敗時の置換禁止テストを追加。
+- AI推論価格は公式料金表を確認日付きで手動台帳化。standard、cache、batch価格を別項目に記録し、適用日/model version不明はnull。実際のAPI呼び出しなし。単純token単価と品質調整済みタスク完了費用を別扱い。
+- 厚労省の毎月勤労統計ページから最新月の公式XLSXを取得し、速報/確報・対象期間・公表日を抽出するcollectorを追加。2026-09確報（2026-11-25公表）の実質賃金前年同月比+2.0%、総実労働時間132.7時間、所定内123.0時間、所定外9.7時間を記録。実質賃金指数そのものは抽出できず、別の未観測null recordとし前年同月比から推定しない。過去月訂正の全件巡回は今後の課題。
+- e-Stat APIはユーザー登録/app IDを要求するため今回使用せず、登録も行っていない。公開・認証不要の厚労省XLSXを優先。将来e-Statへ移行する場合のSecret候補は`ESTAT_APP_ID`だが、アカウント登録とSecret設定は別途承認事項。
+- `config/milestone_sources.json`に規約/取得方法を確認できた6公式source（METR releases、Crossref、ClinicalTrials.gov、DOE RSS、arXiv、PubMed）をallowlist。記事本文を保存せず、タイトル/URL/公開日/取得日時/暫定分類/未確認事項/重複判定を候補queueへ保存。DTD/ENTITY拒否・URL host allowlist・1MB応答上限・固定語彙分類を実装。
+- 1回最大10件のIssue draftをdry-runし、上限超過分は次回queueへ保持。既存Issue hash markerとの読み取りdedupeを追加。collection jobはIssue readだけ、作成jobは明示手動dispatchと既存dry-run artifactの指定が必要。Issue作成は未実行・今回作成しない。既存正式マイルストーンは変更しない。
+- Dashboardに版選択・p50/p80・CI・対数軸・方法論リンクと、賃金/時間の速報確報・欠損・出典・採点外の表示、価格台帳を追加。実測値とDEMO、leading/outcome表示を分離し、値を合算しない。
+- Actionsでcheckout/setup-node/setup-python/configure-pages/deploy-pages/upload-artifact群をNode 24対応版へ更新し、確認したコミットSHAでpin。月次観測更新workflowと、週次月曜17:30 JST候補dry-run workflowを新設。更新時はSchema検証後、データ差分がある場合だけcommit/deploy dispatchする。無料の公開データとActionsのみで有料依存なし。
+
+### 初期検証結果
+
+- `pytest`: 最終30件通過。METR version isolation/revision・通信失敗時保護、指標role、厚労省速報/確報の分離・訂正revision append/no-op冪等性、候補上限・重複、XML DTD拒否・未信頼titleの文字列処理、dry-runのGitHub副作用なしを検査。`ruff check pipeline tests`も通過。
+- Python Schema: METR 224 records、厚労省5 records（4実測+1未観測）、WDI 9 recordsが通過。Milestone 1 recordとsnapshot 3件もSchema検証通過。月次snapshotはカタログ変更の新計算を2026-12履歴へ追記し、既存計算を上書きしていない。
+- `ruff check`: 追加コードの初回で行長/format指摘を確認して修正中。
+- Frontend lintとtypecheck通過。typecheckで厚労省`published_at`型不足を検出し修正。Vitest/buildはCodex端末のNode.js v18.19.1では依存が要求する`node:util.styleText`がなく起動失敗。README/CI対象はNode 24。GitHub Actions CI（Node 24）でlint/typecheck/unit/build/E2Eを実行する。
+- Codex runnerのDNSは再び一時的に失敗し、Phase 4.6 collectorからMETRを更新するテストをローカルで完遂できなかった。既に取得済み公開データのSchema/normalizationとunit testsを行った。Actions runnerでの手動collector/E2Eはソース変更をpushしてから実行予定。
+- Actions dry-run結果、browser screenshots（1440/768/390）、Pagesアクセス、CI runの結果はpush後に確認して本節へ追記する。Issue作成は行わない。
+
+### 判断・未解決
+
+- WDIの既往のrunner timeout根本原因はPhase 4.5から継続監視し、断定しない。2026-12-04の診断runではDNS/IPv4/TLS/HTTP/逐次6 GETは成功し、IPv6 443はrunnerから接続不可だった。今回のMETR/MHLWも更新失敗時は既存データを保持する。
+- Node 20警告へのActions runtime更新と、許可元制限・コードライセンス選定・Recharts bundle分割（約682 kB、gzip約201 kB）は別タスクのまま。ライセンスは未決定。
+- ATIは算出不可のまま。実測指標を採点へ有効化しない。Phase 5へは着手しない。

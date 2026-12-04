@@ -28,7 +28,8 @@
     "verification_status": { "enum": ["verified", "primary", "reported", "speculative", "unknown"] },
     "is_demo": { "type": "boolean" },
     "revision": { "type": "integer", "minimum": 1 },
-    "notes": { "type": ["string", "null"] }
+    "notes": { "type": ["string", "null"] },
+    "statistical_release_status": { "enum": ["preliminary", "final"] }
       },
       "allOf": [
         { "if": { "properties": { "status": { "const": "observed" } } }, "then": { "properties": { "value": { "type": "number" } } } },
