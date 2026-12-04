@@ -401,3 +401,5 @@
 - Frontend lint/typecheck成功。ローカルNode18ではVitest/buildが`node:util.styleText`をimportできず起動前に失敗。直近のNode24 CI [47376801918](https://github.com/aqua2848/abundance-observatory/actions/runs/47376801918)はVitest/buildを含め成功。公開サイトの最新データJSONはHTTP確認したが、その後のPlaywright画面確認は未確認。
 - Phase 5評価: 継続取得WARNING、CPI実環境FAIL（collector形式エラー）、Gini PASS、fresh milestone PASS、週次digest PASS、候補履歴WARNING、未承認情報の公開防止PASS、既存データ保護PASS、手動期限管理PASS、CI/CD PASS、公開サイトWARNING（JSON公開確認済、最新データ後のbrowser未確認）、運用手順PASS。
 - Phase 5は保留。現在の運用に直接影響する課題はCPI公式CSVの期間列解析。ローカル62対Artifact72の差は履歴上の不整合だが、Actions Artifact chainは72件を維持。Phase 4編集レビュー待ち・完了条件・既存pending_reviewを維持し、Issue作成・正式承認・ATI算出・Phase 5着手なし。
+
+- 進捗記録commit `e3b154d40aec6db5c96d31f1c01b55ba83c148d5`後の公開ブラウザーrun [47382874453](https://github.com/aqua2848/abundance-observatory/actions/runs/47382874453)も成功。1440/768/390px初期表示2,414/2,162/1,636ms、scrollWidth=viewport、chart各2、console/network error 0。スクリーンショットArtifact [15862404834](https://github.com/aqua2848/abundance-observatory/actions/runs/47382874453/artifacts/15862404834)（約5.79MB、2026-12-11まで）を保存。最新データdeploy後のPlaywrightは成功し、Phase 5評価の公開サイトはPASSへ更新。
