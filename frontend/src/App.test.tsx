@@ -42,7 +42,7 @@ const demoJapanLabor = [{ observation_id: 'real_wage_yoy:JPN:2026-09:final', ind
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve({
     ok: true,
-    json: async () => url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : url.includes('metr_time_horizons') ? demoMetr : url.includes('japan_labor') ? demoJapanLabor : url.includes('inference_prices') ? { records: [] } : demoApiRecords,
+    json: async () => url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : url.includes('metr_time_horizons') ? demoMetr : url.includes('japan_labor') ? demoJapanLabor : url.includes('inference_prices') ? { records: [] } : /energy_costs|robotics|japan_cost_of_living|distribution/.test(url) ? [] : demoApiRecords,
   })))
 })
 
@@ -52,7 +52,7 @@ describe('Abundance Observatory MVP', () => {
     expect(screen.getByRole('heading', { name: /充足社会への移行を/ })).toBeInTheDocument()
     expect(screen.getByText('DEMO / 概念表示')).toBeInTheDocument()
     expect(screen.getAllByText('知的労働').length).toBeGreaterThan(0)
-    expect(screen.getByText('医療・生命科学')).toBeInTheDocument()
+    expect(screen.getAllByText('医療・生命科学').length).toBeGreaterThan(0)
     expect(screen.getAllByText('算出不可')).toHaveLength(3)
     expect(screen.getByText('技術・社会ギャップ')).toBeInTheDocument()
     expect(screen.getByText('基本生活労働時間')).toBeInTheDocument()
