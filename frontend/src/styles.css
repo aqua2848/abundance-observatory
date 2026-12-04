@@ -806,7 +806,7 @@ button {
   font:8px var(--mono)
 }
 
-.advanced-observations { min-width: 0; margin-top: 34px; }
+.advanced-observations { min-width: 0; margin-top: 34px; overflow-x: clip; }
 .signal-tag { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px; font-size: 10px; font-weight: 600; vertical-align: middle; white-space: nowrap; }
 .signal-tag.leading { color: #75c8aa; }
 .signal-tag.outcome { color: #9cb4f2; }
