@@ -243,6 +243,10 @@
 - milestone dry-run run `47351833401`はCLIの`os` import漏れで失敗。module importへ修正して再dispatchする。Issueは作成されていない。
 - 手動観測更新 run `47351828677`は取得（METR/MHLW）・normalization・Schema/role検証・差分判定すべて成功。データ差分なしでcommit/push/deploy dispatchなし。現行データの保持と不要な更新抑止を確認。
 - これらのActionログから見つけた不具合を修正したcommitを追ってpushし、CI/browser/dry-runを再実行する。
+- 修正commit `ee1245aa7702f2ff4dd5aa46446791883483165e`のCI run `47352333594`、Pages run `47352333553`が成功。Frontend lint/typecheck/Vitest/build、pipeline lint/pytest/Schema/snapshot検証が全通過。
+- Browser run `47352447286`が成功。1440/768/390pxの初期表示は1,419/1,206/1,102ms、document widthはviewportと一致、chart 2個、console error/network error 0。5画面×3幅の15 PNGをActions Artifactへ保存。METRの版/p50/p80切替、未収録の表示、DEMO/実測の識別、theme、画面遷移とreloadを確認。
+- 候補dry-run run `47352359614`は成功。取得APIのsource error 0、候補72件（PubMed20、arXiv20、Crossref12、ClinicalTrials.gov20。DOE/METR releasesは今回該当期間の候補なし）、最大10件をdraftとしてartifactへ出し、残り62件をqueueに維持。既存Issue重複照合はread-onlyで実施し、`create-issues` jobはskipped、Issue 0件作成。
+- artifactのタイトル/date確認でPubMed 20件すべてが未来の2027年公開日と表示される異常を発見。現行日（2026-12-04）との矛盾を特定したので、年月/年形式の日付をparseして未来公開候補をdraftから除外し、内容は破棄せず隔離queueに保持する修正・テストを追加中。候補件数の初回値72はレビュー用最終件数として採用せず、修正後Actions dry-runを改めて確認する。
 
 ### 判断・未解決
 

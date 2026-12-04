@@ -10,7 +10,16 @@ from pipeline.collectors import japan_labor
 from pipeline.collectors.japan_labor import normalize as normalize_labor
 from pipeline.collectors.metr import collect as collect_metr
 from pipeline.collectors.metr import normalize as normalize_metr
-from pipeline.milestone_candidates import ISSUE_LIMIT, _rss, collect, dry_run, merge_queue
+from pipeline.milestone_candidates import (
+    ISSUE_LIMIT,
+    _candidate,
+    _future_dated,
+    _recent,
+    _rss,
+    collect,
+    dry_run,
+    merge_queue,
+)
 
 
 def test_metr_rows_keep_benchmark_versions_separate_and_unknown_eval_date() -> None:
@@ -258,15 +267,52 @@ def test_candidate_collection_dry_run_has_no_github_write_side_effect(
         "pipeline.milestone_candidates._github_api",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("GitHub API called")),
     )
+    future_candidate = {
+        "candidate_id": "f" * 20,
+        "title": "Future publication",
+        "source_name": "Official feed",
+        "source_id": "test",
+        "source_url": "https://example.org/future",
+        "published_at": "2999-01-01",
+        "candidate_domains": ["science"],
+        "tentative_event_types": ["unclassified"],
+        "relevance_note": "review",
+        "unverified_questions": [],
+        "duplicate_check": "checked",
+        "review_status": "pending_review",
+    }
+    queue_path = tmp_path / "queue.json"
+    queue_path.write_text(json.dumps([future_candidate]))
     feed = (
         b"<rss><channel><item><title>Research result</title>"
         b"<link>https://example.org/research/1</link></item></channel></rss>"
     )
     result = collect(
-        queue_path=tmp_path / "queue.json",
+        queue_path=queue_path,
         fetcher=lambda _url: feed,
         repo=None,
     )
     assert result["dry_run"] is True
     assert result["pending_total"] == 1
+    assert result["future_dated_quarantine"] == 1
+    assert len(json.loads(queue_path.read_text())) == 2
     assert result["issue_drafts"][0]["body"]["review_status"] == "pending_review"
+
+
+def test_future_publication_metadata_is_normalized_and_held_back() -> None:
+    candidate = _candidate(
+        {
+            "id": "pubmed",
+            "name": "PubMed",
+            "domain": "health",
+            "allowed_hosts": ["pubmed.ncbi.nlm.nih.gov"],
+        },
+        "Future article",
+        "https://pubmed.ncbi.nlm.nih.gov/123456/",
+        "2027 Nov 10",
+        "2026-12-04T00:00:00Z",
+    )
+    assert candidate is not None
+    assert candidate["published_at"] == "2027-11-10"
+    assert _future_dated(candidate, "2026-12-04T00:00:00Z") is True
+    assert _recent(candidate, "2026-12-04T00:00:00Z") is False

@@ -10,7 +10,7 @@ import re
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
@@ -55,6 +55,34 @@ def request(url: str) -> bytes:
         return body
 
 
+def _publication_date(value: str | None) -> tuple[str | None, date | None]:
+    if not value:
+        return None, None
+    value = str(value).strip()
+    try:
+        published = parsedate_to_datetime(value).date()
+        return published.isoformat(), published
+    except (TypeError, ValueError, OverflowError):
+        pass
+    try:
+        published = date.fromisoformat(value[:10])
+        return published.isoformat(), published
+    except ValueError:
+        pass
+    for pattern in ("%Y %b %d", "%Y %B %d", "%Y %b", "%Y %B", "%Y-%m", "%Y"):
+        try:
+            parsed = datetime.strptime(value, pattern)
+            if pattern in ("%Y %b", "%Y %B", "%Y-%m"):
+                return parsed.strftime("%Y-%m"), date(parsed.year, parsed.month, 1)
+            if pattern == "%Y":
+                return parsed.strftime("%Y"), date(parsed.year, 1, 1)
+            published = parsed.date()
+            return published.isoformat(), published
+        except ValueError:
+            continue
+    return value, None
+
+
 def _candidate(
     source: dict, title: str, url: str, published: str | None, fetched_at: str
 ) -> dict | None:
@@ -68,16 +96,7 @@ def _candidate(
     ):
         return None
     canonical = urllib.parse.urlunparse(parsed._replace(fragment="", query=""))
-    if published:
-        try:
-            published = parsedate_to_datetime(published).date().isoformat()
-        except (TypeError, ValueError, OverflowError):
-            try:
-                published = (
-                    datetime.fromisoformat(published.replace("Z", "+00:00")).date().isoformat()
-                )
-            except (TypeError, ValueError):
-                pass
+    published, _parsed_date = _publication_date(published)
     key = canonical.lower()
     domain = source["domain"]
     lower = title.lower()
@@ -112,11 +131,21 @@ def _recent(candidate: dict, fetched_at: str) -> bool:
     if not candidate.get("published_at"):
         return True
     try:
-        observed = datetime.fromisoformat(candidate["published_at"][:10]).date()
+        _normalized, observed = _publication_date(candidate["published_at"])
+        if observed is None:
+            return True
         retrieved = datetime.fromisoformat(fetched_at.replace("Z", "+00:00")).date()
-        return observed >= retrieved - timedelta(days=INITIAL_DISCOVERY_DAYS)
+        return retrieved - timedelta(days=INITIAL_DISCOVERY_DAYS) <= observed <= retrieved
     except ValueError:
         return True
+
+
+def _future_dated(candidate: dict, fetched_at: str) -> bool:
+    _normalized, published = _publication_date(candidate.get("published_at"))
+    if published is None:
+        return False
+    retrieved = datetime.fromisoformat(fetched_at.replace("Z", "+00:00")).date()
+    return published > retrieved
 
 
 def _rss(source: dict, payload: bytes, fetched_at: str) -> list[dict]:
@@ -410,11 +439,26 @@ def collect(queue_path: Path = QUEUE, fetcher=request, repo: str | None = None) 
             found.extend(fetch_source(source, fetcher=fetcher))
         except Exception as error:
             errors.append({"source_id": source["id"], "error": str(error)[:300]})
-    merged, drafts = merge_queue(old, found)
+    fetched_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+    eligible_old = [item for item in old if not _future_dated(item, fetched_at)]
+    eligible_found = [item for item in found if not _future_dated(item, fetched_at)]
+    merged, _drafts = merge_queue(eligible_old, eligible_found)
+    eligible_ids = {item["candidate_id"] for item in merged}
+    future_by_id = {
+        item["candidate_id"]: item
+        for item in [*old, *found]
+        if _future_dated(item, fetched_at) and item["candidate_id"] not in eligible_ids
+    }
+    retained_queue = [*merged, *future_by_id.values()]
     queue_path.parent.mkdir(parents=True, exist_ok=True)
-    queue_path.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n")
+    queue_path.write_text(json.dumps(retained_queue, ensure_ascii=False, indent=2) + "\n")
     existing_ids = existing_issue_candidates(repo) if repo else set()
-    return {**dry_run(merged, existing_ids), "new_candidates": len(found), "source_errors": errors}
+    return {
+        **dry_run(merged, existing_ids),
+        "new_candidates": len(eligible_found),
+        "future_dated_quarantine": len(future_by_id),
+        "source_errors": errors,
+    }
 
 
 if __name__ == "__main__":
