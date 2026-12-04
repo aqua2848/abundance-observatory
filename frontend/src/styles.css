@@ -257,6 +257,7 @@ button {
 }
 .main-shell {
   margin-left:246px;
+  width:calc(100% - 246px);
   min-height:100vh
 }
 .topbar {
@@ -2018,7 +2019,8 @@ button {
     width:218px
   }
   .main-shell {
-    margin-left:218px
+    margin-left:218px;
+    width:calc(100% - 218px)
   }
   .topbar {
     padding:0 30px
@@ -2055,7 +2057,8 @@ button {
     width:205px
   }
   .main-shell {
-    margin-left:205px
+    margin-left:205px;
+    width:calc(100% - 205px)
   }
   .topbar {
     padding:0 22px
@@ -2154,7 +2157,8 @@ button {
     margin-left:auto
   }
   .main-shell {
-    margin-left:0
+    margin-left:0;
+    width:100%
   }
   .topbar {
     height:57px;
