@@ -30,8 +30,13 @@ for (const width of widths) {
     await page.screenshot({ path: `browser-artifacts/${width}-overview.png`, fullPage: true })
     const initialMs = Date.now() - started
     const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth)
+    const overflow = await page.evaluate(() => [...document.querySelectorAll('body *')].map((element) => {
+      const rect = element.getBoundingClientRect()
+      return { tag: element.tagName, className: typeof element.className === 'string' ? element.className : '', right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: element.scrollWidth }
+    }).filter((element) => element.right > window.innerWidth + 1).slice(0, 20))
+    if (documentWidth > width) console.log(JSON.stringify({ width, documentWidth, overflow }))
     expect(documentWidth).toBeLessThanOrEqual(width)
-    expect(await page.locator('.observed-section:not(.advanced-observations) .observed-card').count()).toBe(3)
+    expect(await page.locator('[aria-labelledby="observed-title"] .observed-card').count()).toBe(3)
     await expect(page.getByRole('img', { name: /METR-Horizon-v1\.1 p50 time horizon/ })).toBeVisible()
     await page.getByLabel('METRベンチマーク版').selectOption('1.0')
     await expect(page.getByRole('img', { name: /METR-Horizon-v1\.0 p50 time horizon/ })).toBeVisible()
