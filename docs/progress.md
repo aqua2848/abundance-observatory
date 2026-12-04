@@ -414,3 +414,10 @@
 - 検査: 51 pytest成功、Ruff成功、仮説・scenario・assessment schema/history検証成功、snapshot 8件検証成功、frontend ESLintとTypeScript typecheck成功。ローカルNode 18ではVitestが`node:util.styleText`不足で起動せず、frontend test/buildとブラウザーは未実行（GitHub Actions Node 24で再確認する）。
 - 未完: CPI修正後のGitHub-hosted runnerによるHTTP取得・正規化・Schema/品質検証・差分/snapshot・Pages公開・browser確認。`gh auth status`でローカルGitHub tokenがinvalid、GitHub connectorにworkflow_dispatch操作がない。ユーザーがGitHub Actionsから手動実行した場合はそのrun結果を確認する。`update-observations` workflowにはappend-only snapshot生成/全snapshot検証を追加。
 - ATIは算出不可のまま。H6も最低生活basket、同一世帯条件の手取り所得/給付/労働時間が不足するため実測値なし。Phase 6は計画案のみで着手しない。マイルストーンIssue作成・正式承認なし。
+
+### Phase 5 push・CI/CD確認
+
+- commit `3041020a9fecb5a9a201f463794b142f017f1c39`をmainへpush。CI run [47390184408](https://github.com/aqua2848/abundance-observatory/actions/runs/47390184408) success。Python/Ruff、仮説評価データと全snapshot検証、Node 24でfrontend lint/typecheck/Vitest/buildが成功。
+- Pages deploy run [47390184280](https://github.com/aqua2848/abundance-observatory/actions/runs/47390184280) success。公開トップページ、`data/hypotheses.json`、`data/hypothesis_assessments.json`、`data/scenarios.json`がHTTP 200。CPIデータは公開JSON `data/observations/japan_cost_of_living.json`内に反映。
+- deploy完了後のPlaywright run [47390304415](https://github.com/aqua2848/abundance-observatory/actions/runs/47390304415) success。1440/768/390px画面で既存ブラウザーチェック完了、Artifact [15870675662](https://github.com/aqua2848/abundance-observatory/actions/runs/47390304415/artifacts/15870675662)にスクリーンショット保存。Phase 5の仮説画面も回遊テスト対象に加える追補を作成中。
+- CPI collectorを実データ付きでGitHub-hosted `update-observations` workflowから再実行する方法はconnectorにworkflow dispatch APIがなく、ローカル`gh auth`も無効だったため未実施。手元では公式CSV取得/正規化/schema/品質/差分/snapshotを検証済み。ユーザーはGitHub Actions → “Update technology and Japan labour observations” → Run workflow → branch `main` → Run workflow で手動実行可能。CPI stepの結論はそのrunで確認する。
