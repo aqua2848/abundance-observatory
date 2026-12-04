@@ -2,6 +2,7 @@ node_modules/
 frontend/dist/
 frontend/public/data/
 frontend/coverage/
+frontend/browser-artifacts/
 .venv/
 __pycache__/
 .pytest_cache/

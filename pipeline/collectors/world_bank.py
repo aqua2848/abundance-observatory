@@ -6,6 +6,7 @@ import argparse
 import json
 import math
 import os
+import random
 import sys
 import tempfile
 import time
@@ -32,6 +33,7 @@ class CollectionError(RuntimeError):
 def request_json(url: str, attempts: int = 3) -> list[Any]:
     """Fetch one API response, retrying transient network and server failures."""
     for attempt in range(attempts):
+        started = time.monotonic()
         try:
             request = Request(
                 url,
@@ -41,14 +43,40 @@ def request_json(url: str, attempts: int = 3) -> list[Any]:
                 },
             )
             with urlopen(request, timeout=30) as response:
-                payload = json.load(response)
+                body = response.read()
+                payload = json.loads(body)
+                print(
+                    "WDI request ok "
+                    f"status={response.status} bytes={len(body)} "
+                    f"redirected={response.geturl() != url} final_url={response.geturl()} "
+                    f"elapsed_s={time.monotonic() - started:.2f} url={url}",
+                    flush=True,
+                )
             if not isinstance(payload, list) or len(payload) != 2:
                 raise CollectionError(f"Unexpected World Bank API response: {url}")
             return payload
         except (OSError, URLError, TimeoutError, json.JSONDecodeError) as exc:
+            elapsed = time.monotonic() - started
+            reason = getattr(exc, "reason", exc)
+            phase = (
+                "read_timeout"
+                if isinstance(reason, TimeoutError) and "read operation timed out" in str(reason)
+                else "socket_timeout_phase_unknown"
+                if isinstance(reason, TimeoutError)
+                else type(reason).__name__
+            )
+            print(
+                f"WDI request error attempt={attempt + 1}/{attempts} phase={phase} "
+                f"elapsed_s={elapsed:.2f} error={reason!r} url={url}",
+                file=sys.stderr,
+                flush=True,
+            )
             if attempt + 1 == attempts:
                 raise CollectionError(f"World Bank request failed: {url}: {exc}") from exc
-            time.sleep(attempt + 1)
+            # Back off only for observed transient failures; keep retries bounded.
+            delay = min(8.0, 2**attempt) + random.uniform(0.0, 0.5)
+            print(f"WDI retry delay_s={delay:.2f}", flush=True)
+            time.sleep(delay)
     raise AssertionError("unreachable")
 
 
@@ -83,6 +111,12 @@ def fetch_observations(config_path: Path) -> list[Observation]:
         raise CollectionError("Indicator catalog is empty")
 
     retrieved_at = datetime.now(UTC)
+    print(
+        f"WDI collection start indicators={len(indicators)} "
+        f"regions={len(REGIONS)} logical_requests={2 * len(indicators)} "
+        "execution=sequential timeout_s=30",
+        flush=True,
+    )
     output: list[Observation] = []
     for indicator in indicators:
         code = indicator["source_indicator_id"]

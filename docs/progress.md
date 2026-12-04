@@ -166,3 +166,28 @@
 - フロントエンドbundle分割、Chromium実画面でのPC/スマートフォン幅確認。
 - GitHub-hosted runnerからWorld Bank APIへの通信が不安定で、定期更新の成功を実runで確認できていない。失敗時の保全動作は確認済み。
 - Phase 4のマイルストーン編集レビューは引き続き`pending_review`。Phase 4の完了条件を変更せず、Phase 5には着手しない。
+
+## 2026-12-04 — Phase 4.5: 運用安定化・観測指標拡充準備（実施中）
+
+### 調査・変更
+
+- World Bank workflowの過去2回の手動runを確認。異なるWDI indicator value URLでPython `urlopen`のread timeoutが起き、ローカルcurlは200だった。各試行30秒×最大3回、指標3系列につきmetadata+valueの計6回を逐次実行。並列fan-outはない。失敗時はcollectorのアトミック保存前で止まり、既存JSONを保護した。DNS/TCP/TLS/HTTPやAPI障害を実測で識別できるログが当時なく、API側障害・runner経路・IPv4/IPv6のどれが原因かは確定していない。
+- 次のrun向けにWDI collectorの論理要求数/逐次性、取得時間、応答bytes/status/final URL、失敗phase/試行時間を出力し、待ち時間を指数バックオフ+小ジッターとした。30秒timeoutは証拠なしに伸ばしていない。workflowにDNS、IPv4/IPv6別curl、HTTP/TLS各区間時間、HTTP status、redirect数、応答量、HEAD確認を追加した。
+- データは年次観測・月次snapshotであるため週次から毎月1日07:20 UTC（16:20 JST）へ定期頻度を変更。失敗時にデータを更新せず、成功した差分だけcommit/pushし、`GITHUB_TOKEN`制約を避けるworkflow_dispatchでPages deployを起動する既存設計を維持。
+- Playwright browser test workflowを追加。公開deploy成功後または手動実行で1440/768/390pxを確認し、画面遷移、reload、overflow、DEMO/実測の識別、未収録表示、theme、console/network errors、ロード時間、chart数を検査してscreenshotsを7日間のActions Artifactへ保存する。ソースコードに画面キャプチャを追加しない。
+- `docs/indicator-research.md`に優先14候補の定義、関係、一次資料、形式、更新、遅延、履歴、認証/費用/規約、再配布、自動取得制約、品質、ATI適性、難易度、METR評価版比較可能性を記録。METRのtime horizonは連続稼働時間と誤認しないこと、TH1/TH1.1/TH2は版別保持が必要。無料運用原則に従い、IFR有料製品や有料LLM/APIは契約しない。
+- 同文書にマイルストーン収集設計案を追加。公式ソース/RSS/API候補からの取り込み、規則分類、重複・一次ソース特定、Issue/PRレビュー、承認PRのみ公開、進展/停滞/失敗/撤回/有害影響、履歴保全を設計した。実装は未承認のため行わない。
+- Node 20警告は現行CIの`actions/checkout@v4`、`actions/setup-node@v4`、`actions/setup-python@v5`等のNode 20 targetに由来。GitHub公式告知では2026-09-23にNode 20 runner supportが撤去済みで、現在はNode 24へ強制される。すぐ壊れる警告ではないが、workflow action更新が必要。コードライセンス比較はMIT（寛容・特許付与なし）、Apache-2.0（特許許諾/明示）、GPLv3（派生配布に同一ライセンス要求）を次タスクとして整理する。今回は選定しない。
+
+### マイルストーン/Phase境界
+
+- 既存の国連採択マイルストーンは`pending_review`を維持。Phase 4の完了条件を変更しない。Phase 5には着手しない。
+- JavaScript約682 kB警告はRechartsを含む初期バンドルがVite既定500 kB閾値超過。gzip約201 kB。初回公開は動作しており、最適化は別タスク。
+
+### 未完了の検証
+
+- Codex環境のDNSも現在npm registry/API.github.comで`EAI_AGAIN`。npm installの通常sandbox実行は失敗し、承認済み拡張実行でPlaywrightのlock更新は成功。ローカルChromiumは以前の確認で`libnspr4.so`不足により起動不可。
+- ActionsでWDI通信診断を含む手動update run、差分なし時の無変更確認、collector/quality/snapshot、commit-push-dispatch連鎖を実行し、診断ログから通信原因を特定する必要がある。結果が差分なしなら既存データを変えず、commit/deployを発生させない。
+- Playwright workflowの公開サイト実測、Artifactのスクリーンショット閲覧、全既存README checksの再実行が未完了。これらとCI成功を確認してから、今回の作業をcommit/pushする。
+- 指標調査は公式一次資料に基づく実現性評価を完了。API credentialが未発行のもの、有料製品、民間情報の個別ライセンスは実取得していない。個別fileのHTTP機械取得確認が未実施な場合は候補と明記しており、採点には接続しない。
+- ATI/3軸の算出不可、coverage null。指標調査は得点の根拠ではない。

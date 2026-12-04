@@ -2,7 +2,7 @@ name: Update WDI observations
 
 on:
   schedule:
-    - cron: '20 7 * * 1'
+    - cron: '20 7 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,20 @@ jobs:
           cache-dependency-glob: uv.lock
       - name: Install project dependencies
         run: uv sync --extra dev
+      - name: Diagnose World Bank API connectivity
+        shell: bash
+        run: |
+          set +e
+          echo '=== DNS ==='
+          getent ahosts api.worldbank.org || true
+          echo '=== HTTPS API probe (IPv4) ==='
+          curl -4 -sS -L --max-time 20 -o /dev/null -w 'family=ipv4 status=%{http_code} redirects=%{num_redirects} dns_s=%{time_namelookup} connect_s=%{time_connect} tls_s=%{time_appconnect} first_byte_s=%{time_starttransfer} total_s=%{time_total} bytes=%{size_download} final=%{url_effective}\n' 'https://api.worldbank.org/v2/indicator/SP.DYN.LE00.IN?format=json&per_page=1' || true
+          echo '=== HTTPS API probe (IPv6) ==='
+          curl -6 -sS -L --max-time 20 -o /dev/null -w 'family=ipv6 status=%{http_code} redirects=%{num_redirects} dns_s=%{time_namelookup} connect_s=%{time_connect} tls_s=%{time_appconnect} first_byte_s=%{time_starttransfer} total_s=%{time_total} bytes=%{size_download} final=%{url_effective}\n' 'https://api.worldbank.org/v2/indicator/SP.DYN.LE00.IN?format=json&per_page=1' || true
+          echo '=== HEAD endpoint check ==='
+          curl -sS -I --max-time 10 'https://api.worldbank.org/v2/indicator/SP.DYN.LE00.IN?format=json&per_page=1' || true
+          echo '=== request plan ==='
+          echo 'Collector makes 6 sequential GETs for 3 indicators (metadata + values); no parallel fan-out.'
       - name: Collect WDI observations
         run: uv run python -m pipeline.collectors.world_bank
       - name: Validate observation history
