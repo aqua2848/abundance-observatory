@@ -40,9 +40,10 @@
 
 1. Actionsから`Collect milestone candidates (review required)`の最新成功runを開く。
 2. `milestone-candidate-state` Artifactから`report.json`と`queue.json`を取得する（Artifact保持は90日）。
-3. `weekly_digest`の優先3件を先に確認し、続いて最大10件のレビュー対象を見る。残りは次回へ繰り越される。
-4. `source_date`、`source_date_type`、`event_date`、`planned_date`を分ける。日付がnullまたは予定日なら、実績扱いしない。
-5. タイトル・登録情報だけの候補は「メタデータ確認」とする。本文、結果、独立検証、実用化、社会的影響を確認したとは扱わない。
+3. 前回成功runのArtifactも90日以内に取得できる場合、candidate ID集合とreview_statusを比較する。意図しない削除、件数不一致、レビュー状態の変化があれば、採用前にCodexへ確認を依頼する。
+4. `weekly_digest`の優先3件を先に確認し、続いて最大10件のレビュー対象を見る。残りは次回へ繰り越される。
+5. `source_date`、`source_date_type`、`event_date`、`planned_date`を分ける。日付がnullまたは予定日なら、実績扱いしない。
+6. タイトル・登録情報だけの候補は「メタデータ確認」とする。本文、結果、独立検証、実用化、社会的影響を確認したとは扱わない。
 
 ## 5. 候補のレビューと正式マイルストーン
 
