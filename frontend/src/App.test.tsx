@@ -29,10 +29,13 @@ const demoMilestones = [{
   stage_links: [4], source_title: '一次資料', source_url: 'https://example.org/source', record_relation: { type: 'original', milestone_id: null },
 }]
 
+const demoMetr = [{ observation_id: 'metr:fixture', model_name: 'fixture-model', model_alias: 'fixture-model', model_release_date: '2026-09-01', evaluation_date: null, benchmark_name: 'METR-Horizon-v1.1', benchmark_version: '1.1', success_probability: 0.5, horizon_hours: 1.5, confidence_interval_hours: { low: 1, high: 2 }, evaluation_tasks: null, execution_environment: null, tasks_version: 'fixture', scaffolds: [], source_url: 'https://metr.org/time-horizons/', retrieved_at: '2026-12-04T00:00:00Z', revision: 1, status: 'observed' }]
+const demoJapanLabor = [{ observation_id: 'real_wage_yoy:JPN:2026-09:final', indicator_id: 'real_wage_yoy', region: 'JPN', observation_period: '2026-09', value: 2, revision: 1, unit: '%', retrieved_at: '2026-12-04T00:00:00Z', published_at: '2026-11-25', source_url: 'https://example.org/labor', source_organization: 'MHLW', source_license: 'PDL1.0', source_last_updated: null, status: 'observed', statistical_release_status: 'final' }]
+
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve({
     ok: true,
-    json: async () => url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : demoApiRecords,
+    json: async () => url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : url.includes('metr_time_horizons') ? demoMetr : url.includes('japan_labor') ? demoJapanLabor : url.includes('inference_prices') ? { records: [] } : demoApiRecords,
   })))
 })
 
@@ -55,6 +58,14 @@ describe('Abundance Observatory MVP', () => {
     expect(await screen.findByText(/73\.48/)).toBeInTheDocument()
     expect(screen.getByText('DEMO / 概念表示')).toBeInTheDocument()
     expect(screen.getByText(/スコア対象外/)).toBeInTheDocument()
+  })
+
+  it('shows METR method and outcome data with version and release status', async () => {
+    render(<App />)
+    expect(await screen.findByRole('img', { name: /METR-Horizon-v1\.1 p50 time horizon/ })).toBeInTheDocument()
+    expect(screen.getByText(/AIが連続して自律稼働できる時間を意味しません/)).toBeInTheDocument()
+    expect(screen.getByText(/実質賃金の前年同月比/)).toBeInTheDocument()
+    expect(screen.getByText('確報')).toBeInTheDocument()
   })
 
   it('lets visitors inspect a domain and its measurement candidates', () => {

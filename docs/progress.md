@@ -235,6 +235,15 @@
 - Codex runnerのDNSは再び一時的に失敗し、Phase 4.6 collectorからMETRを更新するテストをローカルで完遂できなかった。既に取得済み公開データのSchema/normalizationとunit testsを行った。Actions runnerでの手動collector/E2Eはソース変更をpushしてから実行予定。
 - Actions dry-run結果、browser screenshots（1440/768/390）、Pagesアクセス、CI runの結果はpush後に確認して本節へ追記する。Issue作成は行わない。
 
+### 初回push後のActions診断・修正
+
+- commit `bc49ccea7a162142ff3aa280f076b64206bcbf7a`をmainへpush。Pages build/deploy run `47351746101`は成功。
+- CI run `47351746209`はVitestで2件失敗。テスト用fetch mockが新設したMETR/Japan labor URLに対してWDI fixtureを返していたため、`observation_id`未定義で画面が停止していた。新指標fixtureを追加してmockをURL別に分離。
+- browser run `47351862118`は全3幅で欠損指標ラベルを待ち続けて失敗。`real_wage_index`の日本語表示名を追加し、同じUI状態をテストで検査する。
+- milestone dry-run run `47351833401`はCLIの`os` import漏れで失敗。module importへ修正して再dispatchする。Issueは作成されていない。
+- 手動観測更新 run `47351828677`は取得（METR/MHLW）・normalization・Schema/role検証・差分判定すべて成功。データ差分なしでcommit/push/deploy dispatchなし。現行データの保持と不要な更新抑止を確認。
+- これらのActionログから見つけた不具合を修正したcommitを追ってpushし、CI/browser/dry-runを再実行する。
+
 ### 判断・未解決
 
 - WDIの既往のrunner timeout根本原因はPhase 4.5から継続監視し、断定しない。2026-12-04の診断runではDNS/IPv4/TLS/HTTP/逐次6 GETは成功し、IPv6 443はrunnerから接続不可だった。今回のMETR/MHLWも更新失敗時は既存データを保持する。

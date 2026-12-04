@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import urllib.parse
 import urllib.request
@@ -436,8 +437,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=Path("/tmp/milestone-issue-dry-run.json"))
     args = parser.parse_args()
     if args.create_issues_from:
-        import os
-
         report = json.loads(args.create_issues_from.read_text())
         if report.get("dry_run") is not True:
             parser.error("issue creation input must be a dry-run report")
@@ -449,8 +448,6 @@ if __name__ == "__main__":
             repo=os.environ.get("GITHUB_REPOSITORY") if os.environ.get("GITHUB_TOKEN") else None
         )
     if args.create_issues and not args.create_issues_from:
-        import os
-
         if not os.environ.get("GITHUB_REPOSITORY"):
             parser.error("--create-issues requires GITHUB_REPOSITORY")
         report["issue_creation"] = create_issue_drafts(report, os.environ["GITHUB_REPOSITORY"])

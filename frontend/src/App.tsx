@@ -277,7 +277,7 @@ function AdvancedObservedIndicators({ metr, japanLabor, metrState, laborState }:
   const series = [...latestByObservation.values()].filter((item) => item.benchmark_version === benchmarkVersion && item.success_probability === threshold && item.status === 'observed' && item.horizon_hours > 0)
     .sort((a, b) => (a.model_release_date ?? '').localeCompare(b.model_release_date ?? ''))
     .map((item) => ({ ...item, errors: [Math.max(0, item.horizon_hours - item.confidence_interval_hours.low), Math.max(0, item.confidence_interval_hours.high - item.horizon_hours)] }))
-  const laborNames: Record<string, string> = { real_wage_yoy: '実質賃金の前年同月比', total_actual_work_hours: '総実労働時間', scheduled_work_hours: '所定内労働時間', overtime_work_hours: '所定外労働時間' }
+  const laborNames: Record<string, string> = { real_wage_index: '実質賃金指数', real_wage_yoy: '実質賃金の前年同月比', total_actual_work_hours: '総実労働時間', scheduled_work_hours: '所定内労働時間', overtime_work_hours: '所定外労働時間' }
   const labor = japanLabor.filter((item) => item.region === 'JPN').sort((a, b) => (a.indicator_id ?? '').localeCompare(b.indicator_id ?? ''))
   return <section className="observed-section advanced-observations" aria-labelledby="advanced-observed-title">
     <div className="section-heading"><div><div className="section-kicker">TECHNOLOGY & LABOUR / OBSERVED</div><h2 id="advanced-observed-title">技術の先行変化と、働く人の結果。</h2><p>いずれも実測・公表値です。相互に合算せず、採点にも使用していません。</p></div></div>
