@@ -247,6 +247,7 @@
 - Browser run `47352447286`が成功。1440/768/390pxの初期表示は1,419/1,206/1,102ms、document widthはviewportと一致、chart 2個、console error/network error 0。5画面×3幅の15 PNGをActions Artifactへ保存。METRの版/p50/p80切替、未収録の表示、DEMO/実測の識別、theme、画面遷移とreloadを確認。
 - 候補dry-run run `47352359614`は成功。取得APIのsource error 0、候補72件（PubMed20、arXiv20、Crossref12、ClinicalTrials.gov20。DOE/METR releasesは今回該当期間の候補なし）、最大10件をdraftとしてartifactへ出し、残り62件をqueueに維持。既存Issue重複照合はread-onlyで実施し、`create-issues` jobはskipped、Issue 0件作成。
 - artifactのタイトル/date確認でPubMed 20件すべてが未来の2027年公開日と表示される異常を発見。現行日（2026-12-04）との矛盾を特定したので、年月/年形式の日付をparseして未来公開候補をdraftから除外し、内容は破棄せず隔離queueに保持する修正・テストを追加中。候補件数の初回値72はレビュー用最終件数として採用せず、修正後Actions dry-runを改めて確認する。
+- 再検証artifactでは未来日20件が除外され隔離されたが、過去の日付を取得初回に見逃したCrossref 12件のうち、初回90日探索窓より古いものもqueueに残っていた。発見時点ですでに90日より古かった項目も破棄せずstale隔離し、新しいレビューdraftから除外する処理とテストを追加する。
 
 ### 判断・未解決
 

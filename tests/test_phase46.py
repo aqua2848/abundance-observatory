@@ -281,8 +281,16 @@ def test_candidate_collection_dry_run_has_no_github_write_side_effect(
         "duplicate_check": "checked",
         "review_status": "pending_review",
     }
+    stale_candidate = dict(
+        future_candidate,
+        candidate_id="e" * 20,
+        title="Stale discovery result",
+        source_url="https://example.org/stale",
+        published_at="1998-05",
+        retrieved_at="2026-12-04T00:00:00Z",
+    )
     queue_path = tmp_path / "queue.json"
-    queue_path.write_text(json.dumps([future_candidate]))
+    queue_path.write_text(json.dumps([future_candidate, stale_candidate]))
     feed = (
         b"<rss><channel><item><title>Research result</title>"
         b"<link>https://example.org/research/1</link></item></channel></rss>"
@@ -295,7 +303,8 @@ def test_candidate_collection_dry_run_has_no_github_write_side_effect(
     assert result["dry_run"] is True
     assert result["pending_total"] == 1
     assert result["future_dated_quarantine"] == 1
-    assert len(json.loads(queue_path.read_text())) == 2
+    assert result["stale_at_discovery_quarantine"] == 1
+    assert len(json.loads(queue_path.read_text())) == 3
     assert result["issue_drafts"][0]["body"]["review_status"] == "pending_review"
 
 

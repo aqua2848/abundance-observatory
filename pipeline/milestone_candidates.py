@@ -148,6 +148,19 @@ def _future_dated(candidate: dict, fetched_at: str) -> bool:
     return published > retrieved
 
 
+def _stale_at_discovery(candidate: dict) -> bool:
+    """Quarantine candidates already outside the lookback when first found."""
+    _normalized, published = _publication_date(candidate.get("published_at"))
+    retrieved_at = candidate.get("retrieved_at")
+    if published is None or not retrieved_at:
+        return False
+    try:
+        discovered = datetime.fromisoformat(retrieved_at.replace("Z", "+00:00")).date()
+    except ValueError:
+        return False
+    return published < discovered - timedelta(days=INITIAL_DISCOVERY_DAYS)
+
+
 def _rss(source: dict, payload: bytes, fetched_at: str) -> list[dict]:
     if re.search(rb"<!\s*(DOCTYPE|ENTITY)", payload, re.I):
         raise ValueError("DTD/entity declarations are rejected")
@@ -440,7 +453,11 @@ def collect(queue_path: Path = QUEUE, fetcher=request, repo: str | None = None) 
         except Exception as error:
             errors.append({"source_id": source["id"], "error": str(error)[:300]})
     fetched_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
-    eligible_old = [item for item in old if not _future_dated(item, fetched_at)]
+    eligible_old = [
+        item
+        for item in old
+        if not _future_dated(item, fetched_at) and not _stale_at_discovery(item)
+    ]
     eligible_found = [item for item in found if not _future_dated(item, fetched_at)]
     merged, _drafts = merge_queue(eligible_old, eligible_found)
     eligible_ids = {item["candidate_id"] for item in merged}
@@ -449,7 +466,13 @@ def collect(queue_path: Path = QUEUE, fetcher=request, repo: str | None = None) 
         for item in [*old, *found]
         if _future_dated(item, fetched_at) and item["candidate_id"] not in eligible_ids
     }
-    retained_queue = [*merged, *future_by_id.values()]
+    stale_ids = eligible_ids | set(future_by_id)
+    stale_by_id = {
+        item["candidate_id"]: item
+        for item in [*old, *found]
+        if _stale_at_discovery(item) and item["candidate_id"] not in stale_ids
+    }
+    retained_queue = [*merged, *future_by_id.values(), *stale_by_id.values()]
     queue_path.parent.mkdir(parents=True, exist_ok=True)
     queue_path.write_text(json.dumps(retained_queue, ensure_ascii=False, indent=2) + "\n")
     existing_ids = existing_issue_candidates(repo) if repo else set()
@@ -457,6 +480,7 @@ def collect(queue_path: Path = QUEUE, fetcher=request, repo: str | None = None) 
         **dry_run(merged, existing_ids),
         "new_candidates": len(eligible_found),
         "future_dated_quarantine": len(future_by_id),
+        "stale_at_discovery_quarantine": len(stale_by_id),
         "source_errors": errors,
     }
 

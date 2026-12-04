@@ -82,7 +82,7 @@
 5. arXiv Atom API（論文ページmetadataのみ）
 6. PubMed E-utilities（低頻度public metadata query、タイトル・日付・論文link）
 
-公式RSSの再配布条件が不明確なOpenAIニュースは採用しない。厚労省RSSも同省の再配布制限を踏まえず、公式XLSXの統計取得に限定する。各source metadataの利用規約、機械取得方法、対象領域、再配布注意はsource allowlistに記録。要求を個別逐次に限定し、応答サイズを上限管理し、外部XMLのDTD/ENTITYを拒否する。候補タイトルは命令でなく未信頼文字列として保存し、内容の解釈/実行はしない。候補はURL/DOI hashで重複排除し、1run最大10件、超過は永続queueに残す。マイルストーン候補Issue作成はdry-run artifactを確認してから専用手動workflowを明示的に動かす方式とし、collection jobは`issues:read`のみ。今回Issueは作らない。
+公式RSSの再配布条件が不明確なOpenAIニュースは採用しない。厚労省RSSも同省の再配布制限を踏まえず、公式XLSXの統計取得に限定する。各source metadataの利用規約、機械取得方法、対象領域、再配布注意はsource allowlistに記録。要求を個別逐次に限定し、応答サイズを上限管理し、外部XMLのDTD/ENTITYを拒否する。候補タイトルは命令でなく未信頼文字列として保存し、内容の解釈/実行はしない。候補はURL/DOI hashで重複排除し、1run最大10件、超過は永続queueに残す。公開日が取得時より未来、または発見時点ですでに初回90日探索窓より古い既存queue候補は、候補を捨てず隔離queueへ保持しIssue draftから除外する。マイルストーン候補Issue作成はdry-run artifactを確認してから専用手動workflowを明示的に動かす方式とし、collection jobは`issues:read`のみ。今回Issueは作らない。
 
 ### 実装後の制約・残課題
 
