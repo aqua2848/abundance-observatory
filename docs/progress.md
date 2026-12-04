@@ -249,6 +249,19 @@
 - artifactのタイトル/date確認でPubMed 20件すべてが未来の2027年公開日と表示される異常を発見。現行日（2026-12-04）との矛盾を特定したので、年月/年形式の日付をparseして未来公開候補をdraftから除外し、内容は破棄せず隔離queueに保持する修正・テストを追加中。候補件数の初回値72はレビュー用最終件数として採用せず、修正後Actions dry-runを改めて確認する。
 - 再検証artifactでは未来日20件が除外され隔離されたが、過去の日付を取得初回に見逃したCrossref 12件のうち、初回90日探索窓より古いものもqueueに残っていた。発見時点ですでに90日より古かった項目も破棄せずstale隔離し、新しいレビューdraftから除外する処理とテストを追加する。
 
+### Phase 4.6 最終確認
+
+- 最終実装commit `8d3b860d5503eb0a7997e70d45e772d75b9fae6d`。CI run `47353938509`、Pages deploy run `47353938202`、Playwright run `47354060024`、milestone dry-run run `47353964203`が成功。
+- 最終Playwright: 1440/768/390pxの初期表示1,732ms/1,350ms/1,242ms。各画面でchart 2個、document width=viewport、console error 0、HTTP/network failure 0。5画面を遷移し、再読み込み、DEMO/OBSERVED、欠損表示、METR版/p50/p80 selector、themeを確認。15枚のPNGをActions Artifact `public-site-browser-screenshots`（ID `15852780078`、約4.35MB、2026-12-11まで保存）に格納。リポジトリには画像を追加しない。
+- GitHub Pages直接取得: HTML HTTP 200（668 bytes）、JS HTTP 200（713,696 bytes）、CSS 200（44,494 bytes）、WDI JSON 200（15,253 bytes）、METR JSON 200（188,057 bytes）、日本労働JSON 200（5,342 bytes）、indicator JSON 200（15,820 bytes）、price JSON 200（1,387 bytes）、milestone JSON 200（1,143 bytes）。サイトは`https://aqua2848.github.io/abundance-observatory/`。ページ再読込、画面遷移と全JSON取得はPlaywrightでnetwork error 0。
+- 最終candidate dry-run: source errors 0、候補40件、draft最大10件、次回backlog30件、既存Issue marker一致0件。初回90日探索窓より古い候補12件と公開日が現在より未来の候補20件を削除せず隔離し、72件queueに保持。12件は古いCrossref metadata、20件はPubMed metadataに2027年公開とされる記録だった。最終10 draftはすべて`pending_review`。`create-issues` jobはskipped、GitHub Issue作成0件。ユーザー確認前のIssue作成はしていない。
+- 手動観測更新run `47351828677`: runnerからMETR/MHLWデータ取得、正規化、品質/Schema検証成功。値の差分なしでcommit/push/deploy dispatchなし。Actions側のCIはRuff/pytest/schema/既存CLI/snapshotを成功。最終`pytest`は31件、`ruff check`全通過、Frontend lint/typecheck/build/Vitest成功。
+- GitHub ActionsのNode 20対象Actionを更新し、checkout v7.0.1、setup-node v7.1.0、setup-python v7.0.0、configure-pages v6.0.0、deploy-pages v5.0.0、upload-artifact v6.0.0等を検証済SHAで固定。Actions実runで全job成功。
+- METR最新版は54 model aliases（TH1.0 33、TH1.1 23）、版とp50/p80を分離しlatest logical record 112件、履歴込み224行。TH1.0/TH1.1を混合しない。
+- 日本の確報は2026-09、公開日2026-11-25。実質賃金前年同月比2.0%、総実労働132.7h/月、所定内123.0h/月、所定外9.7h/月。実質賃金指数は未観測。WDIは3指標×World/Japan/USの9値、すべて対象年2024、WDI更新日2026-11-11。
+- 実測指標はATIへの加点に使わず、ATI/3軸スコアは引き続き算出不可。AI推論価格台帳は公式料金表の確認記録で、API利用なし。
+- Phase 4は編集レビュー待ち・既存記録`pending_review`を維持。Phase 4の完了条件は変更せず、Phase 5は未着手。JavaScriptは713,696 bytesでRechartsを含む単一bundleが大きい状態。初期表示は上記範囲だがコード分割は別タスク。GitHub Actions許可元制限、コードライセンス選定も別タスクで、licenseは未選定。
+
 ### 判断・未解決
 
 - WDIの既往のrunner timeout根本原因はPhase 4.5から継続監視し、断定しない。2026-12-04の診断runではDNS/IPv4/TLS/HTTP/逐次6 GETは成功し、IPv6 443はrunnerから接続不可だった。今回のMETR/MHLWも更新失敗時は既存データを保持する。
