@@ -1,0 +1,94 @@
+{
+  "version": "0.2.0",
+  "status": "observations_collected_not_scored",
+  "indicators": [
+    {
+      "id": "electricity_access",
+      "source_indicator_id": "EG.ELC.ACCS.ZS",
+      "name_ja": "電力へのアクセス",
+      "name_en": "Access to electricity (% of population)",
+      "definition": "人口に占める電力アクセスの割合。産業資料、国別調査、国際資料から収集される。",
+      "unit": "% of population",
+      "domain_id": "energy",
+      "regions": ["WLD", "JPN", "USA"],
+      "source_id": "world_bank_wdi",
+      "source_organization": "SDG 7.1.1 Electrification Dataset, World Bank (WB); ESMAP Tracking SDG7",
+      "source_note": "最新のTracking SDG7報告の公開に合わせて更新される。",
+      "update_cadence": "WDI annual; underlying release timing varies",
+      "freshness_limit_years": 3,
+      "normalization": {
+        "status": "candidate_only",
+        "baseline": 0,
+        "target": 100,
+        "direction": "higher_is_better",
+        "evidence": "SDG target 7.1 calls for universal access by 2030. WDI EG.ELC.ACCS.ZS measures only electricity access, not affordability, reliability or modernity, so this candidate range is not enabled for scoring.",
+        "evidence_url": "https://unstats.un.org/sdgs/report/2024/extended-report/Extended-Report_Goal-7.pdf"
+      },
+      "weight": 1.0,
+      "score_eligibility_reason": "Access-only coverage does not represent affordable, reliable, modern energy service or the full economic axis.",
+      "reuse": {
+        "license": "CC BY 4.0 with World Bank dataset additional terms",
+        "attribution": "The World Bank: World Development Indicators: SDG 7.1.1 Electrification Dataset, World Bank (WB); ESMAP Tracking SDG7",
+        "third_party_terms_review": "API metadata names World Bank/ESMAP as source; any conflicting per-series rights notice blocks collection"
+      },
+      "score_eligible": false
+    },
+    {
+      "id": "basic_sanitation_access",
+      "source_indicator_id": "SH.STA.BASS.ZS",
+      "name_ja": "基本的な衛生サービスへのアクセス",
+      "name_en": "People using at least basic sanitation services (% of population)",
+      "definition": "他世帯と共有しない改善された衛生施設を利用する人口の割合。基本的サービスと安全に管理されたサービスの双方を含む。",
+      "unit": "% of population",
+      "domain_id": "institutions",
+      "regions": ["WLD", "JPN", "USA"],
+      "source_id": "world_bank_wdi",
+      "source_organization": "WHO/UNICEF Joint Monitoring Programme for Water Supply, Sanitation and Hygiene (JMP)",
+      "source_note": "JMP data; the WDI API identifies WHO/UNICEF JMP as source organization.",
+      "update_cadence": "WDI annual; underlying release timing varies",
+      "freshness_limit_years": 3,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "SDG target 6.2 concerns adequate and equitable sanitation and hygiene for all, while this WDI series counts at least basic sanitation services. These definitions are not interchangeable for scoring.",
+        "evidence_url": "https://unstats.un.org/sdgs/metadata/?Goal=6&Target=6.2"
+      },
+      "weight": 1.0,
+      "score_eligibility_reason": "The available series is not the same construct as the SDG target's safely managed sanitation and hygiene measures.",
+      "reuse": {
+        "license": "WDI dataset is listed as CC BY 4.0 with World Bank dataset additional terms; source-specific rights must be rechecked before each distribution",
+        "attribution": "The World Bank: World Development Indicators: WHO/UNICEF Joint Monitoring Programme for Water Supply, Sanitation and Hygiene (JMP)",
+        "third_party_terms_review": "WHO/UNICEF JMP is the underlying source; withhold values if a source-specific restriction is identified"
+      },
+      "score_eligible": false
+    },
+    {
+      "id": "life_expectancy_at_birth",
+      "source_indicator_id": "SP.DYN.LE00.IN",
+      "name_ja": "出生時平均余命",
+      "name_en": "Life expectancy at birth, total (years)",
+      "definition": "出生時点の死亡パターンが生涯続くと仮定した場合の新生児の平均余命。",
+      "unit": "years",
+      "domain_id": "health",
+      "regions": ["WLD", "JPN", "USA"],
+      "source_id": "world_bank_wdi",
+      "source_organization": "UN World Population Prospects; national statistical offices; Eurostat Demographic Statistics",
+      "source_note": "WDI API notes that some values are derived from national statistical office and Eurostat sources.",
+      "update_cadence": "WDI annual; underlying release timing varies",
+      "freshness_limit_years": 3,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "No evidence-based baseline and target that represent abundance transition across countries and periods has been selected.",
+        "evidence_url": "https://api.worldbank.org/v2/indicator/SP.DYN.LE00.IN?format=json"
+      },
+      "weight": 1.0,
+      "score_eligibility_reason": "Life expectancy is a broad health outcome and no defensible abundance-transition target or axis mapping is configured.",
+      "reuse": {
+        "license": "WDI dataset is listed as CC BY 4.0 with World Bank dataset additional terms; source-specific rights must be rechecked before each distribution",
+        "attribution": "The World Bank: World Development Indicators: UN World Population Prospects; national statistical offices; Eurostat Demographic Statistics",
+        "third_party_terms_review": "WDI dataset terms reviewed; underlying provider notices must be honored if stricter terms are identified"
+      },
+      "score_eligible": false
+    }
+  ],
+  "note": "Collected values are descriptive observations only. Do not include in scoring until normalization evidence, weights, coverage, freshness limits and source reuse terms are resolved for each indicator."
+}

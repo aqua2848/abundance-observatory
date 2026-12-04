@@ -1,0 +1,14 @@
+{
+  "methodology_version": "0.2.0",
+  "processor_version": "0.2.0",
+  "axis_weights": "equal",
+  "within_axis_weights": "equal",
+  "minimum_axis_coverage": 1.0,
+  "coverage_definition": "Observed and fresh weight divided by total weight of score-eligible indicators configured for that axis; require complete coverage. No eligible indicators means coverage is null and the axis is unavailable.",
+  "freshness_limit_years": 3,
+  "freshness_policy": "For annual series, compare the current UTC calendar year with the observation year. Ages up to 3 years are provisionally fresh; older values are excluded. This is an operational policy, not a source-published standard.",
+  "ati_formula": "geometric_mean",
+  "normalization_policy": "linear_min_max_with_per_indicator_evidence; exclude_without_evidence_based_baseline_and_target",
+  "status": "framework_configured_no_score_eligible_indicators",
+  "note": "100% axis coverage and equal weights are configured. All current WDI indicators remain descriptive and score_eligible=false because their normalization and axis representation are not sufficiently established. ATI remains unavailable."
+}

@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "sources": [
+    { "id": "world_bank_wdi", "name": "World Bank World Development Indicators API", "source_type": "international_organization", "url": "https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators", "api_url": "https://api.worldbank.org/v2", "status": "adopted_observation_source", "auth": "none", "dataset_last_updated": "2026-11-16", "dataset_license": "CC BY 4.0 with World Bank dataset additional terms", "reuse_review": "WDI dataset license and each indicator source metadata recorded in config/indicators.json; preserve attribution and source provider; block if specific restrictions are found" },
+    { "id": "oecd", "name": "OECD Data Explorer API", "url": "https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html", "status": "documented_candidate", "auth": "not_confirmed_for_each_dataset", "reuse_review": "terms_and_dataset" },
+    { "id": "estat", "name": "e-Stat API", "url": "https://www.e-stat.go.jp/api/en/api-info", "status": "documented_candidate", "auth": "application_id", "reuse_review": "terms_and_credit" },
+    { "id": "fred", "name": "FRED API", "url": "https://fred.stlouisfed.org/docs/api/fred/", "status": "documented_candidate", "auth": "api_key", "reuse_review": "per-series" },
+    { "id": "clinicaltrials", "name": "ClinicalTrials.gov API", "url": "https://clinicaltrials.gov/data-api/api", "status": "documented_candidate", "auth": "not_required_for_public_records", "reuse_review": "verify_before_collection" },
+    { "id": "crossref", "name": "Crossref REST API", "url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api", "status": "documented_candidate", "auth": "optional", "reuse_review": "metadata_terms" },
+    { "id": "metr", "name": "METR public analysis", "url": "https://github.com/METR/eval-analysis-public", "status": "documented_candidate", "auth": "none_for_public_repository", "reuse_review": "repository_license_and_scope" }
+  ]
+}

@@ -1,0 +1,324 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Activity, Atom, BarChart3, BookOpen, Bot,
+  ChevronDown, CircleHelp, Clock3, Command, Cpu, Globe2, Grid2X2,
+  HeartPulse, Layers3, Leaf, Menu, Moon, Search, ShieldCheck, Sun, TrendingUp,
+  Users, X,
+} from 'lucide-react'
+import {
+  Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
+} from 'recharts'
+import { axisMeta, dashboardStats, demoTrend, domains, regions, roadmap, type AxisKey, type Region } from './data/demo'
+import { geometricAti } from './lib/scoring'
+
+type View = 'overview' | 'domains' | 'roadmap' | 'milestones' | 'method'
+type Milestone = {
+  milestone_id: string; date: string; title: string; summary: string
+  direction: 'progress' | 'regression' | 'neutral'; domain_id: string; region: string
+  maturity: string; source_type: string; verification_status: string
+  editorial_review: { status: 'pending_review' | 'reviewed' | 'rejected'; reviewer: string | null; reviewed_at: string | null; notes: string }
+  stage_links: number[]; source_title: string; source_url: string
+  record_relation: { type: 'original' | 'correction' | 'retraction'; milestone_id: string | null }
+}
+type ObservationRecord = {
+  indicator_id: string
+  region: string
+  observation_period: string
+  value: number | null
+  revision: number
+  unit: string
+  retrieved_at: string | null
+  source_url: string | null
+  source_organization: string | null
+  source_license: string | null
+  source_last_updated: string | null
+  status: 'observed' | 'not_collected' | 'missing' | 'fetch_failed' | 'invalid'
+}
+type IndicatorDefinition = {
+  id: string
+  source_indicator_id: string
+  name_ja: string
+  unit: string
+  reuse: { license: string; attribution: string }
+  score_eligible: boolean
+}
+type ObservationBundle = { observations: ObservationRecord[]; indicators: IndicatorDefinition[] }
+const domainIcons = [Cpu, Atom, Bot, Activity, Layers3, Users, ShieldCheck, BarChart3, TrendingUp, HeartPulse]
+
+function App() {
+  const [view, setView] = useState<View>('overview')
+  const [region, setRegion] = useState<Region>('World')
+  const [dark, setDark] = useState(true)
+  const [mobileNav, setMobileNav] = useState(false)
+  const [query, setQuery] = useState('')
+  const [selectedDomain, setSelectedDomain] = useState<string | null>(null)
+  const [observationBundle, setObservationBundle] = useState<ObservationBundle>({ observations: [], indicators: [] })
+  const [milestones, setMilestones] = useState<Milestone[]>([])
+  const [milestoneState, setMilestoneState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [observationState, setObservationState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const drawerCloseRef = useRef<HTMLButtonElement>(null)
+  const ati = geometricAti([null, null, null])
+  const filteredDomains = useMemo(() => domains.filter((domain) => `${domain.title} ${domain.english}`.toLowerCase().includes(query.toLowerCase())), [query])
+  const selected = domains.find((domain) => domain.id === selectedDomain)
+
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      fetch(`${import.meta.env.BASE_URL}data/observations/world_bank.json`),
+      fetch(`${import.meta.env.BASE_URL}data/indicators.json`),
+    ]).then(async ([observationsResponse, indicatorsResponse]) => {
+      if (!observationsResponse.ok || !indicatorsResponse.ok) throw new Error('観測データを読み込めません')
+      const [observations, catalog] = await Promise.all([
+        observationsResponse.json() as Promise<ObservationRecord[]>,
+        indicatorsResponse.json() as Promise<{ indicators: IndicatorDefinition[] }>,
+      ])
+      if (active) {
+        setObservationBundle({ observations, indicators: catalog.indicators })
+        setObservationState('ready')
+      }
+    }).catch(() => {
+      if (active) setObservationState('error')
+    })
+    fetch(`${import.meta.env.BASE_URL}data/milestones/records.json`).then(async (response) => {
+      if (!response.ok) throw new Error('マイルストーンを読み込めません')
+      return response.json() as Promise<Milestone[]>
+    }).then((records) => {
+      if (active) { setMilestones(records); setMilestoneState('ready') }
+    }).catch(() => { if (active) setMilestoneState('error') })
+    return () => { active = false }
+  }, [])
+
+  const latestRetrievedAt = observationBundle.observations.reduce<string | null>((latest, item) => {
+    if (!item.retrieved_at) return latest
+    return !latest || item.retrieved_at > latest ? item.retrieved_at : latest
+  }, null)
+  const lastUpdatedLabel = latestRetrievedAt ? new Date(latestRetrievedAt).toLocaleDateString('ja-JP') : '未更新'
+  const indicatorCount = new Set(observationBundle.observations.map((item) => item.indicator_id)).size
+
+  useEffect(() => {
+    if (!selectedDomain) return
+    const previousFocus = document.activeElement as HTMLElement | null
+    drawerCloseRef.current?.focus()
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedDomain(null)
+      if (event.key !== 'Tab') return
+      const drawer = drawerCloseRef.current?.closest('.domain-drawer')
+      const focusable = drawer?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input, select')
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape)
+      previousFocus?.focus()
+    }
+  }, [selectedDomain])
+
+  const navigate = (target: View) => { setView(target); setMobileNav(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+
+  return (
+    <div className={dark ? 'app theme-dark' : 'app theme-light'}>
+      <aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
+        <div className="brand-lockup">
+          <div className="brand-mark"><Atom size={21} strokeWidth={1.5} /></div>
+          <div><div className="brand-name">ABUNDANCE</div><div className="brand-sub">OBSERVATORY <span>↗</span></div></div>
+          <button className="icon-button mobile-close" aria-label="メニューを閉じる" onClick={() => setMobileNav(false)}><X size={18} /></button>
+        </div>
+        <div className="workspace-label">観測ワークスペース</div>
+        <nav className="main-nav" aria-label="メインメニュー">
+          <NavButton active={view === 'overview'} onClick={() => navigate('overview')} icon={<Grid2X2 size={17} />}>ダッシュボード</NavButton>
+          <NavButton active={view === 'domains'} onClick={() => navigate('domains')} icon={<BarChart3 size={17} />}>観測領域 <span className="nav-count">10</span></NavButton>
+          <NavButton active={view === 'roadmap'} onClick={() => navigate('roadmap')} icon={<Layers3 size={17} />}>社会ロードマップ</NavButton>
+          <NavButton active={view === 'milestones'} onClick={() => navigate('milestones')} icon={<Clock3 size={17} />}>マイルストーン</NavButton>
+          <NavButton active={view === 'method'} onClick={() => navigate('method')} icon={<BookOpen size={17} />}>方法論・データ</NavButton>
+        </nav>
+        <div className="sidebar-divider" />
+        <div className="workspace-label">いまの観測</div>
+        <div className="sidebar-status"><span className="status-ring" /><div><strong>{observationState === 'error' ? '観測データ読込失敗' : observationState === 'loading' ? '観測データを読込中' : `${indicatorCount}指標の実測値を収録`}</strong><small>ATI・各軸スコアは算出不可</small></div></div>
+        <div className="sidebar-bottom">
+          <div className="update-card"><div className="update-card-icon"><Clock3 size={15} /></div><div><span>最終データ取得</span><strong>{lastUpdatedLabel}</strong></div><span className="demo-pill">WDI</span></div>
+          <div className="profile-row"><div className="profile-avatar">AO</div><div><strong>観測チーム</strong><small>公開プレビュー</small></div><ChevronDown size={15} className="profile-chevron" /></div>
+        </div>
+      </aside>
+
+      <main className="main-shell">
+        <header className="topbar">
+          <button className="icon-button mobile-menu" aria-label="メニューを開く" onClick={() => setMobileNav(true)}><Menu size={20} /></button>
+          <div className="breadcrumbs"><span>観測所</span><span className="crumb-slash">/</span><strong>{viewTitle(view)}</strong></div>
+          <div className="topbar-actions">
+            <label className="region-picker"><Globe2 size={15} /><span className="region-prefix">地域</span><select aria-label="対象地域" value={region} onChange={(event) => setRegion(event.target.value as Region)}>{regions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select><ChevronDown size={13} className="select-chevron" /></label>
+            <span className="topbar-separator" />
+            <button className="icon-button theme-toggle" aria-label={dark ? 'ライトモードに切り替え' : 'ダークモードに切り替え'} onClick={() => setDark(!dark)}>{dark ? <Sun size={17} /> : <Moon size={17} />}</button>
+            <div className="avatar-small" aria-hidden="true">AO</div>
+          </div>
+        </header>
+
+        <div className="page-content">
+          {view === 'overview' && <Overview region={region} ati={ati} bundle={observationBundle} dataState={observationState} lastUpdatedLabel={lastUpdatedLabel} onNavigate={navigate} onSelectDomain={setSelectedDomain} />}
+          {view === 'domains' && <DomainsPage items={filteredDomains} query={query} setQuery={setQuery} onSelect={setSelectedDomain} />}
+          {view === 'roadmap' && <RoadmapPage region={region} />}
+          {view === 'milestones' && <MilestonesPage region={region} records={milestones} state={milestoneState} />}
+          {view === 'method' && <MethodPage />}
+          <footer className="page-footer"><span>ABUNDANCE OBSERVATORY <span className="footer-dot">·</span> 方法論 v0.2</span><span>データの正確さは、結論の確かさに先立つ。</span></footer>
+        </div>
+      </main>
+
+      {selected && <DomainDrawer domain={selected} onClose={() => setSelectedDomain(null)} closeRef={drawerCloseRef} />}
+    </div>
+  )
+}
+
+function viewTitle(view: View) { return ({ overview: 'ダッシュボード', domains: '観測領域', roadmap: '社会ロードマップ', milestones: 'マイルストーン', method: '方法論・データ' })[view] }
+
+function NavButton({ active, onClick, icon, children }: { active: boolean; onClick: () => void; icon: React.ReactNode; children: React.ReactNode }) {
+  return <button className={`nav-button ${active ? 'nav-active' : ''}`} onClick={onClick}>{icon}<span>{children}</span>{active && <span className="nav-active-bar" />}</button>
+}
+
+function Overview({ region, ati, bundle, dataState, lastUpdatedLabel, onNavigate, onSelectDomain }: { region: Region; ati: number | null; bundle: ObservationBundle; dataState: 'loading' | 'ready' | 'error'; lastUpdatedLabel: string; onNavigate: (view: View) => void; onSelectDomain: (id: string) => void }) {
+  const regionLabel = regions.find((item) => item.id === region)?.label
+  const indicatorCount = new Set(bundle.observations.map((item) => item.indicator_id)).size
+  const stats = dashboardStats.map((stat, index) => index === 0
+    ? { ...stat, value: dataState === 'ready' ? String(indicatorCount) : '—', unit: dataState === 'ready' ? '件' : '', note: dataState === 'error' ? '読込失敗' : dataState === 'loading' ? '読み込み中' : 'WDI / スコア対象外' }
+    : stat)
+  return <>
+    <section className="hero-head">
+      <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line" /> ABUNDANCE TRANSITION INDEX <span className="version-tag">MVP / 0.2</span></div><h1>充足社会への移行を、<br /><span>観測する。</span></h1><p>技術の進歩が、暮らしの充足へ届いているか。<br className="desktop-break" />希望ではなく、データと根拠から継続的に見つめます。</p><div className="hero-meta"><span><Globe2 size={14} /> {regionLabel}の観測</span><i /> <span><Clock3 size={14} /> 最終取得: {lastUpdatedLabel}</span></div></div>
+      <div className="hero-graphic" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" /><div className="orbit-core"><span>AO</span></div><div className="orbit-point point-one" /><div className="orbit-point point-two" /><div className="orbit-point point-three" /><span className="graphic-label label-a">T / 技術</span><span className="graphic-label label-b">E / 経済</span><span className="graphic-label label-c">S / 社会</span></div>
+    </section>
+
+    <section className="index-panel">
+      <div className="index-panel-top"><div className="section-kicker"><span className="pulse-dot" /> CURRENT OBSERVATION <span className="demo-pill">SCORE NOT CONFIGURED</span></div><div className="snapshot-date">指数は未算出 <span>·</span> 実測値は下記に表示</div></div>
+      <div className="index-main-row"><div className="index-value-block"><div className="index-number">{ati === null ? '—' : ati.toFixed(1)}<small>/ 100</small></div><div className="index-label">充足社会移行指数 <span>ATI</span></div><div className="unavailable-note"><CircleHelp size={14} /> 正規化可能な実測指標が揃うまで算出しません</div></div><div className="index-chart-block"><div className="chart-heading"><div><strong>移行の観測推移</strong><span>指数の時系列</span></div><div className="chart-legend"><i /> DEMO / 概念表示</div></div><div className="chart-demo-wrap"><div className="chart-demo-watermark">DEMO</div><ResponsiveContainer width="100%" height="100%"><AreaChart data={demoTrend} margin={{ top: 10, right: 0, left: -24, bottom: 0 }}><defs><linearGradient id="demoFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#b2e5a3" stopOpacity={0.2} /><stop offset="100%" stopColor="#b2e5a3" stopOpacity={0} /></linearGradient></defs><CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="3 5" /><XAxis dataKey="period" tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-2)', fontSize: 10 }} dy={9} /><YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-2)', fontSize: 10 }} /><Tooltip content={<DemoTooltip />} /><Area type="monotone" dataKey="signal" stroke="#acd99d" strokeWidth={2} fill="url(#demoFill)" activeDot={{ r: 4, fill: '#acd99d', stroke: 'var(--surface)' }} /></AreaChart></ResponsiveContainer></div></div></div>
+      <div className="axis-row">{(Object.keys(axisMeta) as AxisKey[]).map((key) => <div className={`axis-card axis-${axisMeta[key].color}`} key={key}><div className="axis-card-head"><span className="axis-icon"><AxisIcon axis={key} /></span><span className="axis-code">{axisMeta[key].short}</span></div><div className="axis-title">{axisMeta[key].title}</div><div className="axis-score">算出不可</div><div className="axis-foot"><span className="tiny-dash" /> 採点可能な指標なし</div></div>)}</div>
+      <div className="index-foot"><span><CircleHelp size={14} /> ATIは移行の完了率ではありません。詳細な算出方法と制約を公開しています。</span><button className="text-link" onClick={() => onNavigate('method')}>方法論を見る</button></div>
+    </section>
+
+    <ObservedIndicators region={region} bundle={bundle} dataState={dataState} />
+
+    <section className="stat-strip">{stats.map((stat, i) => <div className="stat-item" key={stat.label}><div className="stat-index">0{i + 1}</div><div><div className="stat-label">{stat.label}</div><div className="stat-value">{stat.value}<small>{stat.unit}</small></div><div className="stat-note"><span className="stat-state-dot" />{stat.note}</div></div></div>)}</section>
+
+    <section className="section-block"><div className="section-heading"><div><div className="section-kicker">OBSERVATION AREAS <span className="heading-count">10</span></div><h2>10の領域から見る、<br className="mobile-only" />暮らしの変化。</h2><p>技術的な実現と、経済的な利用可能性。社会全体への還元を分けて観測します。</p></div><button className="outline-button" onClick={() => onNavigate('domains')}>領域一覧</button></div>
+      <div className="domain-grid">{domains.map((domain, index) => { const Icon = domainIcons[index]; return <button className="domain-card" key={domain.id} onClick={() => onSelectDomain(domain.id)}><div className="domain-card-top"><div className={`domain-icon icon-${axisMeta[domain.axis].color}`}><Icon size={17} strokeWidth={1.6} /></div><span className="domain-index">{domain.number}</span></div><div className="domain-title-row"><h3>{domain.title}</h3><span className={`axis-mini mini-${axisMeta[domain.axis].color}`} title={axisMeta[domain.axis].title}>{axisMeta[domain.axis].short}</span></div><p>{domain.description}</p><div className="domain-card-foot"><span className="not-collected"><i /> 評価未設定</span><span className="card-open">詳細</span></div></button> })}</div>
+    </section>
+
+    <section className="lower-grid"><div className="roadmap-preview"><div className="section-kicker">TRANSITION ROADMAP</div><div className="lower-title-row"><div><h2>移行の道筋</h2><p>段階は順番に進むとは限りません。</p></div><button className="icon-button" aria-label="ロードマップを開く" onClick={() => onNavigate('roadmap')}><Layers3 size={16} /></button></div><div className="roadmap-line">{roadmap.map((step, index) => <div className="roadmap-node" key={step.stage}><div className="node-circle">{step.stage}</div><div className="node-copy"><strong>{step.title}</strong><span>判定不能</span></div>{index < roadmap.length - 1 && <div className="node-connector" />}</div>)}</div><button className="text-link roadmap-link" onClick={() => onNavigate('roadmap')}>到達条件と根拠</button></div>
+      <div className="friction-panel"><div className="section-kicker">OPEN QUESTIONS <span className="friction-count">03</span></div><h2>未検証の問い。</h2><p className="friction-intro">以下は観測設計上の論点です。地域差や変化の判定はまだ行っていません。</p><div className="friction-list"><div><span className="friction-number">01</span><span>自動化の利益が誰に届くか</span><span className="friction-unranked">未評価</span></div><div><span className="friction-number">02</span><span>基本サービスへのアクセス</span><span className="friction-unranked">未評価</span></div><div><span className="friction-number">03</span><span>エネルギー供給の制約</span><span className="friction-unranked">未評価</span></div></div><div className="friction-note">出典付きデータの収集後に検証します。</div></div></section>
+    <section className="milestone-empty"><div className="milestone-icon"><Clock3 size={17} /></div><div className="milestone-copy"><div className="section-kicker">RECENT MILESTONES</div><strong>レビュー済みの出来事はまだありません。</strong><span>重要な進展や後退を出典とともに確認した後、ここに記録します。</span></div><span className="milestone-count">0 RECORDS</span></section>
+    <section className="bottom-banner"><div className="banner-icon"><Leaf size={20} /></div><div><strong>希望を数値に変えるのではなく、変化をそのまま記録する。</strong><span>進展、停滞、後退。どの結果も同じ透明性で扱います。</span></div><span className="banner-mark">AO / FIELD NOTE 001</span></section>
+  </>
+}
+
+function ObservedIndicators({ region, bundle, dataState }: { region: Region; bundle: ObservationBundle; dataState: 'loading' | 'ready' | 'error' }) {
+  const apiRegion = region === 'World' ? 'WLD' : region
+  return <section className="observed-section" aria-labelledby="observed-title">
+    <div className="section-heading"><div><div className="section-kicker">WORLD DEVELOPMENT INDICATORS <span className="heading-count">OBSERVED</span></div><h2 id="observed-title">出典付きの実測値。</h2><p>地域の基本サービスと健康状態を記録します。指数・軸スコアには使っていません。</p></div></div>
+    {dataState === 'loading' && <p className="observed-empty" role="status">観測データを読み込み中です。</p>}
+    {dataState === 'error' && <p className="observed-empty" role="alert">観測データを読み込めません。再読み込みしてください。</p>}
+    {dataState === 'ready' && <div className="observed-grid">{bundle.indicators.map((indicator) => {
+      const record = bundle.observations
+        .filter((item) => item.indicator_id === indicator.id && item.region === apiRegion && item.status === 'observed' && item.value !== null)
+        .sort((a, b) => b.observation_period.localeCompare(a.observation_period) || b.revision - a.revision)[0]
+      const sourcePage = `https://data.worldbank.org/indicator/${indicator.source_indicator_id}`
+      return <article className="observed-card" key={indicator.id}>
+        <div className="observed-card-title"><h3>{indicator.name_ja}</h3><span>{indicator.source_indicator_id}</span></div>
+        {record ? <>
+          <div className="observed-value">{record.value === null ? '—' : new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 2 }).format(record.value)}<small>{record.unit}</small></div>
+          <div className="observed-period">対象年 {record.observation_period} <span>·</span> WDI更新 {record.source_last_updated ?? '—'}</div>
+          <details className="observed-source"><summary>出典・利用条件</summary><p>{record.source_organization}</p><p>{indicator.reuse.attribution}</p><p>{indicator.reuse.license}</p><a href={sourcePage} target="_blank" rel="noreferrer">World Bankの系列ページを開く</a></details>
+        </> : <div className="observed-no-value">{region === 'EU' || region === 'CN' ? 'この地域の系列は未収録です' : 'この地域の値は未収録です'}</div>}
+      </article>
+    })}</div>}
+    <p className="observed-footnote">表示値はWorld Bank WDI APIから取得した報告値です。World Bankによる推奨を示すものではありません。利用条件と元提供者は各カードで確認できます。</p>
+  </section>
+}
+
+function DemoTooltip({ active, payload, label }: { active?: boolean; payload?: readonly { value?: unknown }[]; label?: unknown }) {
+  if (!active || !payload?.length) return null
+  return <div className="chart-tooltip"><span>{String(label)} / DEMO</span><strong>{String(payload[0].value ?? '—')}<small> 概念値</small></strong><span>実測指標ではありません</span></div>
+}
+
+function AxisIcon({ axis }: { axis: AxisKey }) { if (axis === 'technical') return <Cpu size={14} />; if (axis === 'economic') return <BarChart3 size={14} />; return <Users size={14} /> }
+
+function DomainsPage({ items, query, setQuery, onSelect }: { items: typeof domains; query: string; setQuery: (value: string) => void; onSelect: (id: string) => void }) {
+  return <><PageIntro kicker="OBSERVATION AREAS" title={<>観測領域</>} description="10の領域を通じて、技術的な能力と、暮らしへ届くまでの変化を追います。" />
+    <div className="domain-toolbar"><div className="search-box"><Search size={16} /><input aria-label="領域を検索" placeholder="領域を検索" value={query} onChange={(event) => setQuery(event.target.value)} />{query && <button aria-label="検索をクリア" onClick={() => setQuery('')}><X size={15} /></button>}</div><span className="toolbar-count">{items.length} / 10 領域</span><span className="demo-pill">DOMAIN SCORES NOT CONFIGURED</span></div>
+    <div className="domain-list">{items.map((domain) => { const index = domains.findIndex((item) => item.id === domain.id); const Icon = domainIcons[index]; return <button className="domain-row" key={domain.id} onClick={() => onSelect(domain.id)}><span className="row-index">{domain.number}</span><span className={`domain-icon icon-${axisMeta[domain.axis].color}`}><Icon size={18} /></span><span className="row-main"><strong>{domain.title}</strong><small>{domain.description}</small></span><span className={`axis-mini mini-${axisMeta[domain.axis].color}`}>{axisMeta[domain.axis].short}</span><span className="row-status"><i /> 評価未設定</span><span className="row-open-label">詳細</span></button> })}</div>
+    <div className="note-panel"><CircleHelp size={17} /><div><strong>評価未設定は、変化がないという意味ではありません。</strong><span>出典付き観測値の一部を収録しましたが、領域別の評価方法は未設定です。</span></div></div>
+  </>
+}
+
+function RoadmapPage({ region }: { region: Region }) {
+  const regionLabel = regions.find((item) => item.id === region)?.label
+  return <><PageIntro kicker="TRANSITION ROADMAP" title={<>到達条件から、<br />移行を見つめる。</>} description={`Stageは単一の総合スコアから決定しません。${regionLabel}の条件と根拠を確認します。`} />
+    <div className="roadmap-intro-note"><CircleHelp size={17} /><span>全ステージの現在状態は <strong>判定不能</strong> です。評価条件に対応する検証済みデータがまだありません。これはStage 0への断定を意味しません。</span></div>
+    <div className="stage-list">{roadmap.map((step) => <article className="stage-card" key={step.stage}><div className="stage-number">{String(step.stage).padStart(2, '0')}<span>STAGE</span></div><div className="stage-body"><div className="stage-title-row"><h2>{step.title}</h2><span className="status-unknown"><CircleHelp size={13} /> 判定不能</span></div><p>{step.description}</p><div className="stage-criteria"><span>到達条件の観測候補</span><ul>{step.criteria.map((criterion) => <li key={criterion}>{criterion}</li>)}</ul></div><div className="stage-evidence"><span>根拠データ</span><strong>未登録</strong></div></div><div className="stage-mark"><span>0{step.stage}</span><div /></div></article>)}</div>
+    <div className="note-panel"><ShieldCheck size={17} /><div><strong>Stageの評価は地域ごとに記録します。</strong><span>達成・一部達成・未達成・判定不能の根拠と情報源をセットで保存します。</span></div></div>
+  </>
+}
+
+function MilestonesPage({ region, records, state }: { region: Region; records: Milestone[]; state: 'loading' | 'ready' | 'error' }) {
+  const [direction, setDirection] = useState('all')
+  const [domain, setDomain] = useState('all')
+  const regionCode = ({ World: 'WLD', JP: 'JP', US: 'US', EU: 'EU', CN: 'CN' } as const)[region]
+  const visible = records.filter((record) => record.region === regionCode
+    && (direction === 'all' || record.direction === direction)
+    && (domain === 'all' || record.domain_id === domain))
+  const domainNames = Object.fromEntries(domains.map((item) => [item.id, item.title]))
+  const directionNames = { progress: '進展', regression: '後退', neutral: '中立' }
+  const maturityNames: Record<string, string> = { proposal: '提案', adopted: '採択', in_force: '発効', implemented: '実施', evaluated: '効果評価', retracted: '撤回' }
+  return <>
+    <PageIntro kicker="MILESTONE RECORD" title={<>節目と根拠を、<br />履歴に残す。</>} description="制度・技術の出来事を、出典、検証状況、編集レビューと分けて記録します。マイルストーンはATIやStageを自動加点しません。" />
+    <div className="milestone-toolbar">
+      <label>方向<select aria-label="方向で絞り込み" value={direction} onChange={(event) => setDirection(event.target.value)}><option value="all">すべて</option><option value="progress">進展</option><option value="regression">後退</option><option value="neutral">中立</option></select></label>
+      <label>領域<select aria-label="領域で絞り込み" value={domain} onChange={(event) => setDomain(event.target.value)}><option value="all">すべて</option>{domains.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+      <span>{regions.find((item) => item.id === region)?.label} · {visible.length}件</span>
+    </div>
+    {state === 'loading' && <div className="milestone-empty">記録を読み込んでいます。</div>}
+    {state === 'error' && <div className="milestone-empty">記録を読み込めませんでした。</div>}
+    {state === 'ready' && visible.length === 0 && <div className="milestone-empty">この条件に一致する記録はありません。未収録の地域・領域に他の地域の出来事を代用しません。</div>}
+    <div className="milestone-list">{visible.map((record) => <article className="milestone-card" key={record.milestone_id}>
+      <div className="milestone-date"><strong>{record.date.slice(0, 4)}</strong><span>{record.date.slice(5)}</span></div>
+      <div className="milestone-content">
+        <div className="milestone-tags"><span className={`milestone-direction direction-${record.direction}`}>{directionNames[record.direction]}</span><span>{domainNames[record.domain_id] ?? record.domain_id}</span><span>{maturityNames[record.maturity] ?? record.maturity}</span></div>
+        <h2>{record.title}</h2><p>{record.summary}</p>
+        <div className="milestone-provenance"><span>出典種別: {record.source_type}</span><span>検証: {record.verification_status}</span><span className={record.editorial_review.status === 'reviewed' ? 'review-state reviewed' : 'review-state'}>{record.editorial_review.status === 'reviewed' ? `レビュー済み · ${record.editorial_review.reviewer}` : '人手レビュー待ち'}</span></div>
+        {record.stage_links.length > 0 && <div className="milestone-stage">関連Stage: {record.stage_links.map((stage) => `Stage ${stage}`).join('・')} <small>関連付けは達成の証拠を意味しません</small></div>}
+        {record.record_relation.type !== 'original' && <div className="milestone-relation">記録関係: {record.record_relation.type} ({record.record_relation.milestone_id})</div>}
+        <a className="milestone-source" href={record.source_url} target="_blank" rel="noreferrer">{record.source_title} ↗</a>
+      </div>
+    </article>)}</div>
+    <div className="note-panel"><ShieldCheck size={17} /><div><strong>一次資料の確認と編集レビューは別状態です。</strong><span>出典が一次資料でも、編集レビューが未完了の記録は「レビュー待ち」と表示します。訂正・撤回は元記録を消さず、関連記録として追記します。</span></div></div>
+  </>
+}
+
+function MethodPage() {
+  return <><PageIntro kicker="METHODOLOGY & DATA" title={<>方法論を開き、<br />不確かさも見せる。</>} description="算出式、観測データ、そしてまだ分からないことを公開します。" />
+    <div className="method-callout"><div className="callout-icon"><CircleHelp size={20} /></div><div><span className="section-kicker">CURRENT STATUS</span><strong>ATIは現在、算出不可です。</strong><p>WDIの実測値を3系列収録しましたが、正規化根拠・重み・最低カバレッジが未設定のためスコアには使っていません。</p></div><span className="unavailable-chip">NO SCORE</span></div>
+    <div className="method-grid"><MethodCard index="01" title="3軸の評価" icon={<Layers3 size={18} />}><p>技術・経済・社会の各軸を独立して評価します。技術進歩だけでは充足社会への進展とみなしません。</p><div className="method-axis-list">{(Object.keys(axisMeta) as AxisKey[]).map((key) => <span key={key} className={`mini-${axisMeta[key].color}`}>{axisMeta[key].short} <b>{axisMeta[key].title}</b></span>)}</div></MethodCard>
+      <MethodCard index="02" title="指数の計算" icon={<Command size={18} />}><div className="formula">ATI = ∛(T × E × S)</div><p>3軸の幾何平均を初期方式とします。どれかの軸が算出不可なら、ATIも算出しません。</p><div className="method-caveat">ATIの値は移行の完了率ではありません。</div></MethodCard>
+      <MethodCard index="03" title="正規化と重み" icon={<BarChart3 size={18} />}><p>根拠ある基準値・目標値を設定できる指標だけ正規化します。初期は設定ファイルで変更できる等重みを基本案とします。</p><div className="method-caveat">現時点で基準値・目標値・重みは未設定です。</div></MethodCard>
+      <MethodCard index="04" title="欠損とカバレッジ" icon={<CircleHelp size={18} />}><p>欠損は0として扱わず、未観測・欠損・取得失敗を区別します。採点対象の全指標が鮮度内で揃うまで、その軸は算出不可です。</p><div className="coverage-visual"><div><span>採点対象指標</span><i style={{ width: '0%' }} /></div><strong>未設定</strong></div></MethodCard>
+      <MethodCard index="05" title="検証と出典" icon={<BookOpen size={18} />}><p>情報源の種類と、情報の検証状況は別々に記録します。取得日、出典URL、定義と制約を公開します。</p><div className="verification-tags"><span>Verified</span><span>Primary</span><span>Reported</span><span>Speculative</span><span>Unknown</span></div></MethodCard>
+      <MethodCard index="06" title="履歴と訂正" icon={<Clock3 size={18} />}><p>月次スナップショットは追記型で保存します。データ訂正や方法変更時も、以前の算出結果と方法論版を保持します。</p><div className="history-line"><span>データ取得</span><i /><span>検証</span><i /><span>スナップショット</span></div></MethodCard></div>
+    <section className="source-section"><div className="section-kicker">SOURCE REGISTER <span className="heading-count">07</span></div><h2>初期調査したデータソース</h2><p>採用系列は定義、元提供者、利用条件を確認し、ATIの採点から分離して表示します。</p><div className="source-table"><div className="source-head"><span>情報源</span><span>想定用途</span><span>利用条件</span><span>状態</span></div>{[['World Bank WDI', '電力・衛生・平均余命の3系列', 'CC BY 4.0 + World Bank追加条件 / 出典を記録', '3系列取得済み', 'https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators'], ['OECD Data Explorer', '労働・所得・生活条件', '無料 / 規約・レート制限あり', '調査済み', 'https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html'], ['e-Stat', '日本の政府統計', 'アプリケーションIDが必要', '登録前', 'https://www.e-stat.go.jp/api/en/api-info'], ['FRED', '米国の経済系列', 'APIキー・表示条件あり', '保留', 'https://fred.stlouisfed.org/docs/api/fred/'], ['ClinicalTrials.gov', '臨床試験の登録状況', '公開API / 承認と区別', '候補', 'https://clinicaltrials.gov/data-api/api'], ['Crossref', '論文書誌情報', '公開API / レート制限', '候補', 'https://www.crossref.org/documentation/retrieve-metadata/rest-api'], ['METR', 'AIタスク評価', '公開データ / 範囲限定', '候補', 'https://github.com/METR/eval-analysis-public']].map((row) => <div className="source-row" key={row[0]}><strong><a href={row[4]} target="_blank" rel="noreferrer">{row[0]}</a></strong><span>{row[1]}</span><span>{row[2]}</span><span className="source-state">{row[3]}</span></div>)}</div><p className="source-footnote">World Bank WDIは2026-12-04にAPI接続し、取得値と指標メタデータを収録しました。他の候補はライブ接続・系列採用前です。</p></section>
+    <div className="disclaimer"><BookOpen size={16} /><p><strong>方法論上の注意</strong><br />充足社会移行指数（ATI）は暫定的な観測モデルです。社会の価値判断や科学的に確立された評価指標を示すものではありません。予測と実績を分け、否定的な情報も同じ基準で記録します。</p></div>
+  </>
+}
+
+function PageIntro({ kicker, title, description }: { kicker: string; title: React.ReactNode; description: string }) { return <section className="page-intro"><div className="eyebrow"><span className="eyebrow-line" /> {kicker}</div><h1>{title}</h1><p>{description}</p><div className="intro-orbit" aria-hidden="true"><div /><div /><span>AO</span></div></section> }
+
+function MethodCard({ index, title, icon, children }: { index: string; title: string; icon: React.ReactNode; children: React.ReactNode }) { return <article className="method-card"><div className="method-card-head"><div className="method-icon">{icon}</div><span>{index}</span></div><h3>{title}</h3>{children}</article> }
+
+function DomainDrawer({ domain, onClose, closeRef }: { domain: (typeof domains)[number]; onClose: () => void; closeRef: React.Ref<HTMLButtonElement> }) {
+  return <div className="drawer-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}><aside className="domain-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title"><div className="drawer-head"><span className="section-kicker">DOMAIN / {domain.number}</span><button className="icon-button" aria-label="詳細を閉じる" onClick={onClose}><X size={18} /></button></div><div className="drawer-domain-en">{domain.english}</div><h2 id="drawer-title">{domain.title}</h2><p className="drawer-description">{domain.description}</p><div className="drawer-state"><i /><span>評価未設定</span><small>観測値は一部収録していますが、領域別の採点は未設定です</small></div><div className="drawer-block"><span>対応する評価軸</span><strong>{axisMeta[domain.axis].title}</strong><p>{axisMeta[domain.axis].description}</p></div><div className="drawer-block"><span>指標候補</span><ul>{domain.candidates.map((candidate) => <li key={candidate}>{candidate}</li>)}</ul></div><div className="drawer-block drawer-empty"><span>スコア用時系列</span><div><BarChart3 size={20} /><strong>採点可能な時系列はありません</strong><small>出典付き実測値はダッシュボードの観測一覧に表示しています。</small></div></div><button ref={closeRef} className="drawer-close-button" onClick={onClose}>閉じる</button></aside></div>
+}
+
+export default App

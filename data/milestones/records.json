@@ -1,0 +1,24 @@
+[
+  {
+    "milestone_id": "un-2030-agenda-adopted-2015",
+    "date": "2015-09-25",
+    "title": "国連総会が「持続可能な開発のための2030アジェンダ」を採択",
+    "summary": "国連総会決議A/RES/70/1として採択された政策上の合意。採択という制度的節目を記録するもので、各国での実施状況や生活改善の達成を示す記録ではありません。",
+    "direction": "progress",
+    "domain_id": "institutions",
+    "region": "WLD",
+    "maturity": "adopted",
+    "source_type": "intergovernmental_resolution",
+    "verification_status": "primary",
+    "editorial_review": {
+      "status": "pending_review",
+      "reviewer": null,
+      "reviewed_at": null,
+      "notes": "一次資料で採択日と決議番号を確認。公開済みの人手レビュー記録はまだありません。"
+    },
+    "stage_links": [4],
+    "source_title": "A/RES/70/1: Transforming our world: the 2030 Agenda for Sustainable Development",
+    "source_url": "https://digitallibrary.un.org/record/3923923?ln=en",
+    "record_relation": { "type": "original", "milestone_id": null }
+  }
+]

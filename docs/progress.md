@@ -1,0 +1,140 @@
+# 作業進捗
+
+## 2026-11-30 — Phase 0: 設計・実装計画
+
+### 完了
+
+- 仕様書v1.0.0を確認し、3軸モデル、欠損データ方針、ロードマップ、10領域、マイルストーン、段階的な実装方針を計画に反映。
+- プロジェクトを独立したワークスペースに用意し、他のプロジェクトと成果物を分離した。
+- World Bank、OECD、e-Stat、FRED、ClinicalTrials.gov、Crossref、METRについて公式資料を調査し、認証・提供条件・適用範囲・制約を記録。
+- 指標候補の取得可能性、データモデル、構成案、後続フェーズ、主要リスクを`implementation-plan.md`に記録。
+- データ再配布、地域定義、カバレッジ、基本生活費の世帯条件など、実装前に確認が必要な事項を列挙。
+
+### 判断・制約
+
+- APIに対するライブリクエスト、実データ採用、APIキー発行、コード実装、GitHub操作は未実施。
+- 数値やサンプル観測を実データとして追加しない。
+- ATI/軸スコアの基準値とカバレッジが未定義のため、MVP上は算出不可を基本とする暫定方針を記録。
+- Phase 1は2026-11-30に開発者から承認を受領。
+
+## 2026-11-30 — Phase 1: MVP
+
+### 実装済み
+
+- React/TypeScript/Vite/Rechartsの静的フロントエンド。日本語、10領域、3軸、地域切替、ライト/ダークテーマ、モバイルナビを実装。
+- ダッシュボード、領域一覧と詳細パネル、Stage 0〜5の判定不能ロードマップ、方法論・データソース表示を実装。
+- 最終データ更新、ATI/軸スコア、前月比等の算出不可状態を表示し、ギャップ・基本生活労働時間・カバレッジを未算出として明示。マイルストーンもレビュー済み登録がない空状態を表示。
+- チャートはDEMOの概念値と明示し、ATIと軸スコアはデータ未収集のため算出不可と表示。
+- Pydantic観測モデル、欠損/DEMO検証、スコア計算補助、JSON Schema、指標・情報源・採点・Stage設定の初期ファイルを追加。
+- Frontend/PythonのCIとGitHub Pages向けworkflow、README、方法論、データソース、運用文書を追加。
+- ページの外部フォント取得を避け、OS標準フォントで表示。
+- `AGENTS.md`に継続開発時のデータ保全、Phase境界、秘密情報、進捗記録ルールを追加。
+- Vite/Nodeの公式サポート情報を再確認し、Node 18/20前提の初期案からNode 24 LTS + Vite 8 + React 19系へ更新。
+
+### 検証
+
+- npm registryが`EAI_AGAIN`で解決できず、npm依存導入と`package-lock.json`作成は未完了。uvオフラインlockもPydantic/jsonschema未キャッシュで作成できていない。
+- Python標準の構文コンパイルとスコア関数の依存不要な動作チェック、全JSONのパース、Git whitespace検査は通過。
+- pytest/Ruff、TypeScript型チェック、フロントテスト、Vite buildは依存パッケージ未導入のため未実行。
+- ローカルNode.jsは18.19.1で、採用したVite 8のNode要件を満たさない。Vite公式要件は20.19+または22.12+であり、CIはNode 24を使う設定。
+- 追加調査でVS Code Server付属Node.js 24.22.1を発見し、作業用にこの実行ファイルをPATH先頭に置いてバージョン確認。`.nvmrc`に24を記録した。システム既定の`/usr/bin/node`は18のまま。
+- Node 24.22.1 + npm 9.2.0で`npm install`を再試行したが、`registry.npmjs.org`のDNS解決が`EAI_AGAIN`で失敗。依存パッケージ未導入のため、型チェック/テスト/ビルドには進めていない。
+- Pythonファイル構文、スコア計算の依存不要なケース、JSON構文、空白検査は再実行して通過。
+- GitHub Pagesへの公開、GitHubリポジトリ作成、pushは未実施。
+
+### 2026-11-30 追記: Node依存導入とフロントエンド検証
+
+- 通常のWSLターミナルでNode 24.22.1 / npm 9.2.0を使って`npm install`が完了（271 packages追加、監査で脆弱性0件）。npm非推奨警告は表示されたが、インストールは成功。
+- `src/vite-env.d.ts`を追加し、TypeScript 6でCSS副作用importが解決できるようViteの型を参照。
+- Vitestの各テスト後にDOM cleanupが実行されない問題を修正し、画面要素の重複に依存しない選択へ修正。
+- Node 24.22.1で型チェック、ESLint、Vitest（9件）、Vite本番ビルドがすべて成功。
+- ビルドはJSバンドル約674 kBでサイズ警告あり。初期MVPの動作を妨げないが、将来はコード分割を検討。
+
+### 2026-11-30 追記: Codexネットワーク許可後のPython環境・全体検証
+
+- Python package indexへのDNS解決とHTTPS接続が回復し、依存導入・検証を完了。
+- `uv lock`で`uv.lock`を作成し、`uv sync --extra dev`でPydantic、jsonschema、pytest、Ruffを含む16パッケージを`.venv`へ導入。
+- Python検証でLintの行長違反、pytestのリポジトリimport path不足、空配列のMVPデータをJSON Schemaが許容しない不整合を発見して修正。
+- Python: Ruff通過、pytest 12件通過、CLIとJSON Schemaで観測0件のMVPデータ検証通過。
+- Frontend再検証: 型チェック、ESLint、Vitest 9件、本番ビルドすべて通過。約674 kBのJSバンドル警告は継続。
+- GitHub Actions自体の実行とPages公開は、リモートリポジトリ未作成・未pushのため未確認。
+
+### 残課題
+
+- 方法論の最低カバレッジ、正規化基準、指標の重み、再配布条件を未設定。
+- 実データ/API取得、マイルストーン、将来シナリオ、地域定義の精緻化はPhase 2以降。
+- ライセンス、実際のGitHub Pages owner/base URL、公開時の必須クレジットを確定する必要がある。
+
+## 2026-12-04 — Phase 2: World Bank WDI実データ
+
+### 実装済み
+
+- Phase 1の完了と承認記録に合わせて`docs/implementation-plan.md`の状態を修正し、Phase 2の範囲と完了記録を追記。
+- World Development Indicatorsから、電力アクセス、基本的な衛生サービス、出生時平均余命の3系列を選定。WLD/JPN/USAの地域集計に限定し、データ辞書に定義、単位、対象地域、元提供者、更新頻度、鮮度上限未設定、正規化根拠未設定、重み未設定、ライセンス・帰属を記録。
+- World Bank Data CatalogのWDIレコードにCC BY 4.0、年次、公開データの表示があることを確認。WDI元提供者の帰属を観測ごとに保持し、別個の制限が明示された系列は収録を止める運用条件を追加。
+- `pipeline.collectors.world_bank`を追加。指標メタデータと値の全取得・型検証が成功してからアトミックに保存し、同一値の重複を避け、値の訂正は旧レコードを保ったrevisionとして追記。欠損値は0へ変換せず、取得失敗ではファイルを変更しない。
+- WDI APIから最新非欠損値を取得。9レコードすべて観測年2024、APIの`lastupdated`は2026-11-11。取得日時、出典、元提供者、WDIライセンス、検証区分を保存。
+- ダッシュボードに地域別の3指標、観測年、WDI更新日、元提供者、出典ページと利用条件を表示。WDI観測値はDEMO指数チャートから分離し、スコアへ接続していない。データJSONと台帳はビルド時に公開用ディレクトリへコピーし、生成コピーはGit管理対象外。
+- README、データソース台帳、運用手順、CIの観測検証を更新。
+
+### 検証
+
+- `uv sync --extra dev`: 成功。
+- `uv run ruff check pipeline tests`: 成功。
+- `uv run pytest`: 15件成功。revision追記、同値重複抑止、欠損時の値保持、取得失敗時のファイル保持を含む。
+- MVP空データとWDI観測JSONの両方でPydantic CLIおよびJSON Schema検証が成功。WDIは9件を検証。
+- Frontend ESLint、TypeScript型チェック: 成功。
+- Vitest: Node 24.22.3で10件成功。既定Node 18.19.1の`npm test -- --run`はVitest/Rolldownが必要とする`node:util.styleText`を読み込めず失敗したため、Node 24を直接指定して同一テストCLIを実行。
+- Vite 8.4.0本番ビルド: Node 24.22.3で成功し、WDI JSONと指標台帳が`dist/data/`に含まれることを確認。約678 kBのJSバンドルサイズ警告は継続。
+- 初回テストで変更したDrawer文言に古い期待値が残って失敗したため期待値を更新し、再実行して10件成功。
+
+### 制約・次の作業
+
+- 今回は3系列・World/Japan/USのみ。Europe/Chinaを含む他地域の値は未収録で、UIでも代替値を表示しない。
+- WDI年次データの鮮度上限、指標の正規化基準・目標・重み、最低カバレッジは未設定。ATIと各軸スコアは引き続き算出不可。
+- 元提供者が公表する個別条件にWDIのデータセット条件より厳しい制限が見つかった場合は、該当値の配布を止めて保留状態と出典を記録する。
+- Phase 3では方法論の根拠が未確定な指標をスコアに有効化せず、承認されたPhase 3作業で指数枠組みと更新機能を実装した。
+
+## 2026-12-04 — Phase 3: 指数・鮮度・月次更新
+
+### 実装済み
+
+- 等重み、完全カバレッジ（100%）、年次観測の3年鮮度上限（暫定）、線形min-max正規化、3軸の幾何平均ATIを構成として記録。鮮度上限は統計提供元の基準ではなく、運用上の暫定値と明記。
+- 現在のWDI 3系列はSDGターゲットとの定義差、または移行指標としての目標値根拠不足があるため、すべて`score_eligible=false`を維持。数値の軸スコア・ATIは公開しない。
+- 採点関数に鮮度・メタデータ・正規化根拠の検査を実装。採点対象がない場合のカバレッジはnullとし、欠損をゼロに扱わない。
+- 地域別の月次算出状態を追記型snapshotに保存。設定ハッシュ、入力ID、軸ごとの算出不可理由、鮮度、処理バージョンを記録し、同一計算は重複追加しない。既存の旧形式snapshotも書き換えず検証可能にした。
+- 週次/手動WDI更新Actionsを追加。権限は収集jobのcontents:writeに限定し、デフォルトブランチ以外では実行せず、取得・検証後にデータ差分のみcommit/pushする。
+- 方法論、運用手順、指標台帳、実装計画、README、CI、UIのカバレッジ表現を更新。
+
+### 検証
+
+- Python Ruff通過、pytest 20件通過、MVP観測0件/WDI観測9件のCLI・Schema検証通過、snapshot 2件のSchema検証通過。
+- Frontend ESLint、TypeScript型チェック、Vitest 10件、本番ビルド通過。Node 24.22.3で実行。Viteの約678 kB JSバンドル警告は継続。
+- 最初のuv実行はCodex sandbox内でユーザーキャッシュへの一時ファイル作成が拒否されたため、承認された拡張実行で同じ検査を再実行して通過。
+- GitHub Actions実行はGitHub remote未設定のため未確認。Push先のremoteも未指定で、リポジトリ作成・pushは保留。
+
+### 未解決事項
+
+- 実測指標を3軸すべてに配置できるだけの根拠付き系列が不足しており、スコアは算出不可。採点対象を有効化する際は指標定義・単位・地域・出典・正規化根拠・重み・更新頻度・鮮度・再利用条件を揃える。
+- GitHub remoteがなく、既存の`aqua2848/abundance-observatory`も見つかっていない。Push先またはリポジトリ作成先/公開範囲の回答待ち。
+
+## 2026-12-04 — Phase 4: 定性マイルストーン（実施中）
+
+### 実装済み
+
+- `schemas/milestone.schema.json`と`pipeline.milestone_check`を追加し、必須メタデータ、URL/date形式、ID重複、訂正・撤回の参照先を検証する。
+- `data/milestones/records.json`に国連総会決議A/RES/70/1の採択を1件記録。国連デジタルライブラリの一次資料で2015-09-25の採択を確認し、source_typeとverification_statusを分離。採択が実施・効果を意味しない説明を記載。
+- 人手レビューを実施していないため初期レコードは`pending_review`。Stage 4は文脈的関連として記録し、到達判定には使わない。
+- UIにマイルストーン画面を追加し、地域は共通セレクタ、方向と領域で絞り込み。レビュー状態、出典、成熟度、Stage関連、訂正/撤回関係を表示。レビュー待ちをレビュー済み表示に混ぜない。
+- CI、README、運用手順、データソース台帳を更新。UIテストを追加。
+
+### 検証
+
+- Ruff通過、pytest 20件通過、マイルストーン1件・WDI観測9件・月次snapshot 2件のSchema/CLI検証通過。
+- Frontend ESLint、TypeScript型チェック、Vitest 11件、本番ビルド通過（Node 24.22.3）。JS bundle約682 kBの警告は継続。
+- `git diff --check`通過。
+
+### 未完了
+
+- Phase 4の完了条件にある人手レビュー済みレコードはまだない。採択記録を編集者がレビューし、記録を承認するまではPhase 4を実施中とする。
+- Push先は未設定。この後の公開作業でGitHubリポジトリ作成・pushを実施する。

@@ -1,0 +1,61 @@
+# Abundance Observatory / 充足社会観測所
+
+充足社会への移行を、技術・経済・社会の3軸と10の観測領域から継続的に記録する、静的ダッシュボードです。
+
+> **MVP preview:** 指数チャートの値はUI確認用のDEMOデータです。実測値は別の観測一覧に出典付きで表示し、ATIと各軸スコアは算出していません。
+
+## 開発環境
+
+- Node.js 24 LTSを推奨（Vite 8が必要とするNode.js 20.19+ / 22.12+を満たす）
+- npm 9以上
+- Python 3.12以上、uv
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+ブラウザーでViteが表示するローカルURLを開きます。
+
+## 品質確認
+
+```bash
+cd frontend
+npm run lint
+npm run typecheck
+npm test -- --run
+npm run build
+
+cd ../
+uv sync --extra dev
+uv run ruff check pipeline tests
+uv run pytest
+uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/mvp.json
+uv run python -m pipeline.cli data/observations/world_bank.json
+uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/world_bank.json
+uv run python -m pipeline.milestone_check schemas/milestone.schema.json data/milestones/records.json
+uv run python -m pipeline.snapshot
+uv run python -m pipeline.snapshot_check schemas/snapshot.schema.json data/snapshots
+```
+
+## GitHub Pages
+
+Viteの`base`は`/abundance-observatory/`です。`main`へのpushまたはdeploy workflowの手動実行で`.github/workflows/deploy.yml`がGitHub Pagesへ公開します。WDI更新workflowは更新差分がある場合、`GITHUB_TOKEN`によるpushの後に`workflow_dispatch`でPagesデプロイを起動します。
+
+## データと方法論
+
+- UIサンプルは`frontend/src/data/demo.ts`にあり、各画面でDEMO表示を行います。
+- `data/observations/world_bank.json`にWorld Bank WDIの3系列（電力アクセス、基本的な衛生サービス、出生時平均余命）をWorld/Japan/USで収録しています。各表示に観測期間、WDI更新日、元提供者、帰属を記録しています。
+- これらの観測値は記述目的のみで、ATIや軸スコアには使いません。各軸は採点対象指標の100%カバレッジを要求します。年次系列の鮮度上限は観測年から3年以内という暫定運用方針です。欧州と中国の値は未収録です。
+- APIの系列定義・元提供者・利用条件は[`docs/data-sources.md`](docs/data-sources.md)と`config/indicators.json`を参照してください。
+- 欠損値は補完せず、未観測として扱います。算出根拠がないため、現在ATIは「算出不可」です。
+- World Bank値を更新する場合は`uv run python -m pipeline.collectors.world_bank`を実行します。取得失敗時は既存の観測履歴を保持します。
+- `data/snapshots/`には月ごとの方法論版・設定ハッシュ・観測ID・鮮度・算出不可理由を追記します。同じ入力の再計算は重複追加しません。
+- `data/milestones/records.json`には日付、地域、領域、方向、成熟度、根拠URL、出典種別、検証状況、編集レビュー状態、Stageとの関連、訂正・撤回関係を記録します。一次資料であることと人手レビュー済みであることは別に表示し、マイルストーンは指数へ加点しません。
+- `.github/workflows/update-wdi.yml`は週次または手動でWDI取得と月次snapshotを行い、検証に成功した差分だけをdefault branchへcommitします。GitHub Actions上の実行はremote設定後に確認が必要です。
+- 設計・指標の制約・次フェーズは[`docs/implementation-plan.md`](docs/implementation-plan.md)と[`docs/progress.md`](docs/progress.md)を参照してください。
+
+## ライセンス
+
+未選定。公開前にコードおよびデータのライセンスを決定してください。

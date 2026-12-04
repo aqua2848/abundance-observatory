@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Abundance Observatory Monthly Snapshot",
+  "oneOf": [
+    { "$ref": "#/$defs/snapshot" },
+    { "type": "array", "items": { "$ref": "#/$defs/snapshot" } }
+  ],
+  "$defs": {
+    "axisScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "coverage", "eligible_indicator_count", "scoring_observation_ids", "unavailable_reason"],
+      "properties": {
+        "score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "coverage": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "eligible_indicator_count": { "type": "integer", "minimum": 0 },
+        "scoring_observation_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "unavailable_reason": { "type": ["string", "null"] }
+      },
+      "allOf": [
+        { "if": { "properties": { "score": { "type": "null" } } }, "then": { "properties": { "unavailable_reason": { "type": "string", "minLength": 1 } } } }
+      ]
+    },
+    "freshnessRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observation_id", "indicator_id", "observation_period", "age_years", "freshness_limit_years", "status"],
+      "properties": {
+        "observation_id": { "type": "string", "minLength": 1 },
+        "indicator_id": { "type": "string", "minLength": 1 },
+        "observation_period": { "type": "string", "pattern": "^[0-9]{4}$" },
+        "age_years": { "type": "integer" },
+        "freshness_limit_years": { "type": "integer", "minimum": 0 },
+        "status": { "enum": ["fresh", "stale"] }
+      }
+    },
+    "regionSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["region", "axis_scores", "ati", "ati_unavailable_reason", "observation_freshness", "input_observation_ids", "scoring_observation_ids"],
+      "properties": {
+        "region": { "enum": ["WLD", "JP", "US", "EU", "CN"] },
+        "axis_scores": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["technical", "economic", "social"],
+          "properties": {
+            "technical": { "$ref": "#/$defs/axisScore" },
+            "economic": { "$ref": "#/$defs/axisScore" },
+            "social": { "$ref": "#/$defs/axisScore" }
+          }
+        },
+        "ati": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "ati_unavailable_reason": { "type": ["string", "null"] },
+        "observation_freshness": { "type": "array", "items": { "$ref": "#/$defs/freshnessRecord" } },
+        "input_observation_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "scoring_observation_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      },
+      "allOf": [
+        { "if": { "properties": { "ati": { "type": "null" } } }, "then": { "properties": { "ati_unavailable_reason": { "type": "string", "minLength": 1 } } } }
+      ]
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["snapshot_id", "month", "calculated_at", "methodology_version", "configuration_sha256", "input_observation_ids", "regions"],
+      "properties": {
+        "snapshot_id": { "type": "string", "pattern": "^[a-f0-9]{24}$" },
+        "month": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$" },
+        "calculated_at": { "type": "string", "format": "date-time" },
+        "methodology_version": { "type": "string", "minLength": 1 },
+        "processor_version": { "type": "string", "minLength": 1 },
+        "configuration_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "input_observation_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "regions": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "$ref": "#/$defs/regionSnapshot" } }
+      }
+    }
+  }
+}

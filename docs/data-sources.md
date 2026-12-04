@@ -1,0 +1,44 @@
+# データソース台帳（MVP）
+
+更新日: 2026-12-04。公式資料とWorld Bank APIのライブ応答を確認しました。採用候補はWDIデータセットのライセンスと個別指標メタデータを確認しています。系列の原提供者の権利表示が異なる場合は、その系列を収録しない方針です。
+
+| Source ID | 情報源 | API/認証の確認 | 次の採用前確認 |
+|---|---|---|---|
+| world_bank | [Indicators API v2](https://datahelpdesk.worldbank.org/knowledgebase/articles/889392) / [WDI catalog](https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators) | APIキー不要。WDIデータセットはCC BY 4.0（World Bank追加条件を含む）と表示。 | 採用3指標の定義・元提供者をAPIメタデータで記録。第三者の別ライセンス表示があれば値の収録を保留。 |
+| united_nations | [UN Digital Library: A/RES/70/1](https://digitallibrary.un.org/record/3923923?ln=en) | 国連総会決議の一次資料。 | 決議の採択を記録。各国での実施や生活効果の証拠としては扱わない。 |
+| oecd | [Data Explorer API](https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html) | SDMX API。無料だが規約・レート制限あり | データフロー/構造、対象国・定義、利用規約、系列の意味 |
+| estat | [e-Stat API](https://www.e-stat.go.jp/api/en/api-info) | 登録とアプリケーションIDが必要。クレジット表示あり | ID発行、統計表と分類、更新予定、表示要件、利用条件 |
+| fred | [FRED API](https://fred.stlouisfed.org/docs/api/fred/) | APIキー必須 | FREDの利用規約、第三者ソースの系列別権利、必須表示文言 |
+| clinicaltrials | [ClinicalTrials.gov API](https://clinicaltrials.gov/data-api/api) | 公開試験レコードの取得手段あり | APIスキーマ、更新、地域範囲。登録状況と有効性・承認・普及を区別 |
+| crossref | [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api) | 登録不要。polite poolと応答ヘッダーの制限あり | メタデータの範囲・ライセンス。論文書誌を成果の検証と誤認しない |
+| metr | [METR公開解析データ](https://github.com/METR/eval-analysis-public) | GitHub公開リポジトリ | ライセンス、データ資産の取得方法、評価バージョン、ベンチマーク範囲 |
+
+## 初回データ候補の優先順位
+
+1. World Bank: 地域間で同定義の国/世界系列を確認できる少数の公的統計。
+2. OECD: 労働時間または所得・分配の比較可能な系列。
+3. e-Stat: 日本向けの家計/物価系列（アプリケーションIDを用意した後）。
+4. METR: 知的労働の限定的なベンチマーク指標。一般業務の生産性としては解釈しない。
+
+## Phase 2 — World Development Indicators採用系列
+
+World Bank Data CatalogのWDI項目は2026-11-18更新のメタデータでPublic、CC BY 4.0、年次と記載されています。WDI全体が公式提供元だけの値で構成されるわけではないため、各指標のAPIメタデータに記載された元提供者も保持します。取得器が出力する帰属表示は`The World Bank: World Development Indicators: <WDI sourceOrganization>`形式です。変更・加工を示し、World Bankの推奨を示唆しません。
+
+| Indicator ID | 地域 | API定義・単位 | 元提供者（WDI API metadata） | 更新/鮮度 | スコア扱い |
+|---|---|---|---|---|---|
+| `electricity_access` (`EG.ELC.ACCS.ZS`) | WLD, JPN, USA | 人口に占める電力アクセス率（%） | SDG 7.1.1 Electrification Dataset / ESMAP, World Bank | WDI年次。元資料の新しいTracking SDG7報告の公開時に更新。鮮度上限3年（暫定運用） | 対象外。SDG 7.1は手頃さ・信頼性・近代性も含むが、本指標はアクセスのみ。weight 1.0候補、norm候補0–100は採点無効 |
+| `basic_sanitation_access` (`SH.STA.BASS.ZS`) | WLD, JPN, USA | 少なくとも基本的な衛生サービスを利用する人口割合（%） | WHO/UNICEF Joint Monitoring Programme (JMP) | WDI年次。元系列の改訂・更新を反映。鮮度上限3年（暫定運用） | 対象外。SDG 6.2の適切・公平なアクセスおよび安全管理済み衛生の定義と一致しない。weight 1.0候補、正規化未設定 |
+| `life_expectancy_at_birth` (`SP.DYN.LE00.IN`) | WLD, JPN, USA | 出生時平均余命（年） | UN World Population Prospects、各国統計局、Eurostatの人口統計等 | WDI年次。元資料・推計の更新を反映。鮮度上限3年（暫定運用） | 対象外。観測値をAI起因の効果や充足度の点数とは解釈しない。weight 1.0候補、根拠ある正規化目標なし |
+
+実取得（2026-12-04）では3指標すべてでWorld/Japan/USの最新非欠損値が2024年、WDI `lastupdated`は2026-11-11でした。これは取得時点の値であり、次回のAPI応答で更新されます。EU/CNは未取得で、表示上も空欄とします。
+
+Phase 3で、完全カバレッジ（軸に設定された全採点指標が鮮度内で観測済み）と等重みを構成しました。鮮度上限3年は取得日と観測年を混同しないための暫定運用判断で、データ提供元の基準ではありません。norm/axis根拠が整っていないため、指標の`score_eligible`はすべてfalseのままです。
+
+## 参照
+
+- [World Development Indicators catalog metadata](https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators): Public、CC BY 4.0、periodicity annual、カタログの最終更新日を確認。
+- [Data Access and Licensing](https://datacatalog.worldbank.org/public-licenses): CC BY 4.0と、データに付随する追加条件、出典提供元が異なるケースを確認。
+- [Indicators API documentation](https://datahelpdesk.worldbank.org/knowledgebase/articles/889392) と [API call structures](https://datahelpdesk.worldbank.org/knowledgebase/articles/898581): JSON形式および指標・国コードの呼び出し構造を確認。
+- 指標名、説明、source note、source organizationは取得器が各指標APIメタデータから記録。値は指標・地域APIから取得。
+
+FREDはAPIキーと第三者系列の権利条件、OECD/e-Stat/METRは個別の系列定義・再配布条件が未確認のため候補のままです。

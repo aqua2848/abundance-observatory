@@ -1,0 +1,61 @@
+name: Update WDI observations
+
+on:
+  schedule:
+    - cron: '20 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-wdi-observations
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.7'
+          python-version: '3.12'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install project dependencies
+        run: uv sync --extra dev
+      - name: Collect WDI observations
+        run: uv run python -m pipeline.collectors.world_bank
+      - name: Validate observation history
+        run: |
+          uv run python -m pipeline.cli data/observations/world_bank.json
+          uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/world_bank.json
+      - name: Build monthly scoring snapshot
+        run: uv run python -m pipeline.snapshot
+      - name: Validate snapshots
+        run: |
+          for snapshot in data/snapshots/*.json; do
+            uv run python -m pipeline.snapshot_check schemas/snapshot.schema.json "$snapshot"
+          done
+      - name: Commit updated observations and snapshots
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/observations/world_bank.json data/snapshots/
+          if git diff --cached --quiet; then
+            echo 'No WDI data or snapshot changes.'
+            exit 0
+          fi
+          git commit -m 'Update WDI observations and monthly snapshot'
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"
+        env:
+          GH_TOKEN: ${{ github.token }}

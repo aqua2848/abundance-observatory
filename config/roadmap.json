@@ -1,0 +1,14 @@
+{
+  "methodology_version": "0.1.0",
+  "regions": ["World", "JP", "US", "EU", "CN"],
+  "stages": [
+    { "stage": 0, "name": "労働依存社会", "criteria": ["基本生活費を得るための労働時間", "所得と雇用の分布"] },
+    { "stage": 1, "name": "知的労働の自動化", "criteria": ["タスクの自律完遂率", "長時間稼働の信頼性"] },
+    { "stage": 2, "name": "物理的労働の自動化", "criteria": ["商用環境の稼働実績", "人間の介入頻度"] },
+    { "stage": 3, "name": "生産コストの大幅低下", "criteria": ["エネルギー・食料の実質価格", "生産性と労働投入"] },
+    { "stage": 4, "name": "基本生活の保障", "criteria": ["所得保障の対象範囲", "基本サービスへのアクセス"] },
+    { "stage": 5, "name": "金銭依存からの解放", "criteria": ["普遍的な基本サービスの範囲", "実際の利用可能性"] }
+  ],
+  "default_status": "判定不能",
+  "inference_policy": "Do not infer a stage from ATI or a single aggregate score."
+}
