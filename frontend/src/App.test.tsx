@@ -71,7 +71,7 @@ describe('Abundance Observatory MVP', () => {
     render(<App />)
     expect(await screen.findByRole('heading', { name: '観測システムの運用状況。' })).toBeInTheDocument()
     expect(screen.getByText('collector実行履歴')).toBeInTheDocument()
-    expect(screen.getByText('未連携')).toBeInTheDocument()
+    expect(screen.getAllByText('未連携').length).toBeGreaterThan(0)
   })
 
   it('shows METR method and outcome data with version and release status', async () => {

@@ -360,3 +360,10 @@
 - Frontend `npm run lint`, `npm run typecheck`成功。ローカルNode `v18.19.1`ではVitestがNode `node:util.styleText` APIを読み込めず起動前に失敗。Vite 8の推奨Node 24が必要。push後のCI Node24とPlaywrightで再検証予定。今回はまだActions/Pagesの再実行前。
 - Phase 5条件: 手動期限台帳・role分類・欠損/鮮度表示・生活労働時間方法論案・未観測領域の明示は満たす。自動collectorの初回live実行、fresh weekly digest、候補72→62 queue経路の復元、Node24 CI/公開Playwright、Actions実行履歴UI連携は未完。Phase 5移行は現時点で保留（fresh candidate dry-run/queue整合とCI/CD確認が移行ゲート、live CPI/Giniはscheduled collector初回成功の確認が必要）。
 - Issue作成、正式マイルストーン承認、ATI/到達年、ライセンス決定、有料サービス、アカウント登録は実施しない。
+
+### Phase 4.8 push後の初回remote検証
+
+- 実装commit `a6ef43e8964804f3b6347d95172f991c8c5097b5`をGitHub `main`へfast-forward push。Pages build/deploy `47375672219`の両jobは成功。
+- CI `47375672208`: Python pipeline job成功（Ruff、43 pytest、observation/milestone/snapshot検証）。Frontend lint/typecheck/build成功。Vitestは追加した運用status testの「未連携」テキストが複数表示されるため`getByText`が曖昧になり1件失敗。テストを複数一致対応に修正し、追修正commitで再検証する。
+- Pages buildは成功し新しい静的成果物をdeploy。公開サイトPlaywright run `47375882534`は初回push SHAで実行中。追修正後のdeploy/browser runの成功を最終確認して追記する。
+- CPI/Giniの新規live collector、candidate weekly live dry-runはmanual workflow dispatchが未実施。Actions workflow上の予定実行と実成功を混同しない。
