@@ -1,0 +1,22 @@
+[
+  {
+    "observation_id": "industrial_robot_production:JPN:2026-01:r1",
+    "indicator_id": "industrial_robot_production",
+    "region": "JPN",
+    "observation_period": "2026-01",
+    "value": 16496,
+    "unit": "units/month",
+    "published_at": "2026-02-27",
+    "retrieved_at": "2026-12-04T14:41:32Z",
+    "source_id": "meti_iip",
+    "source_url": "https://www.meti.go.jp/statistics/tyo/iip/result/pdf/real/b2020_202601figsj.pdf",
+    "source_organization": "経済産業省 生産動態統計・鉱工業指数",
+    "source_license": "政府統計公開資料。出典を表示し、統計表の利用条件に従う。",
+    "source_last_updated": "2026-02-27",
+    "status": "observed",
+    "verification_status": "primary",
+    "is_demo": false,
+    "revision": 1,
+    "notes": "産業用ロボットの国内生産台数。生産統計の対象事業所に限定される。年間導入台数・設置台数・稼働ストックではなく、汎用ロボットの商用導入や人間介入も示さない。"
+  }
+]

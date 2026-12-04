@@ -36,6 +36,50 @@ KEYWORDS = {
     "retraction": ("retract", "withdraw", "correction", "撤回", "訂正"),
     "social_impact": ("layoff", "displacement", "harm", "safety incident", "失業", "被害", "事故"),
 }
+IMPORTANCE_RULES = {
+    "high": (
+        "commercial deployment", "commercial operation", "production deployment",
+        "installed", "in service", "approved", "商用導入", "商用稼働", "量産導入",
+        "運転開始", "承認",
+    ),
+    "medium": (
+        "demonstration", "demonstrated", "trial result", "clinical result", "validated",
+        "third-party", "実証", "検証", "臨床結果", "第三者",
+    ),
+    "low": (
+        "proposal", "plan", "roadmap", "funding", "partnership", "予定", "計画",
+        "提携", "資金調達",
+    ),
+}
+
+
+def _importance(title: str) -> tuple[str, str]:
+    """Rule-based triage from title only; never represents a verified assessment."""
+    lower = title.casefold()
+    for level in ("high", "medium", "low"):
+        matches = [
+            term
+            for term in IMPORTANCE_RULES[level]
+            if (
+                term in lower
+                if any(ord(char) > 127 for char in term)
+                else re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", lower)
+            )
+        ]
+        if matches:
+            reason = f"規則ベース暫定分類: タイトルに{matches[0]!r}を検出。"
+            return level, reason + "本文・実績の検証は未実施。"
+    return "unknown", "判断材料不足。タイトルのみでは関連性・成熟度を判定できない。"
+
+
+def _date_semantics(source: dict) -> str:
+    return source.get("date_semantics") or {
+        "github_releases": "release_published_date",
+        "crossref": "formal_publication_date",
+        "clinicaltrials": "registry_first_post_date",
+        "pubmed": "bibliographic_publication_date",
+        "rss": "feed_published_or_updated_date",
+    }.get(source.get("kind"), "source_date_unclassified")
 
 
 def request(url: str) -> bytes:
@@ -101,6 +145,7 @@ def _candidate(
     domain = source["domain"]
     lower = title.lower()
     polarity = [kind for kind, words in KEYWORDS.items() if any(word in lower for word in words)]
+    importance, importance_reason = _importance(title)
     return {
         "candidate_id": hashlib.sha256(key.encode()).hexdigest()[:20],
         "title": title,
@@ -108,9 +153,17 @@ def _candidate(
         "source_name": source["name"],
         "source_url": canonical,
         "published_at": published,
+        "source_date": published,
+        "source_date_type": _date_semantics(source),
+        "event_date": None,
+        "planned_date": None,
+        "event_status": "unverified",
+        "verified_outcome": False,
         "retrieved_at": fetched_at,
         "candidate_domains": [domain],
         "tentative_event_types": polarity or ["unclassified"],
+        "tentative_importance": importance,
+        "importance_reason": importance_reason,
         "relevance_note": (
             "暫定分類。技術・価格・制度の変化が、生活上の充足や労働依存に"
             "どう関係するかをレビューしてください。"
@@ -309,13 +362,34 @@ def fetch_source(source: dict, fetcher=request, now: str | None = None) -> list[
 
 
 def merge_queue(existing: list[dict], discovered: list[dict]) -> tuple[list[dict], list[dict]]:
-    by_id = {item["candidate_id"]: item for item in existing}
+    def enrich(item: dict) -> dict:
+        result = dict(item)
+        importance, reason = _importance(str(result.get("title", "")))
+        result.setdefault("tentative_importance", importance)
+        result.setdefault("importance_reason", reason)
+        result.setdefault("source_date", result.get("published_at"))
+        result.setdefault("source_date_type", "legacy_published_at_semantics_unknown")
+        result.setdefault("event_date", None)
+        result.setdefault("planned_date", None)
+        result.setdefault("event_status", "unverified")
+        result.setdefault("verified_outcome", False)
+        return result
+
+    by_id = {item["candidate_id"]: enrich(item) for item in existing}
     for item in discovered:
-        by_id.setdefault(item["candidate_id"], item)
+        by_id.setdefault(item["candidate_id"], enrich(item))
     pending = sorted(
         by_id.values(),
-        key=lambda item: (item.get("published_at") or "", item["candidate_id"]),
-        reverse=True,
+        key=lambda item: {"high": 0, "medium": 1, "low": 2, "unknown": 3}.get(
+            item.get("tentative_importance"), 3
+        ),
+    )
+    # Keep priority ordering while preserving newest-first ordering within a class.
+    pending.sort(key=lambda item: item.get("published_at") or "", reverse=True)
+    pending.sort(
+        key=lambda item: {"high": 0, "medium": 1, "low": 2, "unknown": 3}.get(
+            item.get("tentative_importance"), 3
+        )
     )
     return pending, pending[:ISSUE_LIMIT]
 
@@ -323,10 +397,41 @@ def merge_queue(existing: list[dict], discovered: list[dict]) -> tuple[list[dict
 def dry_run(queue: list[dict], issue_candidate_ids: set[str] | None = None) -> dict:
     issue_candidate_ids = issue_candidate_ids or set()
     pending = [item for item in queue if item["candidate_id"] not in issue_candidate_ids]
+    priority_review = [
+        {
+            "candidate_id": item["candidate_id"],
+            "title": item.get("title"),
+            "source_name": item.get("source_name"),
+            "primary_source_url": item.get("source_url"),
+            "source_date": item.get("source_date", item.get("published_at")),
+            "source_date_type": item.get("source_date_type", "unknown"),
+            "event_date": item.get("event_date"),
+            "planned_date": item.get("planned_date"),
+            "event_status": item.get("event_status", "unverified"),
+            "verified_outcome": item.get("verified_outcome", False),
+            "candidate_domains": item.get("candidate_domains", []),
+            "tentative_importance": item.get("tentative_importance", "unknown"),
+            "importance_reason": item.get("importance_reason", "判断材料不足"),
+            "relevance_note": item.get("relevance_note"),
+            "reported_fact": "タイトルと情報源メタデータのみ確認。本文の事実関係・成果は未検証。",
+            "unverified_questions": item.get("unverified_questions", []),
+            "duplicate_check": item.get("duplicate_check"),
+            "recommended_review_result": "pending_review",
+            "recommendation_reason": (
+                "一次資料の本文、成果の成熟度、独立検証、社会的影響を確認できていないため、"
+                "現時点では採択・棄却を判断しない。"
+            ),
+        }
+        for item in pending[:ISSUE_LIMIT]
+    ]
     return {
         "dry_run": True,
         "issue_limit": ISSUE_LIMIT,
         "pending_total": len(pending),
+        "importance_counts": {
+            level: sum(item.get("tentative_importance", "unknown") == level for item in pending)
+            for level in ("high", "medium", "low", "unknown")
+        },
         "already_in_issue_queue": len(queue) - len(pending),
         "issue_drafts": [
             {
@@ -338,6 +443,7 @@ def dry_run(queue: list[dict], issue_candidate_ids: set[str] | None = None) -> d
             for item in pending[:ISSUE_LIMIT]
         ],
         "retained_for_next_run": pending[ISSUE_LIMIT:],
+        "priority_review": priority_review,
     }
 
 
@@ -420,7 +526,11 @@ def create_issue_drafts(report: dict, repo: str) -> dict:
             f"**情報源:** {item['source_name']} (`{item['source_id']}`)\n\n"
             f"**一次情報源候補:** <{safe_url}>\n\n"
             f"**公開日:** {item.get('published_at') or '不明'}\n\n"
+            f"**日付の意味:** {item.get('source_date_type', '不明')}。"
+            "イベント発生日・予定日は未確認。\n\n"
             f"**観測領域候補:** {', '.join(item['candidate_domains'])}\n\n"
+            f"**暫定重要度:** {item.get('tentative_importance', 'unknown')} — "
+            f"{item.get('importance_reason', '判断材料不足')}\n\n"
             f"**暫定イベント分類:** {', '.join(item['tentative_event_types'])}\n\n"
             f"**関連性:** {item['relevance_note']}\n\n"
             f"**未確認事項:**\n"
@@ -530,6 +640,7 @@ if __name__ == "__main__":
                     "pending_total",
                     "new_candidates",
                     "source_errors",
+                    "importance_counts",
                 )
             },
             ensure_ascii=False,

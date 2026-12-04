@@ -1,12 +1,105 @@
 {
   "version": "0.2.0",
   "sources": [
-    { "id": "world_bank_wdi", "name": "World Bank World Development Indicators API", "source_type": "international_organization", "url": "https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators", "api_url": "https://api.worldbank.org/v2", "status": "adopted_observation_source", "auth": "none", "dataset_last_updated": "2026-11-16", "dataset_license": "CC BY 4.0 with World Bank dataset additional terms", "reuse_review": "WDI dataset license and each indicator source metadata recorded in config/indicators.json; preserve attribution and source provider; block if specific restrictions are found" },
-    { "id": "oecd", "name": "OECD Data Explorer API", "url": "https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html", "status": "documented_candidate", "auth": "not_confirmed_for_each_dataset", "reuse_review": "terms_and_dataset" },
-    { "id": "estat", "name": "e-Stat API", "url": "https://www.e-stat.go.jp/api/en/api-info", "status": "documented_candidate", "auth": "application_id", "reuse_review": "terms_and_credit" },
-    { "id": "fred", "name": "FRED API", "url": "https://fred.stlouisfed.org/docs/api/fred/", "status": "documented_candidate", "auth": "api_key", "reuse_review": "per-series" },
-    { "id": "clinicaltrials", "name": "ClinicalTrials.gov API", "url": "https://clinicaltrials.gov/data-api/api", "status": "documented_candidate", "auth": "not_required_for_public_records", "reuse_review": "verify_before_collection" },
-    { "id": "crossref", "name": "Crossref REST API", "url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api", "status": "documented_candidate", "auth": "optional", "reuse_review": "metadata_terms" },
-    { "id": "metr", "name": "METR public analysis", "url": "https://github.com/METR/eval-analysis-public", "status": "documented_candidate", "auth": "none_for_public_repository", "reuse_review": "repository_license_and_scope" }
+    {
+      "id": "world_bank_wdi",
+      "name": "World Bank World Development Indicators API",
+      "source_type": "international_organization",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators",
+      "api_url": "https://api.worldbank.org/v2",
+      "status": "adopted_observation_source",
+      "auth": "none",
+      "dataset_last_updated": "2026-11-16",
+      "dataset_license": "CC BY 4.0 with World Bank dataset additional terms",
+      "reuse_review": "WDI dataset license and each indicator source metadata recorded in config/indicators.json; preserve attribution and source provider; block if specific restrictions are found"
+    },
+    {
+      "id": "oecd",
+      "name": "OECD Data Explorer API",
+      "url": "https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html",
+      "status": "documented_candidate",
+      "auth": "not_confirmed_for_each_dataset",
+      "reuse_review": "terms_and_dataset"
+    },
+    {
+      "id": "estat",
+      "name": "e-Stat API",
+      "url": "https://www.e-stat.go.jp/api/en/api-info",
+      "status": "documented_candidate",
+      "auth": "application_id",
+      "reuse_review": "terms_and_credit"
+    },
+    {
+      "id": "fred",
+      "name": "FRED API",
+      "url": "https://fred.stlouisfed.org/docs/api/fred/",
+      "status": "documented_candidate",
+      "auth": "api_key",
+      "reuse_review": "per-series"
+    },
+    {
+      "id": "clinicaltrials",
+      "name": "ClinicalTrials.gov API",
+      "url": "https://clinicaltrials.gov/data-api/api",
+      "status": "documented_candidate",
+      "auth": "not_required_for_public_records",
+      "reuse_review": "verify_before_collection"
+    },
+    {
+      "id": "crossref",
+      "name": "Crossref REST API",
+      "url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api",
+      "status": "documented_candidate",
+      "auth": "optional",
+      "reuse_review": "metadata_terms"
+    },
+    {
+      "id": "metr",
+      "name": "METR public analysis",
+      "url": "https://github.com/METR/eval-analysis-public",
+      "status": "documented_candidate",
+      "auth": "none_for_public_repository",
+      "reuse_review": "repository_license_and_scope"
+    },
+    {
+      "id": "irena_renewable_costs",
+      "name": "IRENA Renewable Power Generation Costs",
+      "source_type": "intergovernmental_organization",
+      "url": "https://www.irena.org/Publications/2025/Jun/Renewable-Power-Generation-Costs-in-2024",
+      "status": "adopted_manual_observation",
+      "auth": "none",
+      "dataset_license": "IRENA reuse with attribution unless otherwise stated; third-party content excluded",
+      "reuse_review": "Report attribution terms recorded per observation; annual report values are manual, project-weighted global averages."
+    },
+    {
+      "id": "statistics_bureau_cpi",
+      "name": "Statistics Bureau of Japan Consumer Price Index",
+      "source_type": "national_statistics",
+      "url": "https://www.stat.go.jp/data/cpi/1.html",
+      "status": "adopted_manual_observation",
+      "auth": "none",
+      "dataset_license": "Public Statistics Law PDL 1.0 per Statistics Bureau reuse terms, attribution required; third-party content excluded",
+      "reuse_review": "2025-base official monthly table values transcribed; no recurring collector."
+    },
+    {
+      "id": "meti_iip",
+      "name": "METI Indexes of Industrial Production",
+      "source_type": "national_statistics",
+      "url": "https://www.meti.go.jp/statistics/tyo/iip/",
+      "status": "adopted_manual_observation",
+      "auth": "none",
+      "dataset_license": "Official public statistics; source and terms retained; verify redistribution terms for each product",
+      "reuse_review": "Monthly production is not IFR installations or operational stock; manual table transcription."
+    },
+    {
+      "id": "world_bank_pip_gini",
+      "name": "World Bank Poverty and Inequality Platform via WDI",
+      "source_type": "international_organization",
+      "url": "https://data.worldbank.org/indicator/SI.POV.GINI?locations=JP",
+      "status": "adopted_manual_observation",
+      "auth": "none",
+      "dataset_license": "CC BY 4.0 with World Bank additional terms and underlying source attribution",
+      "reuse_review": "Japan 2020 latest available; survey concept and vintage caveat recorded."
+    }
   ]
 }

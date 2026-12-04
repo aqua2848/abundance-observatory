@@ -14,6 +14,7 @@ from pipeline.milestone_candidates import (
     ISSUE_LIMIT,
     _candidate,
     _future_dated,
+    _importance,
     _recent,
     _rss,
     collect,
@@ -104,7 +105,7 @@ def test_metr_fetch_failure_does_not_replace_observations(tmp_path) -> None:
 
 def test_signal_role_dictionary_is_complete_and_not_scoring_weight() -> None:
     catalog = json.loads(open("config/indicators.json", encoding="utf-8").read())
-    assert catalog["version"] == "0.3.0"
+    assert catalog["version"] == "0.4.0"
     assert {item["signal_role"] for item in catalog["indicators"]} <= {
         "leading",
         "outcome",
@@ -221,11 +222,49 @@ def test_candidate_dedup_limit_and_dry_run_have_no_github_side_effect(monkeypatc
     assert result["dry_run"] is True
     assert len(result["retained_for_next_run"]) == 5
     assert result["issue_drafts"][0]["body"]["review_status"] == "pending_review"
+    assert len(result["priority_review"]) == ISSUE_LIMIT
+    assert result["importance_counts"]["unknown"] == 15
+    assert all(
+        item["event_date"] is None and not item["verified_outcome"]
+        for item in result["priority_review"]
+    )
     deduped = dry_run(merged, {candidates[0]["candidate_id"]})
     assert deduped["already_in_issue_queue"] == 1
     assert all(
         item["candidate_id"] != candidates[0]["candidate_id"] for item in deduped["issue_drafts"]
     )
+
+
+def test_phase47_manual_observations_retain_units_sources_and_stay_out_of_scoring() -> None:
+    catalog = json.loads(open("config/indicators.json", encoding="utf-8").read())
+    indicators = {item["id"]: item for item in catalog["indicators"]}
+    for path in (
+        "data/observations/energy_costs.json",
+        "data/observations/robotics.json",
+        "data/observations/japan_cost_of_living.json",
+        "data/observations/distribution.json",
+    ):
+        records = json.loads(open(path, encoding="utf-8").read())
+        assert records
+        for record in records:
+            definition = indicators[record["indicator_id"]]
+            assert record["unit"] == definition["unit"]
+            assert record["source_id"] == definition["source_id"]
+            assert record["source_url"].startswith("https://")
+            assert record["source_license"]
+            assert definition["score_eligible"] is False
+    roles = {item["signal_role"] for item in indicators.values()}
+    assert roles <= {"leading", "outcome", "contextual"}
+
+
+def test_importance_rules_are_tentative_and_unknown_is_retained() -> None:
+    assert _importance("Commercial operation begins")[0] == "high"
+    assert _importance("Demonstrated clinical result")[0] == "medium"
+    assert _importance("Roadmap proposal")[0] == "low"
+    assert _importance("Searching for distant planets with Astra")[0] == "unknown"
+    level, reason = _importance("Unrelated title")
+    assert level == "unknown"
+    assert "判断材料不足" in reason
 
 
 def test_rss_rejects_dtd_and_keeps_instruction_like_title_as_data() -> None:

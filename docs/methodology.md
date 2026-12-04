@@ -43,3 +43,9 @@ Stage 0〜5は地域別の複数到達条件から人が根拠付きで評価し
 ## 変更管理
 
 本方法論を変更するときは版を上げ、変更理由、影響する期間と指標、旧版との比較可能性を`docs/decisions.md`に記録します。過去スナップショットは上書きしません。
+
+## Phase 4.7 observations and freshness
+
+The additional electricity-cost, robot-production, cost-of-living, real-wage-index, and Gini observations are descriptive records only. LCOE is not a household tariff, CPI is not a welfare measure, robot production is not deployment or displacement, and an income-distribution point is not a current trend. The UI distinguishes leading and outcome indicators without using that tag as a score weight. Manually transcribed official tables are labeled manual; an Actions schedule for another metric from the same institution does not make the manual series automatically refreshed.
+
+METR TH1.0/TH1.1 remain version-separated. The public TH1.1 records presently end with model releases in 2026-04; the official page says its public series is no longer actively updated. A later publication combines TH1.1 and TH2 and is not concatenated into either series. Model release, evaluation, source publication, and retrieval dates are distinct fields. See `docs/indicator-research.md`.

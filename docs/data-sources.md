@@ -46,3 +46,15 @@ Phase 3で、完全カバレッジ（軸に設定された全採点指標が鮮�
 - 指標名、説明、source note、source organizationは取得器が各指標APIメタデータから記録。値は指標・地域APIから取得。
 
 FREDはAPIキーと第三者系列の権利条件、OECD/e-Stat APIは登録条件があるため候補のままです。METR time horizonとMHLW月次統計は確認済みの別source IDで取得しています。
+
+## Phase 4.7 additional public observations
+
+| Source ID | Observation | Scope / update | Access and reuse | Caveat |
+|---|---|---|---|---|
+| `irena_renewable_costs` | Solar/onshore/offshore LCOE and battery-storage cost | Global; 2010 and 2024 annual points; manual report transcription | IRENA 2024 cost report permits reuse with attribution unless otherwise noted; separately attributed third-party content excluded | Generation LCOE is not retail tariff. Battery metric is not known to be directly equivalent to cell/pack/installed system costs. |
+| `statistics_bureau_cpi` | Food, housing, utilities, health, transport/communications CPI | Japan; 2026-10, 2025 base; manual transcription from official PDF | Statistics Bureau reuse policy references PDL 1.0, source attribution/processing notation; third-party material excluded | CPI is price movement, not household spending or affordability. Housing includes imputed rent. The 2025-base series is kept separate from old base products. |
+| `meti_iip` | Industrial robots produced | Japan; 2026-01; manual official table transcription | METI official statistics; attribution recorded. No recurring collector configured. | Production is not installation, operational stock, robot density or human-intervention rate. IFR paid statistics were not used. |
+| `world_bank_pip_gini` | Gini index | Japan; latest WDI observation 2020; manual record | WDI terms: CC BY 4.0 plus dataset terms and underlying source attribution | Survey income definitions vary; old observation is explicitly stale. Not included in current monthly WDI collector. |
+| `mhlw_monthly_labor` | Real wage index with CPI all items and CPI excluding imputed rent | Japan; 2026-09 final; manual transcription from MHLW release | Direct official table/PDF download does not require an API app ID; public data attribution recorded | The existing monthly collector does not yet parse these index columns; do not label these two series automatically refreshed. API use would require e-Stat app registration; no registration was performed. |
+
+Current manual entries are source-attributed and are not scheduled collectors. `docs/indicator-research.md` has the definitions, terms, comparison limits, and deferred candidates. Only the WDI core, METR files, and MHLW measures already supported by the existing collector are on scheduled workflows; see the Phase 4.7 inventory in `docs/progress.md`.

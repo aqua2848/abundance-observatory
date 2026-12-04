@@ -267,3 +267,31 @@
 - WDIの既往のrunner timeout根本原因はPhase 4.5から継続監視し、断定しない。2026-12-04の診断runではDNS/IPv4/TLS/HTTP/逐次6 GETは成功し、IPv6 443はrunnerから接続不可だった。今回のMETR/MHLWも更新失敗時は既存データを保持する。
 - Node 20警告へのActions runtime更新と、許可元制限・コードライセンス選定・Recharts bundle分割（約682 kB、gzip約201 kB）は別タスクのまま。ライセンスは未決定。
 - ATIは算出不可のまま。実測指標を採点へ有効化しない。Phase 5へは着手しない。
+
+## 2026-12-04 — Phase 4.7: 観測領域拡充・継続観測体制（実装・検証中）
+
+### 実装と判断
+
+- Phase 4.7として進め、Phase 5は未着手。Phase 4の編集レビュー待ち状態と既存マイルストーンの承認状態は変更しない。今回の観測値はATIへ使用しない。
+- METRの公開TH1.1 YAMLの最終モデル公開日が2026-04であること、公式time-horizonsページが2026-09-08以降の更新停止を告知していることを記録。2026-11-20の公式Q4記事にはTH1.1+TH2をまとめた新しい可視化があるが、ベンチマークの異なる系列を連結しない。記事由来の生データの再配布条件とTH2-onlyの互換性を確定できなかったのでインポートせず、画面に鮮度制約を明示した。
+- 無料の公式資料を手作業で確認し、IRENAの2010/2024年グローバル加重発電LCOE（太陽光・陸上風力・洋上風力）と蓄電池コスト、日本の2026-10 CPI 5区分、METIの2026-01産業用ロボット生産、日本のWDI Gini 2020値を追加した。資料の定義どおり観測し、電気料金/発電原価、CPI/家計負担、ロボット生産/設置・稼働を区別した。いずれも自動collectorではなくmanualと記録。
+- 厚労省2026-09確報資料から実質賃金指数（総合CPI 85.2、持家帰属家賃除くCPI 83.5、2020=100）を追記。以前の`not_collected`履歴は保持。画面では指標ごとの最新観測period/revisionを表示し、後の観測がある同一指標の古いunknown placeholderのみ重複表示しない。実質賃金前年比+2.0%とは別系列。
+- AI推論価格台帳をOpenAI/Anthropic/Googleの公式価格表で拡張。確認日2026-12-04、価格適用開始日不明はnullのまま。キャッシュ、Batch、長文コンテキスト/価格階層を分け、推定した過去価格やAPI利用実績を作らず、有料APIは呼び出していない。
+- 候補収集に規則ベース暫定importanceとsource date種別/event/planned日付を追加。規則理由を記録し、成果は未検証。候補を削除せず、最大10件のレポートに優先レビュー一覧を付ける。Issue作成方式は変更せず、Issueは作らない。週次digestを正本としてhigh候補だけ人手レビュー後に個別Issueを補うハイブリッド案を比較記録。
+- トップ画面に観測領域別の実測件数・取得頻度区分・最新観測/取得時刻・失敗・leading/outcome有無・主要未観測項目を表示。これはデータ充実度であって社会進展度ではないとラベルした。
+- 調査と出典条件を`docs/indicator-research.md`、`docs/data-sources.md`、`docs/methodology.md`へ記録。collector一覧の暫定棚卸: WDI (月次Actions、対象はWDI core series、月次/Source latest variable); METR (月次Actions、TH1.0/1.1 YAML、上流公開待ち); MHLW wage/work-hour subset (月次Actions、速報/確報収集、実質賃金指数は今回手動でcollector対象外); milestone metadata (週次 dry-run artifact、Issue作成なし); IRENA/CPI/METI/Gini/index extras/pricing (manual、定期更新なし)。いずれも既存ファイル保護のテスト/merge policyの対象範囲を個別に確認する。
+
+### 既知の制約・次の検証
+
+- 取得可能値の追加は4領域を満たすが、複数は単一時点または年2点であり、継続系列ではない。新規collectorは実装していない。特にIRENAは年次レポート、METI/CPIは公開表があるが現行の定期Actionsに未接続。Giniの最新値は2020年で古い。
+- 公式資料からの手動確認はブラウザーソースで行ったが、Codex端末のDNSが不安定なため、ライブAPI/CSVを使った独立した自動取得テストは未実施。認証不要e-Stat downloadは確認でき、API登録は不要だが、ユーザー登録/app IDを必要とするAPIは使っていない。e-Stat APIを今後使う場合のSecret候補は`ESTAT_APP_ID`。
+- local frontendはNode18のためNode24を要求するViteのlint/build/E2E実行制約がある。GitHub Actions上の全CI、Pages deploy、Playwright 1440/768/390の結果をpush後に確認する。候補dry-runで10優先候補を取得し、artifactの中身を確認してから最終報告へ転記する。Issue作成は承認外であり実施しない。
+
+### Phase 4.7 検証状況（本作業）
+
+- `UV_CACHE_DIR=/tmp/uvcache uv run ruff check pipeline tests`: 成功。`uv run pytest`: 33件すべて成功。新設の手動観測記録に対するSchemaチェック（IRENA 8、CPI 5、METI 1、Gini 1、MHLW labor 7）、milestone schema、snapshot schema（4件）、既存WDI 9/METR 224/MVP observation、`pipeline.cli`、`git diff --check`も成功。
+- Frontend `npm run lint`と`npm run typecheck`は成功。Vitest/buildはローカルNode v18.19.1で失敗し、Vite/RolldownがNode `node:util.styleText`をimportできないため実行不能。ローカルにNode 24実行ファイルはなく、GitHub Actions Node 24検証が必要。公開サイトの新変更に対するブラウザーテストとPages更新は未確認。
+- 既存のPhase 4.6 candidate queue 62件を新しい分類規則でread-only再dry-runした。暫定重要度high 0/medium 0/low 2/unknown 60、review preview最大10、キュー未変更、Issue作成0。全候補は旧フォーマット由来で日付意味`legacy_published_at_semantics_unknown`、イベント日/予定日未確認、本文の事実確認なし。新規source fetchも既存Issue照合もできていないので、これは最新のlive収集結果ではない。冒頭10件は後続報告にタイトル、元URL、分類、暫定レビュー判断を示す。
+- 候補規則のテストで部分一致「plan」が「planets」に誤検知することを発見。英語語句を単語境界で評価し、日本語語句は語句一致とする修正を行い、`Searching for distant planets with Astra`は`unknown`になる回帰テストを追加。
+- ローカル`gh auth status`は個人アカウント`aqua2848`の保存tokenがinvalidと報告し、GitHub API接続も失敗。GitHub接続のread権限では公開repository metadataを確認できたが、ここで使えるGitHub connectorにActions workflow dispatch APIはない。手動候補取得、push後のActions、Pages deploy/browser artifactの最終確認に影響する。pushを完了できる方法を引き続き確認し、ローカル認証復旧が必要なら最終報告で明示する。
+- コードライセンス未選定、Phase 4編集レビュー待ち維持、既存pending_review維持、ATI算出不可、Phase 5未着手を再確認。

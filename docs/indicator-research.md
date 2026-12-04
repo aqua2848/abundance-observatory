@@ -113,3 +113,56 @@
 - [ITER roadmap/milestones](https://www.iter.org/project/road-iter)、[DOE fusion roadmap](https://www.energy.gov/fusion/office-fusion)
 - [OpenAlex API/authentication and CC0](https://help.openalex.org/api/authentication/)、[OECD Social Benefit Recipients Database](https://www.oecd.org/en/data/datasets/social-benefit-recipients-socr-database.html)
 - [ハローワーク求人情報提供サービス利用案内](https://www.hellowork.mhlw.go.jp/doc/service_manual_chiho.pdf)
+
+
+# Phase 4.7 data-source research (2026-12-04)
+
+This document records the source and implementation choices for measured observations added in Phase 4.7. Values are descriptive only: none are ATI inputs. “Manual” means the value was read from an official published table/report and source-attributed; it does not imply a tested recurring downloader.
+
+## METR freshness and comparability
+
+The repository collector reads METR's public TH1.0/TH1.1 YAML artifacts. The TH1.1 file currently ends with model releases dated 2026-04. METR's [Time Horizons page](https://metr.org/time-horizons/) says the page/series is no longer actively updated (last page update 2026-09-08). That is a source publication/scope limitation, not evidence that the collector's network request timed out. A METR repository [issue #43](https://github.com/METR/eval-analysis-public/issues/43) opened 2026-10-05 asks to resume updates to `runs.jsonl`; this also signals a publication gap, not a new TH1.1 observation.
+
+METR's [2026 Q4 capability post](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) published a chart/data series labeled “TH1.1 and TH2”, including models released after April. It combines methodologies and cannot be appended to the existing TH1.1 series. The post describes a distinct TH2 suite, different task count/families and partially different baselining. A reusable raw TH2-only series and the chart asset's redistribution terms were not established here, so no values were imported. We did not find a separately published, licensed TH2 observation file with task-level records in the collector's allowlist. The existing monthly workflow continues checking the official YAML but cannot manufacture observations METR has not published.
+
+Keep dates separate: `model_release_date` is model release, `evaluation_date` is absent where METR omits it, METR post/page date is public posting, and `retrieved_at` is the collector's fetch date. The latest TH1.1 model release is not necessarily the latest evaluation or publication. The UI now states the series freshness limit and labels values as benchmark task-duration capability at a specified success probability, never continuous autonomous runtime. TH1.0, TH1.1 and any future TH2-only observations must remain separate series.
+
+Source terms: METR's [time-horizons page](https://metr.org/time-horizons/) states its displayed/raw series are CC BY 4.0; attribution is retained. The Q4 blog/chart is not imported pending a clear dataset license and comparability review. Collector automation is monthly; updates depend on upstream publication.
+
+## Added measured series
+
+| Indicator(s) | Current observation and scope | Official source / format | Terms and automation | Limits / ATI |
+|---|---|---|---|---|
+| Solar, onshore wind, offshore wind LCOE | Global weighted average of newly commissioned projects, 2010 and 2024; USD 2024/kWh | IRENA, *Renewable Power Generation Costs in 2024*, report/executive summary | Report says reuse with attribution unless otherwise stated; third-party content excluded. Manually transcribed, not scheduled | LCOE is not household tariffs; aggregate global weighted project estimates are not Japan-specific. Context/leading technology cost; score disabled. Report's 2025 vintage is a lagged annual estimate. |
+| Battery storage cost | Global series, 2010 and 2024; USD 2024/kWh, as summarized by IRENA | Same IRENA report | Same attribution conditions; manually transcribed | Report summary's boundary is not safely interchangeable with cell, pack, or installed system cost. Retain as “storage cost”; do not infer system configuration. Score disabled. |
+| Industrial robot production | Japan, 2026-01: 16,496 units produced | METI Indexes of Industrial Production monthly official PDF/table | Public official table; manually read; no recurring collector configured | Production is not installed units, operating stock, robot density, commercial use, or reduced human intervention. Industry survey coverage applies. Score disabled. IFR paid products not used. |
+| CPI food, housing, utilities, health, transport/communications | Japan national index, 2026-10, 2025=100: 104.3, 101.4, 100.4, 103.6, 103.9 | Statistics Bureau of Japan, monthly CPI release PDF; 2025-base series | [Statistics Bureau reuse terms](https://www.stat.go.jp/info/riyou.html): public data under PDL 1.0 with source and processing attribution unless third-party material excluded. Values read from official PDF; not scheduled | CPI measures fixed-basket price movement, not spending, quantities, income burden, or welfare. Housing includes imputed rent and is not market rent. New base started in 2025; 2020-base files are separate and must not be spliced without official linking. Score disabled. |
+| Japan Gini | 2020: 32.3 (World Bank scale 0–100) | World Bank WDI API/download, Japan series `SI.POV.GINI` | Public WDI under CC BY 4.0 plus World Bank dataset terms; manual observation record | Based on household survey harmonization/Poverty and Inequality Platform; latest available year is 2020, so stale for current distribution. Survey income concepts differ. Score disabled. |
+| Japan real wage index (CPI all items) | 2026-09 final, 2020=100: 85.2; year-on-year +2.0% is a separate existing series | MHLW Monthly Labour Survey final table and e-Stat downloadable official XLSX | MHLW/e-Stat table download is available without API credentials; current value was transcribed from official final results. PDL/public-stat attribution applies. No collector for this table is currently configured. | Establishment size 5+, all industries, total workers; the real-wage-index table's CPI adjustment must be identified. Preliminary and final releases/revisions remain distinct. Do not infer index from the YoY rate. |
+
+### Source/API notes and deferred candidates
+
+- **MHLW/e-Stat**: the e-Stat website provides official table files (including XLSX) for direct download without an app ID; the e-Stat API requires user registration and an application ID. We did not register. If an API collector is later approved, use GitHub Actions secret `ESTAT_APP_ID`, honor the API terms, request limits and attribution requirements, and keep direct file download as the no-secret alternative. Current work used official MHLW/e-Stat downloadable table data; a recurring automated file collector and checksum/revision policy remain unimplemented.
+- **IRENA**: public annual report/PDF supports a long retrospective series. It is not a stable live API; extraction requires preserving table definitions and report vintage. IEA/EIA/ANRE alternatives need series-specific rights and country definitions reviewed before adoption.
+- **IFR**: annual installation and operational-stock statistics are sold as products; not purchased or copied. Government production statistics provide a narrower proxy only.
+- **Basic living costs**: CPI categories are available monthly, with historical files and linked base-year products. Household expenditure, service quantity and income burden need separate Household Survey series; no spending observations were added in this increment.
+- **OECD income distribution/productivity**: public SDMX access exists for some series, but dataset/table definitions and reuse conditions must be verified per series before automation. No e-Stat API secret was available.
+- **IT jobs, employment, unemployment, working hours, productivity, labour share, median disposable income and poverty**: official series are candidates, not newly added observations in this increment. Unemployment or fewer hours alone are not evidence of abundance; distinguish voluntary time, joblessness, participation and real income.
+
+## Inference pricing observations
+
+`config/inference_prices.json` now records current official list prices from [OpenAI](https://developers.openai.com/api/docs/pricing), [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing), and [Google Gemini](https://ai.google.dev/gemini-api/docs/pricing). Records include provider/model version, checked date (2026-12-04), USD per million input/output tokens, available cached and batch rates, context/tier conditions, and `price_applies_from: null` where official effective dates were not stated. These are manual snapshots, not a history reconstructed from current prices. No paid API request was made. Differences in model capability, context, tokenizer, cache, batch, preview status and inference tokens make raw token prices non-equivalent; task completion cost at equal quality remains unmeasured. A future updater should use a reviewed JSON entry template/CLI rather than scrape pages whose terms and structure may change.
+
+## Milestone candidate dates and importance
+
+Candidate `source_date` is now distinct from `event_date` and `planned_date`; source-date semantics identify RSS publication/update, formal publication, registry first-post or release date where known. Events and outcomes stay `unverified`; future planned dates are not represented as completed events. Importance (`high`, `medium`, `low`, `unknown`) is title-only rules-based triage with an explicit reason, never a verified assessment. No candidate is deleted for low/unknown priority. The Phase 4.6 artifact's 20 future dates were PubMed metadata dates for 2027 and were quarantined as future-source-date records; they were not evidence of future outcomes. Stale records remain retained separately. The latest Phase 4.7 dry-run report must be reviewed before any Issue creation; this phase does not create Issues or approve milestones.
+
+## Review queue mode comparison
+
+| Mode | Review convenience | Duplicates / backlog | Approval history | Issue/notification burden | Assessment |
+|---|---|---|---|---|---|
+| One Issue per candidate | Focused discussion and assignment | Strong per-item dedupe, but cross-run backlog can be scattered | Good per candidate | High volume | Useful only for exceptional/high-impact items |
+| One weekly digest Issue | Efficient batch review, one notification | Requires stable candidate IDs and explicit checked/accepted/rejected state in the body or artifact | Changes are harder to attribute per row | Low | Best for small teams if edits retain durable audit trail |
+| Hybrid digest + high-priority individual issues | Batch review for ordinary items; focused thread for consequential events | Digest carries all IDs/status; individual issue links back to same ID | Good when cross-linked and decision is recorded in data | Moderate | **Recommended**: weekly digest as queue of record; individual issues only for human-reviewed high-priority candidates. Keep `pending_review` in canonical data until a reviewed record is committed. |
+
+No workflow change to Issue creation mode is made here; no Issues are created. Labels alone cannot approve a milestone.

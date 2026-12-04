@@ -33,6 +33,8 @@ type ObservationRecord = {
   source_organization: string | null
   source_license: string | null
   source_last_updated: string | null
+  is_demo?: boolean
+  notes?: string
   published_at?: string | null
   status: 'observed' | 'not_collected' | 'missing' | 'fetch_failed' | 'invalid'
   statistical_release_status?: 'preliminary' | 'final'
@@ -46,9 +48,14 @@ type IndicatorDefinition = {
   score_eligible: boolean
   signal_role: 'leading' | 'outcome' | 'contextual'
   signal_role_reason: string
+  domain_id: string
+  source_id: string
+  source_organization: string
+  update_cadence: string
+  update_mode: 'automated' | 'manual' | 'not_scheduled'
 }
 type MetrObservation = { observation_id: string; model_name: string; model_alias: string; model_release_date: string | null; evaluation_date: string | null; benchmark_name: string; benchmark_version: string; success_probability: number; horizon_hours: number; confidence_interval_hours: { low: number; high: number }; evaluation_tasks: string[] | null; execution_environment: string | null; tasks_version: string; scaffolds: string[]; source_url: string; retrieved_at: string; revision: number; status: string }
-type ObservationBundle = { observations: ObservationRecord[]; indicators: IndicatorDefinition[]; metr: MetrObservation[]; japanLabor: ObservationRecord[] }
+type ObservationBundle = { observations: ObservationRecord[]; indicators: IndicatorDefinition[]; metr: MetrObservation[]; japanLabor: ObservationRecord[]; extra: ObservationRecord[] }
 const domainIcons = [Cpu, Atom, Bot, Activity, Layers3, Users, ShieldCheck, BarChart3, TrendingUp, HeartPulse]
 
 function App() {
@@ -58,7 +65,7 @@ function App() {
   const [mobileNav, setMobileNav] = useState(false)
   const [query, setQuery] = useState('')
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null)
-  const [observationBundle, setObservationBundle] = useState<ObservationBundle>({ observations: [], indicators: [], metr: [], japanLabor: [] })
+  const [observationBundle, setObservationBundle] = useState<ObservationBundle>({ observations: [], indicators: [], metr: [], japanLabor: [], extra: [] })
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [milestoneState, setMilestoneState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [observationState, setObservationState] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -95,6 +102,13 @@ function App() {
       if (!response.ok) throw new Error('Japan labour data unavailable')
       return response.json() as Promise<ObservationRecord[]>
     }).then((japanLabor) => { if (active) { setObservationBundle((previous) => ({ ...previous, japanLabor })); setLaborState('ready') } }).catch(() => { if (active) setLaborState('error') })
+    Promise.all(['energy_costs.json', 'robotics.json', 'japan_cost_of_living.json', 'distribution.json'].map(async (name) => {
+      const response = await fetch(`${import.meta.env.BASE_URL}data/observations/${name}`)
+      if (!response.ok) throw new Error(`observation unavailable: ${name}`)
+      return response.json() as Promise<ObservationRecord[]>
+    })).then((sets) => { if (active) setObservationBundle((previous) => ({ ...previous, extra: sets.flat() })) }).catch(() => {
+      if (active) setObservationBundle((previous) => ({ ...previous, extra: [] }))
+    })
     fetch(`${import.meta.env.BASE_URL}data/milestones/records.json`).then(async (response) => {
       if (!response.ok) throw new Error('マイルストーンを読み込めません')
       return response.json() as Promise<Milestone[]>
@@ -217,7 +231,9 @@ function Overview({ region, ati, bundle, dataState, metrState, laborState, lastU
       <div className="index-foot"><span><CircleHelp size={14} /> ATIは移行の完了率ではありません。詳細な算出方法と制約を公開しています。</span><button className="text-link" onClick={() => onNavigate('method')}>方法論を見る</button></div>
     </section>
 
+    <DomainCoverage bundle={bundle} />
     <ObservedIndicators region={region} bundle={bundle} dataState={dataState} />
+    <ExtendedObservedIndicators records={bundle.extra} indicators={bundle.indicators} />
     <AdvancedObservedIndicators metr={bundle.metr} japanLabor={bundle.japanLabor} metrState={metrState} laborState={laborState} />
 
     <section className="stat-strip">{stats.map((stat, i) => <div className="stat-item" key={stat.label}><div className="stat-index">0{i + 1}</div><div><div className="stat-label">{stat.label}</div><div className="stat-value">{stat.value}<small>{stat.unit}</small></div><div className="stat-note"><span className="stat-state-dot" />{stat.note}</div></div></div>)}</section>
@@ -233,13 +249,71 @@ function Overview({ region, ati, bundle, dataState, metrState, laborState, lastU
   </>
 }
 
+function DomainCoverage({ bundle }: { bundle: ObservationBundle }) {
+  const allRecords = [...bundle.observations, ...bundle.japanLabor, ...bundle.extra]
+  const domainFor = (domainId: string) => domainId === 'employment' ? 'work' : domainId
+  const roleName = (role: IndicatorDefinition['signal_role']) => role === 'leading' ? '先行' : role === 'outcome' ? '結果' : '背景'
+  return <section className="section-block coverage-section" aria-labelledby="coverage-title">
+    <div className="section-heading"><div><div className="section-kicker">OBSERVATION COVERAGE / DATA STATUS</div><h2 id="coverage-title">観測領域ごとのデータ充実状況。</h2><p>データ量・取得状況は、充足社会への進展度を示しません。未観測値を0として扱いません。</p></div></div>
+    <div className="coverage-grid">{domains.map((domain) => {
+      const definitions = bundle.indicators.filter((indicator) => domainFor(indicator.domain_id) === domain.id)
+      const records = allRecords.filter((record) => definitions.some((indicator) => indicator.id === record.indicator_id))
+      const measured = new Set(records.filter((record) => record.status === 'observed' && record.value !== null && !record.is_demo).map((record) => record.indicator_id)).size
+      const automated = definitions.filter((indicator) => indicator.update_mode === 'automated').length
+      const manual = definitions.filter((indicator) => indicator.update_mode === 'manual').length
+      const latestPeriod = records.filter((record) => record.status === 'observed').map((record) => record.observation_period).sort().at(-1)
+      const lastRetrieved = records.map((record) => record.retrieved_at).filter((value): value is string => Boolean(value)).sort().at(-1)
+      const failed = records.some((record) => record.status === 'fetch_failed' || record.status === 'invalid')
+      const hasLeading = definitions.some((indicator) => indicator.signal_role === 'leading')
+      const hasOutcome = definitions.some((indicator) => indicator.signal_role === 'outcome')
+      const unobserved = definitions.filter((indicator) => !records.some((record) => record.indicator_id === indicator.id && record.status === 'observed')).slice(0, 2)
+      return <article className="coverage-card" key={domain.id}>
+        <div className="coverage-card-head"><strong>{domain.title}</strong><span>{measured} 実測系列</span></div>
+        <div className="coverage-card-meta"><span>自動設定 {automated}</span><span>手動更新 {manual}</span></div>
+        <div className="coverage-card-meta"><span>最新期間 {latestPeriod ?? '未観測'}</span><span>取得 {lastRetrieved ? new Date(lastRetrieved).toLocaleDateString('ja-JP') : '記録なし'}</span></div>
+        <div className="coverage-card-meta"><span className={failed ? 'coverage-failed' : ''}>{failed ? '更新失敗記録あり' : '失敗記録なし'}</span><span>先行 {hasLeading ? 'あり' : 'なし'} / 結果 {hasOutcome ? 'あり' : 'なし'}</span></div>
+        <div className="coverage-tags">{definitions.filter((indicator) => allRecords.some((record) => record.indicator_id === indicator.id && record.status === 'observed')).slice(0, 3).map((indicator) => <span key={indicator.id}>{roleName(indicator.signal_role)}: {indicator.name_ja}</span>)}</div>
+        {unobserved.length > 0 && <small>主要未観測: {unobserved.map((indicator) => indicator.name_ja).join('、')}{definitions.length > unobserved.length ? ' ほか' : ''}</small>}
+      </article>
+    })}</div>
+  </section>
+}
+
+function ExtendedObservedIndicators({ records, indicators }: { records: ObservationRecord[]; indicators: IndicatorDefinition[] }) {
+  const names: Record<string, string> = {
+    solar_pv_lcoe: '太陽光 LCOE', onshore_wind_lcoe: '陸上風力 LCOE', offshore_wind_lcoe: '洋上風力 LCOE', battery_storage_cost: '蓄電池ストレージ費用',
+    industrial_robot_production: '産業用ロボット国内生産', cpi_food: '食料 CPI', cpi_housing: '住居 CPI', cpi_utilities: '光熱・水道 CPI', cpi_health: '保健医療 CPI', cpi_transport_communications: '交通・通信 CPI', gini_index: 'ジニ係数',
+  }
+  const definitions = new Map(indicators.map((indicator) => [indicator.id, indicator]))
+  const latest = new Map<string, ObservationRecord>()
+  for (const record of records) {
+    const previous = latest.get(record.indicator_id)
+    if (!previous || record.observation_period > previous.observation_period || (record.observation_period === previous.observation_period && record.revision > previous.revision)) latest.set(record.indicator_id, record)
+  }
+  return <section className="observed-section extended-observations" aria-labelledby="extended-observations-title">
+    <div className="section-heading"><div><div className="section-kicker">ENERGY · ROBOTICS · LIVING COST · DISTRIBUTION</div><h2 id="extended-observations-title">追加した実測系列。</h2><p>発電原価と家計料金、ロボット生産と設置、物価指数と支出額は異なる指標です。</p></div></div>
+    <div className="observed-grid">{[...latest.values()].map((record) => {
+      const indicator = definitions.get(record.indicator_id)
+      const role = indicator?.signal_role ?? 'contextual'
+      const roleLabel = role === 'leading' ? '先行指標' : role === 'outcome' ? '結果指標' : '背景・補助指標'
+      const source = record.source_url ?? '#'
+      return <article className="observed-card" key={record.indicator_id}>
+        <div className="observed-card-title"><h3>{names[record.indicator_id] ?? indicator?.name_ja ?? record.indicator_id}<span className={`signal-tag ${role}`}>{roleLabel}</span></h3><span>{record.status === 'observed' ? '実測値' : '未観測'}</span></div>
+        <div className="observed-value">{record.value === null ? '—' : new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 3 }).format(record.value)}<small>{record.unit}</small></div>
+        <div className="observed-period">{record.region} · {record.observation_period} · 公表 {record.published_at ?? '—'} · 取得 {record.retrieved_at?.slice(0, 10) ?? '—'}</div>
+        <details className="observed-source"><summary>定義・利用条件</summary><p>{record.notes}</p><p>{record.source_license}</p><a href={source} target="_blank" rel="noreferrer">{record.source_organization ?? '情報源'}を確認 ↗</a></details>
+      </article>
+    })}</div>
+  </section>
+}
+
 function ObservedIndicators({ region, bundle, dataState }: { region: Region; bundle: ObservationBundle; dataState: 'loading' | 'ready' | 'error' }) {
   const apiRegion = region === 'World' ? 'WLD' : region
   return <section className="observed-section" aria-labelledby="observed-title">
     <div className="section-heading"><div><div className="section-kicker">WORLD DEVELOPMENT INDICATORS <span className="heading-count">OBSERVED</span></div><h2 id="observed-title">出典付きの実測値。</h2><p>地域の基本サービスと健康状態を記録します。指数・軸スコアには使っていません。</p></div></div>
     {dataState === 'loading' && <p className="observed-empty" role="status">観測データを読み込み中です。</p>}
     {dataState === 'error' && <p className="observed-empty" role="alert">観測データを読み込めません。再読み込みしてください。</p>}
-    {dataState === 'ready' && <div className="observed-grid">{bundle.indicators.filter((item) => bundle.observations.some((record) => record.indicator_id === item.id)).map((indicator) => {
+    {dataState === 'ready' && <div className="observed-grid">{bundle.indicators.filter((item) => item.source_id === 'world_bank_wdi' && bundle.observations.some((record) => record.indicator_id === item.id)).map((indicator) => {
       const record = bundle.observations
         .filter((item) => item.indicator_id === indicator.id && item.region === apiRegion && item.status === 'observed' && item.value !== null)
         .sort((a, b) => b.observation_period.localeCompare(a.observation_period) || b.revision - a.revision)[0]
@@ -278,13 +352,20 @@ function AdvancedObservedIndicators({ metr, japanLabor, metrState, laborState }:
     .sort((a, b) => (a.model_release_date ?? '').localeCompare(b.model_release_date ?? ''))
     .map((item) => ({ ...item, errors: [Math.max(0, item.horizon_hours - item.confidence_interval_hours.low), Math.max(0, item.confidence_interval_hours.high - item.horizon_hours)] }))
   const laborNames: Record<string, string> = { real_wage_index: '実質賃金指数', real_wage_yoy: '実質賃金の前年同月比', total_actual_work_hours: '総実労働時間', scheduled_work_hours: '所定内労働時間', overtime_work_hours: '所定外労働時間' }
-  const labor = japanLabor.filter((item) => item.region === 'JPN').sort((a, b) => (a.indicator_id ?? '').localeCompare(b.indicator_id ?? ''))
+  const laborByIndicator = new Map<string, ObservationRecord>()
+  japanLabor.filter((item) => item.region === 'JPN').forEach((item) => {
+    const key = item.indicator_id ?? item.observation_id
+    const previous = laborByIndicator.get(key)
+    if (!previous || `${item.observation_period}:${item.revision}` > `${previous.observation_period}:${previous.revision}`) laborByIndicator.set(key, item)
+  })
+  const labor = [...laborByIndicator.values()].sort((a, b) => (a.indicator_id ?? '').localeCompare(b.indicator_id ?? ''))
   return <section className="observed-section advanced-observations" aria-labelledby="advanced-observed-title">
     <div className="section-heading"><div><div className="section-kicker">TECHNOLOGY & LABOUR / OBSERVED</div><h2 id="advanced-observed-title">技術の先行変化と、働く人の結果。</h2><p>いずれも実測・公表値です。相互に合算せず、採点にも使用していません。</p></div></div>
     <>
       <article className="observed-card metr-card">
         <div className="observed-card-title"><h3>METR time horizon <span className="signal-tag leading">先行指標</span></h3><a href="https://metr.org/time-horizons/" target="_blank" rel="noreferrer">方法論 ↗</a></div>
         <p className="observed-footnote">人間専門家が通常要するタスク時間を基準に、指定成功確率でAIが遂行する能力を推定した指標です。AIが連続して自律稼働できる時間を意味しません。評価日が提供されない場合は空欄です。16時間を超える推定は公式方法論で信頼性への注意が示されています。</p>
+        <p className="observed-footnote" role="status">データ鮮度: METRの公式TH1.1系列は2026-04公開モデルまでです。公式のtime-horizonsページは2026-09-08以降更新停止を告知。2026-11-20のTH1.1+TH2合成系列は評価方式が異なるため、この図には連結していません。</p>
         <div className="metr-controls"><label>ベンチマーク版<select aria-label="METRベンチマーク版" value={benchmarkVersion} onChange={(event) => setBenchmarkVersion(event.target.value)}><option value="1.1">METR-Horizon-v1.1</option><option value="1.0">METR-Horizon-v1.0</option></select></label><label>成功確率<select aria-label="成功確率" value={threshold} onChange={(event) => setThreshold(Number(event.target.value))}><option value={0.5}>p50</option><option value={0.8}>p80</option></select></label><span className="demo-pill">先行指標 / 採点対象外</span></div>
         {metrState === 'error' ? <p className="observed-empty" role="alert">METRデータの取得に失敗しました。前回成功データが存在する場合は、その値を別途確認してください。</p> : metrState === 'loading' ? <p className="observed-empty" role="status">METRデータを読み込み中です。</p> : series.length ? <><div className="metr-chart" role="img" aria-label={`METR-Horizon-v${benchmarkVersion} ${threshold === 0.5 ? 'p50' : 'p80'} time horizon 時系列グラフ`}><ResponsiveContainer width="100%" height="100%"><LineChart data={series} margin={{ top: 12, right: 16, bottom: 24, left: 0 }}><CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="3 5"/><XAxis dataKey="model_release_date" tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-2)', fontSize: 10 }} angle={-35} textAnchor="end" interval="preserveStartEnd"/><YAxis scale="log" domain={[0.01, 'auto']} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-2)', fontSize: 10 }} label={{ value: '人間タスク時間換算（時間、対数）', angle: -90, position: 'insideLeft', fill: 'var(--muted-2)', fontSize: 10 }}/><Tooltip formatter={(value) => [`${Number(value).toFixed(2)} h`, 'time horizon']}/><Line type="monotone" dataKey="horizon_hours" name="推定値" stroke="#7cc9ad" strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }}><ErrorBar dataKey="errors" direction="y" width={4} strokeWidth={1}/></Line></LineChart></ResponsiveContainer></div>
           <p className="observed-footnote">最新モデル公開日: {series.at(-1)?.model_release_date ?? '未提供'} · 取得日: {series.at(-1)?.retrieved_at.slice(0, 10) ?? '—'} · 評価日: 公式データに未提供 · タスクセット版: {series.at(-1)?.tasks_version ?? '—'}</p>

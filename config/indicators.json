@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "status": "observations_collected_not_scored",
   "indicators": [
     {
@@ -37,7 +37,8 @@
         "attribution": "The World Bank: World Development Indicators: SDG 7.1.1 Electrification Dataset, World Bank (WB); ESMAP Tracking SDG7",
         "third_party_terms_review": "API metadata names World Bank/ESMAP as source; any conflicting per-series rights notice blocks collection"
       },
-      "score_eligible": false
+      "score_eligible": false,
+      "update_mode": "automated"
     },
     {
       "id": "basic_sanitation_access",
@@ -71,7 +72,8 @@
         "attribution": "The World Bank: World Development Indicators: WHO/UNICEF Joint Monitoring Programme for Water Supply, Sanitation and Hygiene (JMP)",
         "third_party_terms_review": "WHO/UNICEF JMP is the underlying source; withhold values if a source-specific restriction is identified"
       },
-      "score_eligible": false
+      "score_eligible": false,
+      "update_mode": "automated"
     },
     {
       "id": "life_expectancy_at_birth",
@@ -105,7 +107,8 @@
         "attribution": "The World Bank: World Development Indicators: UN World Population Prospects; national statistical offices; Eurostat Demographic Statistics",
         "third_party_terms_review": "WDI dataset terms reviewed; underlying provider notices must be honored if stricter terms are identified"
       },
-      "score_eligible": false
+      "score_eligible": false,
+      "update_mode": "automated"
     },
     {
       "id": "metr_time_horizon",
@@ -114,7 +117,7 @@
       "name_en": "METR time horizon at p50 and p80",
       "definition": "人間専門家が通常要するタスク時間を基準に、指定成功確率でAIエージェントが完遂する能力を推定した時間。連続自律稼働時間ではない。",
       "unit": "hours of human task duration",
-      "domain_id": "intellectual_work",
+      "domain_id": "intelligence",
       "regions": [
         "benchmark_tasks"
       ],
@@ -130,7 +133,8 @@
         "license": "CC BY 4.0 for METR benchmark results and plots (attribution required)",
         "attribution": "METR, Time Horizons, https://metr.org/time-horizons/",
         "third_party_terms_review": "公式ページ記載のCC BY 4.0を確認。各更新時も再確認する."
-      }
+      },
+      "update_mode": "manual"
     },
     {
       "id": "ai_inference_token_price",
@@ -139,7 +143,7 @@
       "name_en": "Published AI inference token list prices",
       "definition": "公式料金表に掲載されたモデル・バージョン別の入力/出力トークン単価。タスク完了コストや品質調整済み単価とは別。",
       "unit": "USD per million tokens",
-      "domain_id": "intellectual_work",
+      "domain_id": "intelligence",
       "regions": [
         "provider_conditions"
       ],
@@ -155,7 +159,8 @@
         "license": "Provider pricing page terms apply; factual list-price rows are manually transcribed with source and check date",
         "attribution": "See config/inference_prices.json",
         "third_party_terms_review": "Terms for each provider page are rechecked at each manual update."
-      }
+      },
+      "update_mode": "manual"
     },
     {
       "id": "real_wage_yoy",
@@ -164,7 +169,7 @@
       "name_en": "Real wage index, year-over-year change",
       "definition": "現金給与総額の賃金指数を持家の帰属家賃を除く消費者物価指数で除した実質賃金の前年同月比。実質賃金指数そのものとは別。",
       "unit": "% year-over-year",
-      "domain_id": "employment",
+      "domain_id": "work",
       "regions": [
         "JPN"
       ],
@@ -180,7 +185,8 @@
         "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
         "attribution": "厚生労働省「毎月勤労統計調査」",
         "third_party_terms_review": "MHLW page terms checked; source-specific notices must be honored."
-      }
+      },
+      "update_mode": "automated"
     },
     {
       "id": "real_wage_index",
@@ -189,7 +195,7 @@
       "name_en": "Real wage index level",
       "definition": "物価変動を調整した賃金指数。現在確認した月次一括XLSXには前年同月比はあるが、この指標の直接値は確認できていない。",
       "unit": "index",
-      "domain_id": "employment",
+      "domain_id": "work",
       "regions": [
         "JPN"
       ],
@@ -200,18 +206,19 @@
       "signal_role": "outcome",
       "signal_role_reason": "実質購買力の実現状態を表す結果指標。",
       "score_eligible": false,
-      "score_eligibility_reason": "直接の実質賃金指数系列と基準年・改訂履歴の確認後に検討する。",
+      "score_eligibility_reason": "直接の実質賃金指数系列と基準年・改訂履歴の確認後に検討する。 現行の定期collectorはこの系列を取得しない。",
       "reuse": {
         "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
         "attribution": "厚生労働省「毎月勤労統計調査」",
         "third_party_terms_review": "MHLW page terms checked."
-      }
+      },
+      "update_mode": "manual"
     },
     {
       "id": "total_actual_work_hours",
       "name_ja": "総実労働時間",
       "definition": "就業形態計・調査産業計・規模5人以上の事業所における月間総実労働時間。",
-      "domain_id": "employment",
+      "domain_id": "work",
       "source_indicator_id": "MHLW Monthly Labour Survey",
       "name_en": "総実労働時間",
       "unit": "hours/month",
@@ -230,13 +237,14 @@
         "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
         "attribution": "厚生労働省「毎月勤労統計調査」",
         "third_party_terms_review": "MHLW page terms checked."
-      }
+      },
+      "update_mode": "automated"
     },
     {
       "id": "scheduled_work_hours",
       "name_ja": "所定内労働時間",
       "definition": "同対象における月間所定内労働時間。",
-      "domain_id": "employment",
+      "domain_id": "work",
       "source_indicator_id": "MHLW Monthly Labour Survey",
       "name_en": "所定内労働時間",
       "unit": "hours/month",
@@ -255,13 +263,14 @@
         "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
         "attribution": "厚生労働省「毎月勤労統計調査」",
         "third_party_terms_review": "MHLW page terms checked."
-      }
+      },
+      "update_mode": "automated"
     },
     {
       "id": "overtime_work_hours",
       "name_ja": "所定外労働時間",
       "definition": "同対象における月間所定外労働時間。",
-      "domain_id": "employment",
+      "domain_id": "work",
       "source_indicator_id": "MHLW Monthly Labour Survey",
       "name_en": "所定外労働時間",
       "unit": "hours/month",
@@ -280,8 +289,405 @@
         "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
         "attribution": "厚生労働省「毎月勤労統計調査」",
         "third_party_terms_review": "MHLW page terms checked."
-      }
+      },
+      "update_mode": "automated"
+    },
+    {
+      "id": "solar_pv_lcoe",
+      "signal_role": "leading",
+      "signal_role_reason": "新設発電設備の技術・資本費用を示す先行的な供給コスト。家庭料金ではない。",
+      "source_indicator_id": "solar_pv_lcoe",
+      "name_ja": "utility scale solar PV LCOE",
+      "name_en": "utility scale solar PV LCOE",
+      "definition": "Global weighted average newly commissioned utility-scale solar PV LCOE; 2024 USD.",
+      "unit": "USD 2024/kWh",
+      "domain_id": "energy",
+      "regions": [
+        "WLD"
+      ],
+      "source_id": "irena_renewable_costs",
+      "source_organization": "irena_renewable_costs",
+      "source_note": "Global weighted average newly commissioned utility-scale solar PV LCOE; 2024 USD.",
+      "update_cadence": "Annual publication; report lag around seven months.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "記述的観測のみ。価格・生産量・不平等をATIに正規化する根拠は未設定。",
+        "evidence_url": "https://www.irena.org/Publications/2025/Jun/Renewable-Power-Generation-Costs-in-2024"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "CC IRENA 2025; attribution; exclude separately credited third-party material.",
+        "attribution": "irena_renewable_costs",
+        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "onshore_wind_lcoe",
+      "signal_role": "leading",
+      "signal_role_reason": "新設陸上風力の発電原価で、設備費や稼働率等を含む技術・経済的先行指標。",
+      "source_indicator_id": "onshore_wind_lcoe",
+      "name_ja": "onshore wind LCOE",
+      "name_en": "onshore wind LCOE",
+      "definition": "Global weighted average newly commissioned onshore wind LCOE; 2024 USD.",
+      "unit": "USD 2024/kWh",
+      "domain_id": "energy",
+      "regions": [
+        "WLD"
+      ],
+      "source_id": "irena_renewable_costs",
+      "source_organization": "irena_renewable_costs",
+      "source_note": "Global weighted average newly commissioned onshore wind LCOE; 2024 USD.",
+      "update_cadence": "Annual publication; report lag around seven months.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "記述的観測のみ。価格・生産量・不平等をATIに正規化する根拠は未設定。",
+        "evidence_url": "https://www.irena.org/Publications/2025/Jun/Renewable-Power-Generation-Costs-in-2024"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "CC IRENA 2025; attribution.",
+        "attribution": "irena_renewable_costs",
+        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "offshore_wind_lcoe",
+      "signal_role": "leading",
+      "signal_role_reason": "新設洋上風力の発電原価を示す先行指標。地域・資金調達条件差に留意。",
+      "source_indicator_id": "offshore_wind_lcoe",
+      "name_ja": "offshore wind LCOE",
+      "name_en": "offshore wind LCOE",
+      "definition": "Global weighted average newly commissioned offshore wind LCOE; 2024 USD.",
+      "unit": "USD 2024/kWh",
+      "domain_id": "energy",
+      "regions": [
+        "WLD"
+      ],
+      "source_id": "irena_renewable_costs",
+      "source_organization": "irena_renewable_costs",
+      "source_note": "Global weighted average newly commissioned offshore wind LCOE; 2024 USD.",
+      "update_cadence": "Annual publication.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "記述的観測のみ。価格・生産量・不平等をATIに正規化する根拠は未設定。",
+        "evidence_url": "https://www.irena.org/Publications/2025/Jun/Renewable-Power-Generation-Costs-in-2024"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "CC IRENA 2025; attribution.",
+        "attribution": "irena_renewable_costs",
+        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "battery_storage_cost",
+      "signal_role": "leading",
+      "signal_role_reason": "電力貯蔵の技術コストを示す先行指標。電池セル価格や系統統合費用と同一視しない。",
+      "source_indicator_id": "battery_storage_cost",
+      "name_ja": "battery storage cost",
+      "name_en": "battery storage cost",
+      "definition": "IRENA published battery storage cost estimate; exact system boundary as described in report.",
+      "unit": "USD 2024/kWh",
+      "domain_id": "energy",
+      "regions": [
+        "WLD"
+      ],
+      "source_id": "irena_renewable_costs",
+      "source_organization": "irena_renewable_costs",
+      "source_note": "IRENA published battery storage cost estimate; exact system boundary as described in report.",
+      "update_cadence": "Annual publication.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "記述的観測のみ。価格・生産量・不平等をATIに正規化する根拠は未設定。",
+        "evidence_url": "https://www.irena.org/Publications/2025/Jun/Renewable-Power-Generation-Costs-in-2024"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "CC IRENA 2025; attribution.",
+        "attribution": "irena_renewable_costs",
+        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "industrial_robot_production",
+      "signal_role": "leading",
+      "signal_role_reason": "生産実績は物理自動化供給の先行指標だが、設置・稼働・介入削減の結果とは異なる。",
+      "source_indicator_id": "industrial_robot_production",
+      "name_ja": "industrial robot domestic production",
+      "name_en": "industrial robot domestic production",
+      "definition": "Japan Industrial Production Index / monthly actuals; industrial robots produced.",
+      "unit": "units/month",
+      "domain_id": "robotics",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "meti_iip",
+      "source_organization": "経済産業省 生産動態統計・鉱工業指数",
+      "source_note": "Japan Industrial Production Index / monthly actuals; industrial robots produced.",
+      "update_cadence": "Monthly, preliminary then revised/final tables.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "記述的観測のみ。価格・生産量・不平等をATIに正規化する根拠は未設定。",
+        "evidence_url": "https://www.meti.go.jp/statistics/tyo/iip/result/pdf/real/b2020_202601figsj.pdf"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "Japanese government statistical publication; cite source and check official terms.",
+        "attribution": "経済産業省 生産動態統計・鉱工業指数",
+        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "cpi_food",
+      "signal_role": "contextual",
+      "signal_role_reason": "固定消費構造に対する価格変動であり実支出や生活水準そのものではない。",
+      "source_indicator_id": "cpi_food",
+      "name_ja": "CPI food",
+      "name_en": "CPI food",
+      "definition": "Japan nationwide CPI 10 major expenditure groups, food, unadjusted monthly index.",
+      "unit": "index (2025=100)",
+      "domain_id": "living-cost",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "statistics_bureau_cpi",
+      "source_organization": "statistics_bureau_cpi",
+      "source_note": "Japan nationwide CPI 10 major expenditure groups, food, unadjusted monthly index.",
+      "update_cadence": "Monthly; base revisions.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "記述的観測のみ。価格・生産量・不平等をATIに正規化する根拠は未設定。",
+        "evidence_url": "https://www.stat.go.jp/data/cpi/sokuhou/tsuki/pdf/zenkoku.pdf?period=2026-10"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "Public Statistics of Japan; source attribution required.",
+        "attribution": "statistics_bureau_cpi",
+        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "cpi_housing",
+      "signal_role": "contextual",
+      "signal_role_reason": "住宅費目の価格指数だが持家の帰属家賃を含み、市場家賃支出と異なる。",
+      "source_indicator_id": "cpi_housing",
+      "name_ja": "CPI housing",
+      "name_en": "CPI housing",
+      "definition": "Japan nationwide CPI housing; 2025 base.",
+      "unit": "index (2025=100)",
+      "domain_id": "living-cost",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "statistics_bureau_cpi",
+      "source_organization": "statistics_bureau_cpi",
+      "source_note": "Japan nationwide CPI housing; 2025 base.",
+      "update_cadence": "Monthly; base revisions and linking rules.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "記述的観測のみ。価格・生産量・不平等をATIに正規化する根拠は未設定。",
+        "evidence_url": "https://www.stat.go.jp/data/cpi/sokuhou/tsuki/pdf/zenkoku.pdf?period=2026-10"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "Public Statistics of Japan; source attribution required.",
+        "attribution": "statistics_bureau_cpi",
+        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "cpi_utilities",
+      "signal_role": "contextual",
+      "signal_role_reason": "光熱・水道の価格指数。電気・ガス・水道の実利用量や請求額とは異なる。",
+      "source_indicator_id": "cpi_utilities",
+      "name_ja": "CPI fuel, light and water charges",
+      "name_en": "CPI fuel, light and water charges",
+      "definition": "Japan nationwide CPI fuel, light and water charges group; 2025 base.",
+      "unit": "index (2025=100)",
+      "domain_id": "living-cost",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "statistics_bureau_cpi",
+      "source_organization": "statistics_bureau_cpi",
+      "source_note": "Japan nationwide CPI fuel, light and water charges group; 2025 base.",
+      "update_cadence": "Monthly; base revisions.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "記述的観測のみ。価格・生産量・不平等をATIに正規化する根拠は未設定。",
+        "evidence_url": "https://www.stat.go.jp/data/cpi/sokuhou/tsuki/pdf/zenkoku.pdf?period=2026-10"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "Public Statistics of Japan; source attribution required.",
+        "attribution": "statistics_bureau_cpi",
+        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "cpi_health",
+      "signal_role": "contextual",
+      "signal_role_reason": "保健医療サービス価格指数。医療利用量や自己負担額と区別する。",
+      "source_indicator_id": "cpi_health",
+      "name_ja": "CPI medical care",
+      "name_en": "CPI medical care",
+      "definition": "Japan nationwide CPI medical care group; 2025 base.",
+      "unit": "index (2025=100)",
+      "domain_id": "living-cost",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "statistics_bureau_cpi",
+      "source_organization": "statistics_bureau_cpi",
+      "source_note": "Japan nationwide CPI medical care group; 2025 base.",
+      "update_cadence": "Monthly; base revisions.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "記述的観測のみ。価格・生産量・不平等をATIに正規化する根拠は未設定。",
+        "evidence_url": "https://www.stat.go.jp/data/cpi/sokuhou/tsuki/pdf/zenkoku.pdf?period=2026-10"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "Public Statistics of Japan; source attribution required.",
+        "attribution": "statistics_bureau_cpi",
+        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "cpi_transport_communications",
+      "signal_role": "contextual",
+      "signal_role_reason": "交通と通信を束ねた価格指数。支出額や利用量・所得負担率は測らない。",
+      "source_indicator_id": "cpi_transport_communications",
+      "name_ja": "CPI transportation and communications",
+      "name_en": "CPI transportation and communications",
+      "definition": "Japan nationwide CPI transportation and communications group; 2025 base.",
+      "unit": "index (2025=100)",
+      "domain_id": "living-cost",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "statistics_bureau_cpi",
+      "source_organization": "statistics_bureau_cpi",
+      "source_note": "Japan nationwide CPI transportation and communications group; 2025 base.",
+      "update_cadence": "Monthly; base revisions.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "記述的観測のみ。価格・生産量・不平等をATIに正規化する根拠は未設定。",
+        "evidence_url": "https://www.stat.go.jp/data/cpi/sokuhou/tsuki/pdf/zenkoku.pdf?period=2026-10"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "Public Statistics of Japan; source attribution required.",
+        "attribution": "statistics_bureau_cpi",
+        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "gini_index",
+      "signal_role": "outcome",
+      "signal_role_reason": "所得分布の不平等度を表す結果指標。系列間の所得定義・税移転・調査差に注意する。",
+      "source_indicator_id": "gini_index",
+      "name_ja": "Gini index, Japan",
+      "name_en": "Gini index, Japan",
+      "definition": "World Bank Poverty and Inequality Platform; high-income economies often use LIS.",
+      "unit": "Gini index (0–100)",
+      "domain_id": "distribution",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "world_bank_pip_gini",
+      "source_organization": "World Bank Poverty and Inequality Platform via WDI",
+      "source_note": "World Bank Poverty and Inequality Platform; high-income economies often use LIS.",
+      "update_cadence": "Irregular; survey years; long publication lag.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "記述的観測のみ。価格・生産量・不平等をATIに正規化する根拠は未設定。",
+        "evidence_url": "https://data.worldbank.org/indicator/SI.POV.GINI?locations=JP"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。 現行の定期collectorはこの系列を取得しない。",
+      "reuse": {
+        "license": "CC BY 4.0 with World Bank dataset additional terms; attribute underlying source.",
+        "attribution": "world_bank_pip_gini",
+        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "real_wage_index_ex_imputed_rent",
+      "signal_role": "outcome",
+      "signal_role_reason": "賃金の購買力が実際の家計取引に近いCPI系列でどう変化したかを示す結果指標。",
+      "source_indicator_id": "MHLW monthly labour survey table 6",
+      "name_ja": "実質賃金指数（持家の帰属家賃を除く総合）",
+      "name_en": "Real wage index (CPI excluding imputed rent)",
+      "definition": "毎月勤労統計調査の現金給与総額を、持家の帰属家賃を除く総合CPIで実質化した指数。2020年平均=100。",
+      "unit": "index (2020=100)",
+      "domain_id": "work",
+      "regions": [
+        "JPN"
+      ],
+      "source_id": "mhlw_monthly_labor",
+      "source_organization": "厚生労働省 毎月勤労統計調査 全国調査",
+      "source_note": "速報/確報別に公表。統計改訂を保持。",
+      "update_cadence": "Monthly; preliminary followed by final",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "実質賃金指数であり、望ましい水準や充足社会への正規化根拠は未設定。",
+        "evidence_url": "https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r08/2609r/dl/pdf2609r.pdf"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "制度的・統計的改訂と比較基準を継続確認中。採点根拠なし。 現行の定期collectorはこの系列を取得しない。",
+      "reuse": {
+        "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
+        "attribution": "厚生労働省「毎月勤労統計調査」",
+        "third_party_terms_review": "MHLW PDL1.0 checked."
+      },
+      "update_mode": "manual"
     }
   ],
-  "note": "Collected values are descriptive observations only. Do not include in scoring until normalization evidence, weights, coverage, freshness limits and source reuse terms are resolved for each indicator. signal_role is descriptive classification only and is not an ATI weight or scoring input."
+  "note": "Collected values are descriptive observations only. Do not include in scoring until normalization evidence, weights, coverage, freshness limits and source reuse terms are resolved for each indicator. signal_role is descriptive classification only and is not an ATI weight or scoring input. signal_role/domain_id additions are descriptive; no new indicator is enabled for scoring."
 }
