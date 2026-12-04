@@ -2048,6 +2048,9 @@ button {
   }
 }
 @media(max-width:900px) {
+  .hero-graphic {
+    display:none
+  }
   .sidebar {
     width:205px
   }
