@@ -15,10 +15,17 @@ const demoApiCatalog = {
   indicators: demoApiRecords.map((record) => ({
     id: record.indicator_id,
     source_indicator_id: 'TEST.CODE',
+    source_id: 'world_bank_wdi',
     name_ja: record.indicator_id,
     unit: record.unit,
     reuse: { license: 'CC BY 4.0', attribution: record.source_organization },
     score_eligible: false,
+    signal_role: 'outcome',
+    signal_role_reason: 'fixture',
+    domain_id: 'energy',
+    source_organization: record.source_organization,
+    update_cadence: 'fixture',
+    update_mode: 'automated',
   })),
 }
 
@@ -44,7 +51,7 @@ describe('Abundance Observatory MVP', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: /充足社会への移行を/ })).toBeInTheDocument()
     expect(screen.getByText('DEMO / 概念表示')).toBeInTheDocument()
-    expect(screen.getByText('知的労働')).toBeInTheDocument()
+    expect(screen.getAllByText('知的労働').length).toBeGreaterThan(0)
     expect(screen.getByText('医療・生命科学')).toBeInTheDocument()
     expect(screen.getAllByText('算出不可')).toHaveLength(3)
     expect(screen.getByText('技術・社会ギャップ')).toBeInTheDocument()

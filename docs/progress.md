@@ -295,3 +295,4 @@
 - 候補規則のテストで部分一致「plan」が「planets」に誤検知することを発見。英語語句を単語境界で評価し、日本語語句は語句一致とする修正を行い、`Searching for distant planets with Astra`は`unknown`になる回帰テストを追加。
 - ローカル`gh auth status`は個人アカウント`aqua2848`の保存tokenがinvalidと報告し、GitHub API接続も失敗。GitHub接続のread権限では公開repository metadataを確認できたが、ここで使えるGitHub connectorにActions workflow dispatch APIはない。手動候補取得、push後のActions、Pages deploy/browser artifactの最終確認に影響する。pushを完了できる方法を引き続き確認し、ローカル認証復旧が必要なら最終報告で明示する。
 - コードライセンス未選定、Phase 4編集レビュー待ち維持、既存pending_review維持、ATI算出不可、Phase 5未着手を再確認。
+- Remote push `4470fb8b0c1b5a7fcab0729b333b4fb6128ebee2`を検知したGitHub Actions: pipeline job success（Ruff/33 pytest/WDI CLI/schema/snapshot）、Pages build+deploy success（run `47360392278`）。CI Frontend unit jobは新表示とfixture差分で2件失敗（領域ラベルの複数表示、test catalogに`source_id`欠落）。Pages後のPlaywright 3幅は賃金カードの重複テキストselectorで失敗。いずれもコード検査で原因を特定し、Vitest fixtureとselectorを修正、再pushして再検証する。CI frontend lint/typecheckおよびローカルlint/typecheckは成功。更新後のActions結果を最終報告に記録する。
