@@ -18,10 +18,12 @@ for (const width of widths) {
     page.on('response', (response) => { if (response.status() >= 400) failedRequests.push(`${response.status()} ${response.url()}`) })
     await page.setViewportSize({ width, height: 1000 })
     const started = Date.now()
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('./', { waitUntil: 'networkidle' })
     await expect(page.locator('.breadcrumbs strong')).toHaveText('ダッシュボード')
     await expect(page.locator('.demo-pill').first()).toBeVisible()
     await expect(page.getByText('出典付きの実測値。')).toBeVisible()
+    expect(await page.locator('svg.recharts-surface').count()).toBeGreaterThan(0)
+    expect(await page.locator('body').evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(12)
     await page.screenshot({ path: `browser-artifacts/${width}-overview.png`, fullPage: true })
     const initialMs = Date.now() - started
     const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth)

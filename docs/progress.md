@@ -179,6 +179,13 @@
 - 同文書にマイルストーン収集設計案を追加。公式ソース/RSS/API候補からの取り込み、規則分類、重複・一次ソース特定、Issue/PRレビュー、承認PRのみ公開、進展/停滞/失敗/撤回/有害影響、履歴保全を設計した。実装は未承認のため行わない。
 - Node 20警告は現行CIの`actions/checkout@v4`、`actions/setup-node@v4`、`actions/setup-python@v5`等のNode 20 targetに由来。GitHub公式告知では2026-09-23にNode 20 runner supportが撤去済みで、現在はNode 24へ強制される。すぐ壊れる警告ではないが、workflow action更新が必要。コードライセンス比較はMIT（寛容・特許付与なし）、Apache-2.0（特許許諾/明示）、GPLv3（派生配布に同一ライセンス要求）を次タスクとして整理する。今回は選定しない。
 
+### 別タスク候補（未変更）
+
+- MIT: 条件が比較的簡潔なpermissive license。明示的な特許許諾条項はない。
+- Apache-2.0: permissive。明示的特許ライセンスと侵害訴訟時の特許許諾終了条項、NOTICE等の要件がある。推奨案はApache-2.0（第三者コントリビューションと特許関連条件を明文化できるため）だが、リポジトリコードへの適用は未承認で未確定。
+- GPL-3.0: 派生物を配布する際にソース提供/同一ライセンス等のcopyleft条件を求める。共有を促進する一方、再利用側の条件が厳しい。
+- GitHub Actions allowlistはGitHub設定上`allowed_actions=all`を確認済み。workflowでは主要ActionsをSHA pinしているが、許可元制限自体は別の設定変更タスクとして残す。
+
 ### マイルストーン/Phase境界
 
 - 既存の国連採択マイルストーンは`pending_review`を維持。Phase 4の完了条件を変更しない。Phase 5には着手しない。
@@ -187,7 +194,9 @@
 ### 未完了の検証
 
 - Codex環境のDNSも現在npm registry/API.github.comで`EAI_AGAIN`。npm installの通常sandbox実行は失敗し、承認済み拡張実行でPlaywrightのlock更新は成功。ローカルChromiumは以前の確認で`libnspr4.so`不足により起動不可。
-- ActionsでWDI通信診断を含む手動update run、差分なし時の無変更確認、collector/quality/snapshot、commit-push-dispatch連鎖を実行し、診断ログから通信原因を特定する必要がある。結果が差分なしなら既存データを変えず、commit/deployを発生させない。
-- Playwright workflowの公開サイト実測、Artifactのスクリーンショット閲覧、全既存README checksの再実行が未完了。これらとCI成功を確認してから、今回の作業をcommit/pushする。
+- GitHub-hosted runnerで2026-12-04に診断付き手動run `47341491727` 成功。DNSはA/AAAA両方を返した。IPv4 API GETはHTTP 200、redirect 0、DNS 0.0004s、connect 0.007s、TLS 0.017s、first byte/total 0.167s、968 bytes。IPv6はrunnerから443へ即時接続不可。HEADは200とJSON content-type。Python collectorの6 GETすべて200、redirectなし、0.08〜0.35s、各レスポンス44KB未満、WDI API `lastupdated`の変化なし。snapshotは同一hashのため既存2026-12 snapshotがそのまま、Git diffなしでcommit/push/deploy dispatchなし。以上から現在のrunner DNS/IPv4/TLS/HTTP/ペイロード/逐次リクエストに問題は観測されず、API制限や恒常的な過負荷も確認されない。過去read timeoutの起点はログがなく断定できない。IPv6はrunner経路上で不通だがIPv4で6/6成功し、過去エラーがread timeoutなので今回の診断だけでは因果関係を証明できない。今回の変更は有界指数バックオフ+ジッターと月次ポーリングで、timeoutを拡大していない。
+- GitHub-hosted browser run `47341549919` は、テストの`page.goto('/')`がPages project base pathを外れてドメインrootのGitHub Pages 404を開くため失敗した。失敗ArtifactでDOMが404と確認でき、同時刻の実際のproject URLはHTTP 200。テストを`page.goto('./')`へ修正し、再push後に各幅を再検証する。
+- commit `de4d8ed1ba0f8ec486a329b19cc31c347544ea4f` はpush済み。CI run `47341443133`成功、Pages deploy run `47341443027`成功、WDI runは上記成功、browser runのみlocator/base path修正後の再実行待ち。
+- ローカルChromiumテストはbrowser executable未導入で起動できないため、PlaywrightをActions runnerで実行している。成果物はArtifact（保持7日）に保存。
 - 指標調査は公式一次資料に基づく実現性評価を完了。API credentialが未発行のもの、有料製品、民間情報の個別ライセンスは実取得していない。個別fileのHTTP機械取得確認が未実施な場合は候補と明記しており、採点には接続しない。
 - ATI/3軸の算出不可、coverage null。指標調査は得点の根拠ではない。
