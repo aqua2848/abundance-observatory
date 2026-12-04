@@ -1049,5 +1049,531 @@
         "scoring_observation_ids": []
       }
     ]
+  },
+  {
+    "snapshot_id": "347701ee21a22f8e82cb46ca",
+    "month": "2026-12",
+    "calculated_at": "2026-12-04T15:32:36.126240Z",
+    "methodology_version": "0.2.0",
+    "processor_version": "0.2.0",
+    "configuration_sha256": "0281404c24f7aa9976090147200379c5fb4e0f21f0ead1bf77498620e97880d2",
+    "input_observation_ids": [
+      "basic_sanitation_access:JP:2024:r1",
+      "basic_sanitation_access:US:2024:r1",
+      "basic_sanitation_access:WLD:2024:r1",
+      "electricity_access:JP:2024:r1",
+      "electricity_access:US:2024:r1",
+      "electricity_access:WLD:2024:r1",
+      "life_expectancy_at_birth:JP:2024:r1",
+      "life_expectancy_at_birth:US:2024:r1",
+      "life_expectancy_at_birth:WLD:2024:r1"
+    ],
+    "regions": [
+      {
+        "region": "WLD",
+        "axis_scores": {
+          "technical": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "economic": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "social": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          }
+        },
+        "ati": null,
+        "ati_unavailable_reason": "All three axis scores are required; one or more axes are unavailable.",
+        "observation_freshness": [
+          {
+            "observation_id": "electricity_access:WLD:2024:r1",
+            "indicator_id": "electricity_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "basic_sanitation_access:WLD:2024:r1",
+            "indicator_id": "basic_sanitation_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "life_expectancy_at_birth:WLD:2024:r1",
+            "indicator_id": "life_expectancy_at_birth",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          }
+        ],
+        "input_observation_ids": [
+          "electricity_access:WLD:2024:r1",
+          "basic_sanitation_access:WLD:2024:r1",
+          "life_expectancy_at_birth:WLD:2024:r1"
+        ],
+        "scoring_observation_ids": []
+      },
+      {
+        "region": "JP",
+        "axis_scores": {
+          "technical": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "economic": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "social": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          }
+        },
+        "ati": null,
+        "ati_unavailable_reason": "All three axis scores are required; one or more axes are unavailable.",
+        "observation_freshness": [
+          {
+            "observation_id": "electricity_access:JP:2024:r1",
+            "indicator_id": "electricity_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "basic_sanitation_access:JP:2024:r1",
+            "indicator_id": "basic_sanitation_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "life_expectancy_at_birth:JP:2024:r1",
+            "indicator_id": "life_expectancy_at_birth",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          }
+        ],
+        "input_observation_ids": [
+          "electricity_access:JP:2024:r1",
+          "basic_sanitation_access:JP:2024:r1",
+          "life_expectancy_at_birth:JP:2024:r1"
+        ],
+        "scoring_observation_ids": []
+      },
+      {
+        "region": "US",
+        "axis_scores": {
+          "technical": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "economic": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "social": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          }
+        },
+        "ati": null,
+        "ati_unavailable_reason": "All three axis scores are required; one or more axes are unavailable.",
+        "observation_freshness": [
+          {
+            "observation_id": "electricity_access:US:2024:r1",
+            "indicator_id": "electricity_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "basic_sanitation_access:US:2024:r1",
+            "indicator_id": "basic_sanitation_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "life_expectancy_at_birth:US:2024:r1",
+            "indicator_id": "life_expectancy_at_birth",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          }
+        ],
+        "input_observation_ids": [
+          "electricity_access:US:2024:r1",
+          "basic_sanitation_access:US:2024:r1",
+          "life_expectancy_at_birth:US:2024:r1"
+        ],
+        "scoring_observation_ids": []
+      },
+      {
+        "region": "EU",
+        "axis_scores": {
+          "technical": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "economic": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "social": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          }
+        },
+        "ati": null,
+        "ati_unavailable_reason": "All three axis scores are required; one or more axes are unavailable.",
+        "observation_freshness": [],
+        "input_observation_ids": [],
+        "scoring_observation_ids": []
+      },
+      {
+        "region": "CN",
+        "axis_scores": {
+          "technical": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "economic": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "social": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          }
+        },
+        "ati": null,
+        "ati_unavailable_reason": "All three axis scores are required; one or more axes are unavailable.",
+        "observation_freshness": [],
+        "input_observation_ids": [],
+        "scoring_observation_ids": []
+      }
+    ]
+  },
+  {
+    "snapshot_id": "68050fe9576b8618ad5b7d54",
+    "month": "2026-12",
+    "calculated_at": "2026-12-04T15:33:56.624832Z",
+    "methodology_version": "0.2.0",
+    "processor_version": "0.2.0",
+    "configuration_sha256": "95348be013788fb4dd5771957fab482f73e9c8ad3e07bb998657c19b0d88b5e6",
+    "input_observation_ids": [
+      "basic_sanitation_access:JP:2024:r1",
+      "basic_sanitation_access:US:2024:r1",
+      "basic_sanitation_access:WLD:2024:r1",
+      "electricity_access:JP:2024:r1",
+      "electricity_access:US:2024:r1",
+      "electricity_access:WLD:2024:r1",
+      "life_expectancy_at_birth:JP:2024:r1",
+      "life_expectancy_at_birth:US:2024:r1",
+      "life_expectancy_at_birth:WLD:2024:r1"
+    ],
+    "regions": [
+      {
+        "region": "WLD",
+        "axis_scores": {
+          "technical": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "economic": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "social": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          }
+        },
+        "ati": null,
+        "ati_unavailable_reason": "All three axis scores are required; one or more axes are unavailable.",
+        "observation_freshness": [
+          {
+            "observation_id": "electricity_access:WLD:2024:r1",
+            "indicator_id": "electricity_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "basic_sanitation_access:WLD:2024:r1",
+            "indicator_id": "basic_sanitation_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "life_expectancy_at_birth:WLD:2024:r1",
+            "indicator_id": "life_expectancy_at_birth",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          }
+        ],
+        "input_observation_ids": [
+          "electricity_access:WLD:2024:r1",
+          "basic_sanitation_access:WLD:2024:r1",
+          "life_expectancy_at_birth:WLD:2024:r1"
+        ],
+        "scoring_observation_ids": []
+      },
+      {
+        "region": "JP",
+        "axis_scores": {
+          "technical": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "economic": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "social": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          }
+        },
+        "ati": null,
+        "ati_unavailable_reason": "All three axis scores are required; one or more axes are unavailable.",
+        "observation_freshness": [
+          {
+            "observation_id": "electricity_access:JP:2024:r1",
+            "indicator_id": "electricity_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "basic_sanitation_access:JP:2024:r1",
+            "indicator_id": "basic_sanitation_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "life_expectancy_at_birth:JP:2024:r1",
+            "indicator_id": "life_expectancy_at_birth",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          }
+        ],
+        "input_observation_ids": [
+          "electricity_access:JP:2024:r1",
+          "basic_sanitation_access:JP:2024:r1",
+          "life_expectancy_at_birth:JP:2024:r1"
+        ],
+        "scoring_observation_ids": []
+      },
+      {
+        "region": "US",
+        "axis_scores": {
+          "technical": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "economic": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "social": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          }
+        },
+        "ati": null,
+        "ati_unavailable_reason": "All three axis scores are required; one or more axes are unavailable.",
+        "observation_freshness": [
+          {
+            "observation_id": "electricity_access:US:2024:r1",
+            "indicator_id": "electricity_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "basic_sanitation_access:US:2024:r1",
+            "indicator_id": "basic_sanitation_access",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          },
+          {
+            "observation_id": "life_expectancy_at_birth:US:2024:r1",
+            "indicator_id": "life_expectancy_at_birth",
+            "observation_period": "2024",
+            "age_years": 2,
+            "freshness_limit_years": 3,
+            "status": "fresh"
+          }
+        ],
+        "input_observation_ids": [
+          "electricity_access:US:2024:r1",
+          "basic_sanitation_access:US:2024:r1",
+          "life_expectancy_at_birth:US:2024:r1"
+        ],
+        "scoring_observation_ids": []
+      },
+      {
+        "region": "EU",
+        "axis_scores": {
+          "technical": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "economic": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "social": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          }
+        },
+        "ati": null,
+        "ati_unavailable_reason": "All three axis scores are required; one or more axes are unavailable.",
+        "observation_freshness": [],
+        "input_observation_ids": [],
+        "scoring_observation_ids": []
+      },
+      {
+        "region": "CN",
+        "axis_scores": {
+          "technical": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "economic": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          },
+          "social": {
+            "score": null,
+            "coverage": null,
+            "eligible_indicator_count": 0,
+            "scoring_observation_ids": [],
+            "unavailable_reason": "no score-eligible indicators are configured"
+          }
+        },
+        "ati": null,
+        "ati_unavailable_reason": "All three axis scores are required; one or more axes are unavailable.",
+        "observation_freshness": [],
+        "input_observation_ids": [],
+        "scoring_observation_ids": []
+      }
+    ]
   }
 ]

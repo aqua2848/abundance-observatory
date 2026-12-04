@@ -300,3 +300,12 @@
 - 続くcommit `7dfbb608ee69fbaf8bcfcc5df2efbc4d92fef8ef`でPython pipeline・Frontend lint/typecheck/Vitestが成功、Pages deployも成功。Playwrightで768pxの24pxオーバーフローを確認し、1440/390pxでは同じ横幅エラーなし。768px時のoverflow要素をログ化する診断とWDI card selector修正を追加し、追加CSSを最小にして原因特定後にレイアウトを修正する。
 - PlaywrightのDOM診断では768px overflowのviewport右端要素に、900px以下で`right:-65px`指定された装飾用`hero-graphic`が含まれていた。タブレット表示ではこの非情報要素を非表示にして画面幅内へ収める修正を追加。METRテーブル自体は`.metr-table-wrap`内の横スクロール領域に限定し、データ表の可読性を維持する。再デプロイ後に幅3種すべてで検証する。
 - hero graphicをtablet幅で隠した後もPlaywrightでdocument width 792pxが続き、METR表は横スクロールwrapper内に限定されていた。原因をmain shellの横幅制約不足と特定したので、固定sidebarの幅を差し引く`calc(100% - sidebar)`をdesktop/tablet各breakpointに明示し、mobileはviewport幅に戻す修正を追加。画面幅をCIで再確認する。
+
+### 2026-12-04追記 — Phase 4.7 最終検証
+
+- 最新のIRENA公式2025年報告（2026-07-02公表、©IRENA 2026、出典表示付き再利用可・別掲第三者資料は除外）を追加調査。2025 USD建ての世界加重平均LCOE（新設utility-scale）は太陽光44、陸上風力33、洋上風力78 USD/MWh。4時間utility-scale蓄電池システム導入費は約140 USD/kWh。従来の2024 USD系列や蓄電池のセル/パック価格と混合しないよう、2025価格基準の別指標および別の蓄電池システム境界として手動記録した。2024年以前の観測とsnapshotは変更していない。
+- 2025年エネルギー観測の追加後、月次snapshotを追記（snapshot ID `347701ee21a22f8e82cb46ca`）。snapshot Schema 5件成功。ruff通過、pytestはversion/source metadataの期待値を含む2件が最初に失敗したため修正後に再実行する。
+- Playwright公開サイト検査で1440px、390pxは通過したが、768pxは横幅792pxと失敗。診断でMETR表のscroll wrapper（485px、overflow-x:auto）自体は正しい一方、親の`.advanced-observations`がscrollWidth 565pxとなり24px相当の超過が文書へ伝播することを特定した。親セクションでoverflow-xをclipし表内のスクロールを保持する修正を実施。
+- 修正commit `79706a94573de4b4ad890b04edf7dfcc622170a4`でCI run `47365368850`成功、Pages run `47365368893`成功。Playwright run `47365513188`成功。1440/768/390pxのdocument widthはいずれもviewportと一致、初期表示1891/1674/1545ms、チャート2個、console error 0、failed network request 0。各幅で5画面の遷移/スクリーンショット、初期画面再読込、METR版と成功確率切替、DEMO/実測/欠損値、light/darkを確認。15枚をActions artifact `15856683323`（約5.46MB、2026-12-11まで）に保存。
+- コード、データ辞書、調査記録、計画、方法論、進捗の更新を含む最終commit push後にもCI/Pages/Playwrightを再実行し、最終SHAとrun IDを以下へ追記する。
+- 最新候補キューは今回live取得していない。GitHub connectorにworkflow_dispatch機能がなく、候補収集workflowのscheduleは週次、pushでは起動しないため、保持済み候補queue 62件をoffline read-onlyで表示したPhase4.6継続結果をlive dry-runと表記しない。Issue作成と正式承認は0件。次回承認時にGitHub Actions workflow_dispatchで新規source取得し、artifactをレビューする。

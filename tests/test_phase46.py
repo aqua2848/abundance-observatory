@@ -105,7 +105,7 @@ def test_metr_fetch_failure_does_not_replace_observations(tmp_path) -> None:
 
 def test_signal_role_dictionary_is_complete_and_not_scoring_weight() -> None:
     catalog = json.loads(open("config/indicators.json", encoding="utf-8").read())
-    assert catalog["version"] == "0.4.0"
+    assert catalog["version"] == "0.4.1"
     assert {item["signal_role"] for item in catalog["indicators"]} <= {
         "leading",
         "outcome",

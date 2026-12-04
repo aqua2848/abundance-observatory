@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.4.1",
   "status": "observations_collected_not_scored",
   "indicators": [
     {
@@ -685,6 +685,138 @@
         "license": "Public Data Utilization Terms (Japan) v1.0; attribution and processing notice required",
         "attribution": "厚生労働省「毎月勤労統計調査」",
         "third_party_terms_review": "MHLW PDL1.0 checked."
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "solar_pv_lcoe_2025_usd",
+      "signal_role": "leading",
+      "signal_role_reason": "新設発電設備の技術・資本費用を示す先行的な供給コスト。家庭料金ではない。",
+      "source_indicator_id": "solar_pv_lcoe_2025_usd",
+      "name_ja": "太陽光発電LCOE（2025 USD）",
+      "name_en": "Solar PV LCOE (2025 USD)",
+      "definition": "Global weighted-average LCOE; newly commissioned utility-scale solar PV; 2025 USD/kWh.",
+      "unit": "USD 2025/kWh",
+      "domain_id": "energy",
+      "regions": [
+        "WLD"
+      ],
+      "source_id": "irena_renewable_costs_2025",
+      "source_organization": "International Renewable Energy Agency (IRENA)",
+      "source_note": "Global weighted-average LCOE; newly commissioned utility-scale solar PV; 2025 USD/kWh.",
+      "update_cadence": "Annual publication; manual transcription after report and reuse review.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "異なるコスト指標をATIへ正規化する根拠は未設定。記述的観測のみ。",
+        "evidence_url": "https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "© IRENA 2026; publication permits reuse with acknowledgement unless otherwise stated; exclude separately attributed third-party content.",
+        "attribution": "IRENA (2026), Renewable power generation costs in 2025",
+        "third_party_terms_review": "Third-party material excluded; transcribed reported aggregate values only."
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "onshore_wind_lcoe_2025_usd",
+      "signal_role": "leading",
+      "signal_role_reason": "新設陸上風力の発電原価で、設備費や稼働率等を含む技術・経済的先行指標。",
+      "source_indicator_id": "onshore_wind_lcoe_2025_usd",
+      "name_ja": "陸上風力LCOE（2025 USD）",
+      "name_en": "Onshore wind LCOE (2025 USD)",
+      "definition": "Global weighted-average LCOE; newly commissioned onshore wind; 2025 USD/kWh.",
+      "unit": "USD 2025/kWh",
+      "domain_id": "energy",
+      "regions": [
+        "WLD"
+      ],
+      "source_id": "irena_renewable_costs_2025",
+      "source_organization": "International Renewable Energy Agency (IRENA)",
+      "source_note": "Global weighted-average LCOE; newly commissioned onshore wind; 2025 USD/kWh.",
+      "update_cadence": "Annual publication; manual transcription after report and reuse review.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "異なるコスト指標をATIへ正規化する根拠は未設定。記述的観測のみ。",
+        "evidence_url": "https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "© IRENA 2026; publication permits reuse with acknowledgement unless otherwise stated; exclude separately attributed third-party content.",
+        "attribution": "IRENA (2026), Renewable power generation costs in 2025",
+        "third_party_terms_review": "Third-party material excluded; transcribed reported aggregate values only."
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "offshore_wind_lcoe_2025_usd",
+      "signal_role": "leading",
+      "signal_role_reason": "新設洋上風力の発電原価を示す先行指標。地域・資金調達条件差に留意。",
+      "source_indicator_id": "offshore_wind_lcoe_2025_usd",
+      "name_ja": "洋上風力LCOE（2025 USD）",
+      "name_en": "Offshore wind LCOE (2025 USD)",
+      "definition": "Global weighted-average LCOE; newly commissioned offshore wind; 2025 USD/kWh.",
+      "unit": "USD 2025/kWh",
+      "domain_id": "energy",
+      "regions": [
+        "WLD"
+      ],
+      "source_id": "irena_renewable_costs_2025",
+      "source_organization": "International Renewable Energy Agency (IRENA)",
+      "source_note": "Global weighted-average LCOE; newly commissioned offshore wind; 2025 USD/kWh.",
+      "update_cadence": "Annual publication; manual transcription after report and reuse review.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "異なるコスト指標をATIへ正規化する根拠は未設定。記述的観測のみ。",
+        "evidence_url": "https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "© IRENA 2026; publication permits reuse with acknowledgement unless otherwise stated; exclude separately attributed third-party content.",
+        "attribution": "IRENA (2026), Renewable power generation costs in 2025",
+        "third_party_terms_review": "Third-party material excluded; transcribed reported aggregate values only."
+      },
+      "update_mode": "manual"
+    },
+    {
+      "id": "battery_system_installed_cost_4h",
+      "signal_role": "leading",
+      "signal_role_reason": "電力貯蔵の技術コストを示す先行指標。電池セル価格や系統統合費用と同一視しない。",
+      "source_indicator_id": "battery_system_installed_cost_4h",
+      "name_ja": "4時間定置用蓄電池システム導入費（2025 USD）",
+      "name_en": "Four-hour utility-scale battery installed cost (2025 USD)",
+      "definition": "IRENA estimated installed cost for a four-hour utility-scale battery system; approximate, distinct from cells and packs.",
+      "unit": "USD 2025/kWh",
+      "domain_id": "energy",
+      "regions": [
+        "WLD"
+      ],
+      "source_id": "irena_renewable_costs_2025",
+      "source_organization": "International Renewable Energy Agency (IRENA)",
+      "source_note": "Approximate installed cost; four-hour utility-scale battery. Do not combine with cell/pack or other system boundaries.",
+      "update_cadence": "Annual publication; manual transcription after report and reuse review.",
+      "freshness_limit_years": null,
+      "normalization": {
+        "status": "not_configured",
+        "evidence": "設備条件・稼働条件を考慮した社会的効果への正規化根拠は未設定。記述的観測のみ。",
+        "evidence_url": "https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025"
+      },
+      "weight": 1.0,
+      "score_eligible": false,
+      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
+      "reuse": {
+        "license": "© IRENA 2026; publication permits reuse with acknowledgement unless otherwise stated; exclude separately attributed third-party content.",
+        "attribution": "IRENA (2026), Renewable power generation costs in 2025",
+        "third_party_terms_review": "Third-party material excluded; approximate reported aggregate only."
       },
       "update_mode": "manual"
     }

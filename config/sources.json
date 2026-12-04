@@ -100,6 +100,16 @@
       "auth": "none",
       "dataset_license": "CC BY 4.0 with World Bank additional terms and underlying source attribution",
       "reuse_review": "Japan 2020 latest available; survey concept and vintage caveat recorded."
+    },
+    {
+      "id": "irena_renewable_costs_2025",
+      "name": "IRENA Renewable Power Generation Costs in 2025",
+      "source_type": "intergovernmental_organization",
+      "url": "https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025",
+      "status": "adopted_manual_observation",
+      "auth": "none",
+      "dataset_license": "© IRENA 2026; free reuse with acknowledgement unless otherwise stated; exclude separately attributed third-party material",
+      "reuse_review": "2025 USD weighted global LCOE and approximate four-hour utility-scale battery system cost manually transcribed from official report; annual PDF, no stable public API."
     }
   ]
 }
