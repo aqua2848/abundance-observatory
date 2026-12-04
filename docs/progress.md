@@ -304,8 +304,17 @@
 ### 2026-12-04追記 — Phase 4.7 最終検証
 
 - 最新のIRENA公式2025年報告（2026-07-02公表、©IRENA 2026、出典表示付き再利用可・別掲第三者資料は除外）を追加調査。2025 USD建ての世界加重平均LCOE（新設utility-scale）は太陽光44、陸上風力33、洋上風力78 USD/MWh。4時間utility-scale蓄電池システム導入費は約140 USD/kWh。従来の2024 USD系列や蓄電池のセル/パック価格と混合しないよう、2025価格基準の別指標および別の蓄電池システム境界として手動記録した。2024年以前の観測とsnapshotは変更していない。
-- 2025年エネルギー観測の追加後、月次snapshotを追記（snapshot ID `347701ee21a22f8e82cb46ca`）。snapshot Schema 5件成功。ruff通過、pytestはversion/source metadataの期待値を含む2件が最初に失敗したため修正後に再実行する。
+- 2025年エネルギー観測の追加後、月次snapshotをappend-onlyで追記。indicator source metadataを修正した後に設定hashが変化したため、同じ月のsnapshotをもう1件追記（最終snapshot ID `68050fe9576b8618ad5b7d54`）。旧snapshotは変更せず、snapshot Schema 6件で検証。ruff通過、version/source metadata期待値の2件を修正した後のpytestは33件成功。
 - Playwright公開サイト検査で1440px、390pxは通過したが、768pxは横幅792pxと失敗。診断でMETR表のscroll wrapper（485px、overflow-x:auto）自体は正しい一方、親の`.advanced-observations`がscrollWidth 565pxとなり24px相当の超過が文書へ伝播することを特定した。親セクションでoverflow-xをclipし表内のスクロールを保持する修正を実施。
 - 修正commit `79706a94573de4b4ad890b04edf7dfcc622170a4`でCI run `47365368850`成功、Pages run `47365368893`成功。Playwright run `47365513188`成功。1440/768/390pxのdocument widthはいずれもviewportと一致、初期表示1891/1674/1545ms、チャート2個、console error 0、failed network request 0。各幅で5画面の遷移/スクリーンショット、初期画面再読込、METR版と成功確率切替、DEMO/実測/欠損値、light/darkを確認。15枚をActions artifact `15856683323`（約5.46MB、2026-12-11まで）に保存。
-- コード、データ辞書、調査記録、計画、方法論、進捗の更新を含む最終commit push後にもCI/Pages/Playwrightを再実行し、最終SHAとrun IDを以下へ追記する。
+- 最終実装・調査・データcommit `d1a8608f89a42320c370ee1706ce94e3f7f0df05`でCI `47366414022`、Pages deploy `47366414080`、公開サイトPlaywright `47366567856`がすべて成功。Playwright最終表示は1440/768/390pxで1,865/1,393/1,381ms、document widthは各viewportと一致、console/network error 0、chart 2個。15枚のスクリーンショットをArtifact `15856769504`（約5.55MB、2026-12-11まで）へ保存。
 - 最新候補キューは今回live取得していない。GitHub connectorにworkflow_dispatch機能がなく、候補収集workflowのscheduleは週次、pushでは起動しないため、保持済み候補queue 62件をoffline read-onlyで表示したPhase4.6継続結果をlive dry-runと表記しない。Issue作成と正式承認は0件。次回承認時にGitHub Actions workflow_dispatchで新規source取得し、artifactをレビューする。
+
+
+### Phase 4.7 完了時の運用・Git状態
+
+- 最終CIでPython lint/33 tests/schema/milestone/snapshot検証、およびFrontend lint/typecheck/Vitest/buildが成功。ローカルNode 18ではVite build/Vitestの`node:util.styleText`要件を満たせず、GitHub Actions Node 24の実行結果を最終判定に使用した。ローカルfrontend lint/typecheckは成功。
+- 新しいIRENA 2025指標を含む最終公開サイトでブラウザー検査済み。Pages公開URLは`https://aqua2848.github.io/abundance-observatory/`。Artifactsは一時保存で、2026-12-11に期限切れ。
+- GitHub connectorを通じて`main`へcommit/pushした。ローカル`gh auth status`の資格情報は無効で、workspaceの`.git`も書込不可のため、GitHub APIのGit Data経由でcommit objectを作成し、fast-forward ref更新した。最新リモートSHAは`d1a8608f89a42320c370ee1706ce94e3f7f0df05`。
+- weekly candidate workflowはschedule/dispatch専用でpushでは動かず、現接続からworkflow_dispatchが提供されていないため今回fresh live dry-runは未実施。保持した旧queueのoffline再表示のみ。Issue作成・正式マイルストーン承認はいずれも0件。候補10件の内容を最終報告に明記し、live取得結果ではないことを各件に付す。
+- ATIおよび3軸スコアは算出不可。Phase 4編集レビュー待ち状態、Phase 4完了条件、既存pending_review状態を維持。Phase 5は未着手。
