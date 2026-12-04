@@ -90,6 +90,36 @@ def test_fetch_uses_latest_non_null_value_and_keeps_zero_as_a_real_value(
     ]
 
 
+def test_gini_collector_filters_source_and_preserves_japan_region(tmp_path, monkeypatch):
+    config_path = tmp_path / "indicators.json"
+    config_path.write_text(json.dumps({"indicators": [{
+        "id": "gini_index", "source_indicator_id": "SI.POV.GINI",
+        "unit": "Gini index (0–100)", "source_id": "world_bank_pip_gini",
+        "regions": ["JPN"], "output_regions": {"JPN": "JPN"},
+        "source_license": "CC BY 4.0 with World Bank dataset additional terms",
+    }, {
+        "id": "other", "source_indicator_id": "OTHER", "unit": "x",
+        "source_id": "not_world_bank",
+    }]}))
+
+    def fake_request(url: str):
+        if "/country/" not in url:
+            return [{}, [{"source": {"value": "World Development Indicators"},
+                         "sourceOrganization": "World Bank, Poverty and Inequality Platform"}]]
+        return [{"pages": 1, "lastupdated": "2026-11-11"}, [
+            {"countryiso3code": "JPN", "date": "2020", "value": 32.3},
+            {"countryiso3code": "USA", "date": "2021", "value": 41.8},
+        ]]
+
+    monkeypatch.setattr(world_bank, "request_json", fake_request)
+    observations = world_bank.fetch_observations(config_path, "world_bank_pip_gini")
+    assert [(row.region, row.observation_period, row.value) for row in observations] == [
+        ("JPN", "2020", 32.3)
+    ]
+    assert observations[0].source_organization == "World Bank, Poverty and Inequality Platform"
+    assert observations[0].source_license.startswith("CC BY 4.0")
+
+
 def test_collection_failure_does_not_change_existing_history(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
@@ -98,7 +128,7 @@ def test_collection_failure_does_not_change_existing_history(
     original = json.dumps([make_observation(50).model_dump(mode="json")])
     output_path.write_text(original, encoding="utf-8")
 
-    def fail_fetch(_config_path: Path):
+    def fail_fetch(_config_path: Path, *_args):
         raise world_bank.CollectionError("test network error")
 
     monkeypatch.setattr(world_bank, "fetch_observations", fail_fetch)

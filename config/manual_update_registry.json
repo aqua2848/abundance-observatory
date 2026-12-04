@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "policy": "Schedule is an operational review reminder, not evidence that an upstream source published a new value. Keep prior observations unchanged on failure.",
+  "indicators": [
+    {
+      "indicator_id": "metr_time_horizon",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2026-12-11",
+      "review_cadence": "weekly",
+      "status": "manual",
+      "procedure": "Compare official METR data repository and methodology pages; preserve TH versions as separate series.",
+      "estimated_minutes": 15,
+      "source_url": "https://metr.org/time-horizons/"
+    },
+    {
+      "indicator_id": "ai_inference_token_price",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-01-04",
+      "review_cadence": "monthly",
+      "status": "manual",
+      "procedure": "Check official provider price pages; record only verified current list prices and conditions.",
+      "estimated_minutes": 30,
+      "source_url": "config/inference_prices.json"
+    },
+    {
+      "indicator_id": "real_wage_index",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-01-08",
+      "review_cadence": "monthly",
+      "status": "manual",
+      "procedure": "Check MHLW Monthly Labour Survey official release and validate index/base/revision status before append.",
+      "estimated_minutes": 30,
+      "source_url": "https://www.mhlw.go.jp/toukei/list/30-1a.html"
+    },
+    {
+      "indicator_id": "industrial_robot_production",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-01-31",
+      "review_cadence": "monthly",
+      "status": "manual",
+      "procedure": "Check METI Current Survey of Production preliminary and revised tables; distinguish production from installations/operational stock.",
+      "estimated_minutes": 20,
+      "source_url": "https://www.meti.go.jp/statistics/tyo/seidou/result/ichiran/08_seidou.html"
+    },
+    {
+      "indicator_id": "solar_pv_lcoe",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-12-04",
+      "review_cadence": "annual",
+      "status": "manual",
+      "procedure": "Review IRENA renewable power generation costs publication; preserve currency, price year, region and method.",
+      "estimated_minutes": 30,
+      "source_url": "https://www.irena.org/Publications"
+    },
+    {
+      "indicator_id": "onshore_wind_lcoe",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-12-04",
+      "review_cadence": "annual",
+      "status": "manual",
+      "procedure": "Review IRENA renewable power generation costs publication; preserve currency, price year, region and method.",
+      "estimated_minutes": 30,
+      "source_url": "https://www.irena.org/Publications"
+    },
+    {
+      "indicator_id": "offshore_wind_lcoe",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-12-04",
+      "review_cadence": "annual",
+      "status": "manual",
+      "procedure": "Review IRENA renewable power generation costs publication; preserve currency, price year, region and method.",
+      "estimated_minutes": 30,
+      "source_url": "https://www.irena.org/Publications"
+    },
+    {
+      "indicator_id": "battery_storage_cost",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-12-04",
+      "review_cadence": "annual",
+      "status": "manual",
+      "procedure": "Review IRENA cost source and distinguish cell, pack, and installed system prices.",
+      "estimated_minutes": 30,
+      "source_url": "https://www.irena.org/Publications"
+    },
+    {
+      "indicator_id": "real_wage_index_ex_imputed_rent",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-01-08",
+      "review_cadence": "monthly",
+      "status": "manual",
+      "procedure": "Check MHLW Monthly Labour Survey official real-wage index excluding imputed rent; keep methodology series distinct and append only values published by MHLW.",
+      "estimated_minutes": 30,
+      "source_url": "https://www.mhlw.go.jp/toukei/list/30-1a.html"
+    },
+    {
+      "indicator_id": "solar_pv_lcoe_2025_usd",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-12-04",
+      "review_cadence": "annual",
+      "status": "manual",
+      "procedure": "Review IRENA 2025 cost publication and preserve price year, currency and region.",
+      "estimated_minutes": 30,
+      "source_url": "https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025"
+    },
+    {
+      "indicator_id": "onshore_wind_lcoe_2025_usd",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-12-04",
+      "review_cadence": "annual",
+      "status": "manual",
+      "procedure": "Review IRENA 2025 cost publication and preserve price year, currency and region.",
+      "estimated_minutes": 30,
+      "source_url": "https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025"
+    },
+    {
+      "indicator_id": "offshore_wind_lcoe_2025_usd",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-12-04",
+      "review_cadence": "annual",
+      "status": "manual",
+      "procedure": "Review IRENA 2025 cost publication and preserve price year, currency and region.",
+      "estimated_minutes": 30,
+      "source_url": "https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025"
+    },
+    {
+      "indicator_id": "battery_system_installed_cost_4h",
+      "last_checked": "2026-12-04",
+      "next_check_due": "2027-12-04",
+      "review_cadence": "annual",
+      "status": "manual",
+      "procedure": "Review IRENA four-hour installed battery system cost; keep separate from cell, pack and unspecified storage metrics.",
+      "estimated_minutes": 30,
+      "source_url": "https://www.irena.org/Publications/2026/Jul/Renewable-Power-Generation-Costs-in-2025"
+    }
+  ]
+}

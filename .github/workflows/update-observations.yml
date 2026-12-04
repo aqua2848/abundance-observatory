@@ -35,10 +35,15 @@ jobs:
         run: |
           uv run python -m pipeline.collectors.metr
           uv run python -m pipeline.collectors.japan_labor
+      - name: Fetch Statistics Bureau CPI from official CSV
+        id: cpi
+        continue-on-error: true
+        run: uv run python -m pipeline.collectors.japan_cpi
       - name: Validate normalized public observations
         run: |
           uv run python -m pipeline.schema_check schemas/metr_observation.schema.json data/observations/metr_time_horizons.json
           uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/japan_labor.json
+          uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/japan_cost_of_living.json
           uv run python - <<'PY'
           import json
           from pathlib import Path
@@ -54,7 +59,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/observations/metr_time_horizons.json data/observations/japan_labor.json
+          git add data/observations/metr_time_horizons.json data/observations/japan_labor.json data/observations/japan_cost_of_living.json
           if git diff --cached --quiet; then
             echo 'No source changes; no commit or deploy.'
             exit 0

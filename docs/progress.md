@@ -318,3 +318,45 @@
 - GitHub connectorを通じて`main`へcommit/pushした。ローカル`gh auth status`の資格情報は無効で、workspaceの`.git`も書込不可のため、GitHub APIのGit Data経由でcommit objectを作成し、fast-forward ref更新した。Phase実装commitは`d1a8608f89a42320c370ee1706ce94e3f7f0df05`で、後続にこの進捗記録の更新commitを追加。
 - weekly candidate workflowはschedule/dispatch専用でpushでは動かず、現接続からworkflow_dispatchが提供されていないため今回fresh live dry-runは未実施。保持した旧queueのoffline再表示のみ。Issue作成・正式マイルストーン承認はいずれも0件。候補10件の内容を最終報告に明記し、live取得結果ではないことを各件に付す。
 - ATIおよび3軸スコアは算出不可。Phase 4編集レビュー待ち状態、Phase 4完了条件、既存pending_review状態を維持。Phase 5は未着手。
+
+## 2026-12-05 — Phase 4.8: 継続観測体制の完成（実装・検証中）
+
+### 目的と状態
+
+- Phase 4.7は受入済み。Phase 4.8に着手し、Phase 5には着手しない。Phase 4の編集レビュー待ちと既存の`pending_review`マイルストーン状態、Phase 4の完了条件は変更しない。
+- 技術の進展と社会への還元を別々に観測し、根拠の不足するATI・軸スコア・到達年は算出しない。新規データは記述・追跡用で、採点対象はすべてfalseのまま。
+
+### 候補収集の監査・改善
+
+- 現行allowlistはMETR Releases、Crossref、ClinicalTrials.gov、DOE RSS、arXiv Atom、PubMed E-utilitiesの6ソース。前回成功run `47352359614`は72件（PubMed20、arXiv20、Crossref12、ClinicalTrials.gov20、METR/DOE各0）、報告内訳は40件採択可能・20件未来日隔離・12件初回取得時点で古い候補。
+- 現在のローカル保持queueは62件（OpenAI News30、ClinicalTrials.gov20、Crossref12）。OpenAI Newsは現行6ソースに含まれない。arXiv/PubMed候補はqueueに見当たらず、現行source構成ともPhase 4.6の72件記録とも一致しない。正確に追跡できない候補履歴差（報告数より10件少ない）を確認したが、旧artifact本体をこの実行環境で展開できず、削除/重複排除/取得対象変更のどれかに断定できない。候補を補作・削除して一致させていない。この候補履歴整合性を未解決リスクとして管理する。
+- 保持queueの領域は知的労働30、健康20、科学12。ロボティクス、エネルギー、製造、雇用、所得保障、生活費、分配、社会制度には0件。前回採用40件も科学/健康/知的労働の結果上限に偏り、20件/ソース制限と広いAI検索queryが理由と確認した。情報源の配布条件や取得継続性を確かめられないRSSを数合わせで追加しない。
+- `pipeline.milestone_digest`を追加。1件の週次digest、安定candidate ID、最大10レビュー候補・優先3件、ソース/領域/重要度集計、レビュー状態、前回掲載日、候補queueへの繰越しを実装。新規未掲載候補を先に回し、レビュー済状態をsource refreshで上書きしない。低/不明候補も削除しない。候補の記載・Issue draftは検証・正式公開と独立。
+- 暫定重要度はタイトルの限定語彙でhigh/medium/low/unknownを分類し理由を記録する。費用低下、労働時間変化、実稼働、独立検証、撤回/失敗/失業等の語を優先分類へ追加。話題性・タイトルのみの誤分類を避けられないので最終判断には使わない。
+- 週次digest unit dry-runは62件保持候補から最大10件、優先3件を構成し、60 unknown/2 low/0 medium/0 high。未掲載候補の優先ローテーションをfixtureで検証。前回offline候補例はOpenAIの企業提携見出し2件（low）、CT.govのAI医療試験登録8件（unknown）。本文・結果・独立検証・社会効果は未確認であり、レビュー採択は推奨していない。これは旧queueのoffline再生であってfresh live runではない。
+- 今回の環境で`api.worldbank.org`、`api.crossref.org`、`www.stat.go.jp`がDNS名前解決に失敗。GitHub接続はartifact読取/再実行を提供するがworkflow_dispatchは提供しない。Fresh live dry-run未実施。GitHub UIで**Actions → Collect milestone candidates (review required) → Run workflow → main → create_issuesをfalse/未選択 → report_run_id空欄 → Run workflow**を実行し、collect成功、create-issues skipped、artifact内の`report.json`/`queue.json`を確認する手順を追加。Issue作成は実行していない。
+
+### 自動更新と手動更新台帳
+
+- CPI: 統計局公式結果ページの[全国月次CSV（2025-01〜）](https://www.stat.go.jp/data/cpi/1.html)を機械取得し、PDL1.0と出典表示を記録する方針を確認。[公式利用規約](https://www.stat.go.jp/info/riyou.html)による。食品・住居・光熱水道・保健医療・交通通信の5系列について2025基準の月次時系列を正規化し、欠損行があれば全体を失敗させ、成功時は旧記録に追記/訂正revisionを追加する`japan_cpi` collectorを追加。毎月1日18:00 JSTのobservation workflowに接続。試験CSV fixtureで正常系・欠損時保護を検査したが、DNS失敗のため実CSV parsingと取得は未確認。2025-01より前の新基準系列は未追加。旧基準値と連結しない。
+- Gini: [WDIのSI.POV.GINI metadata](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SI.POV.GINI)はPoverty and Inequality Platformを元提供者として記録し、[World Bank Data Catalogのreuse terms](https://datacatalog.worldbank.org/public-licenses)はWorld Bank datasetにCC BY 4.0と追加条件を示す。指標APIにapp ID不要の既存取得方式を再利用するsource別collectorを追加、`distribution.json`への月次確認をWDI Actionsへ接続。更新があっても観測年は不定期survey年であり、月次観測ではない。Gini step失敗はcontinue-on-errorとして既存履歴を保護。今回ネットワーク実取得はできておらず、初回runner成功は未確認。
+- 既存World Bank collectorは指標台帳全件を回さず、指定`source_id`だけを取得する形に整理。これによりWDI coreとPIP Giniを別呼出・別観測JSONへ分離。
+- `config/manual_update_registry.json`に全13手動指標（METR、provider価格、MHLW実質賃金指数2系列、METIロボット生産、IRENAの2024/2025 LCOEと4時間蓄電池費用）を記録。最終確認日、次回期限、確認頻度、手順、目安時間、出典を含む。予定は取得成功を示さない。自動collectorの成功・失敗ログはGitHub Actionsにあり、dashboardとは未連携のためUIでは未連携と表示。
+- 公式HTML/XLSX/CSV取得できる可能性だけで実測成功と報告しない。World Bank GiniとCPIのlive fetchは今回未完了。日本実質賃金indexの直接系列、ロボット生産、IRENA costs、公式AI token pricesは手動更新を維持。
+
+### 方法論・未観測領域
+
+- 基本生活維持の仮式は月間の明示的な最低必要basket費用÷手取り時給。家計調査の実支出平均は最低生活費ではなく、世帯可処分所得・就業者数とMHLW 5人以上事業所の個人労働時間は母集団が揃わない。最低生活basket、税・社会保険・給付、所得/時間の分母、世帯構成、地域を一致できるまで定量値を出さず、ATIにも接続しない。公開方法論に仮定・データ欠損と将来の単身賃貸モデル案を記録。
+- IT求人はハローワーク職業分類で公的集計を作れる可能性がある一方、市場全体を代表せず職業分類改定/職種対応を要する。今回、職種分類と時系列の実取得・利用条件を確認できず、数値系列は追加しない。求人減少をAI代替とみなさない。
+- 科学研究の論文量は発見の質/再現/社会実装を示さないため、再現・独立検証付きの人レビュー済みマイルストーン優先。製造/物流/農業は生産量と労働投入を同じ定義・母集団で割れる公的系列を確認できず、代理値を追加せず未観測とする。
+- METR公式time horizonページは2026-09-08を最終更新日として更新停止を明記する一方、収録TH1.1ファイルの最新モデル公開日は2026-04。異なる日付の意味を画面/方法論で分離した。2026-11-20公式[能力更新](https://metr.org/blog/2026-11-20-q4-2026-capability-update/)はTH2 verifiable、MirrorCodeとTH1.1を異なるtask distributionで扱うため、TH2値をTH1.1へ連結しない。SWE-bench Verifiedはmini-SWE-agent固定環境のsolve rateとして別のleading series候補だが、agent/scaffold/benchmark releaseと学習汚染の影響があり社会的代替実績ではない。
+- CPI/Giniの自動collectorは実データを追加しておらず、前回実測系列を保持。エネルギーはIRENA 2024/2025 LCOE・4h蓄電池、ロボティクスはMETIロボット生産、生活費はCPI、分配はWorld Bank Giniの既存実測を引き継ぐ。
+
+### UI・検証・Phase 5判定
+
+- ダッシュボードに運用表示を追加: 指標台帳上の自動/手動設定数、期限超過、次の手動確認日、月次・週次schedule、Actions成功/失敗履歴とcandidate queue件数が未連携であることを表示。観測充実度や運用成功をATI/進捗と混同しない。`frontend/scripts/sync-data.mjs`で手動更新台帳をPages用public dataへ同期。
+- METR表示にデータ鮮度・TH1.1最新モデル公開日と公式最終ページ更新日を追記。TH2系は別測定のため非連結、time horizonは連続自律稼働時間でないことを明示。
+- `uv run --extra dev pytest -q`: 40件成功。`ruff check pipeline tests`成功。world_bank/WDI、distribution、MVP observation、milestone、全snapshot schema検証成功。snapshot CLIは同一月の既存JSONを上書きせず、変更設定hashの2026-12 snapshotを追記し、全7件有効。
+- Frontend `npm run lint`, `npm run typecheck`成功。ローカルNode `v18.19.1`ではVitestがNode `node:util.styleText` APIを読み込めず起動前に失敗。Vite 8の推奨Node 24が必要。push後のCI Node24とPlaywrightで再検証予定。今回はまだActions/Pagesの再実行前。
+- Phase 5条件: 手動期限台帳・role分類・欠損/鮮度表示・生活労働時間方法論案・未観測領域の明示は満たす。自動collectorの初回live実行、fresh weekly digest、候補72→62 queue経路の復元、Node24 CI/公開Playwright、Actions実行履歴UI連携は未完。Phase 5移行は現時点で保留（fresh candidate dry-run/queue整合とCI/CD確認が移行ゲート、live CPI/Giniはscheduled collector初回成功の確認が必要）。
+- Issue作成、正式マイルストーン承認、ATI/到達年、ライセンス決定、有料サービス、アカウント登録は実施しない。

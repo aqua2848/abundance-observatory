@@ -14,6 +14,8 @@ from datetime import UTC, date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
+from pipeline.milestone_digest import build_digest
+
 SOURCES = Path("config/milestone_sources.json")
 QUEUE = Path("data/milestone_candidates/queue.json")
 ISSUE_LIMIT = 10
@@ -38,13 +40,16 @@ KEYWORDS = {
 }
 IMPORTANCE_RULES = {
     "high": (
-        "commercial deployment", "commercial operation", "production deployment",
-        "installed", "in service", "approved", "商用導入", "商用稼働", "量産導入",
-        "運転開始", "承認",
+        "independently replicated discovery", "independently verified discovery",
+        "commercial operation begins", "enters commercial operation", "benefit enacted",
+        "benefit takes effect", "wage increase", "working hours reduced", "cost reduced",
+        "retracted", "withdrawn", "shutdown", "layoff", "失業", "撤回", "運転開始",
+        "制度施行", "実質賃金", "労働時間短縮", "費用低下", "第三者検証",
     ),
     "medium": (
         "demonstration", "demonstrated", "trial result", "clinical result", "validated",
-        "third-party", "実証", "検証", "臨床結果", "第三者",
+        "third-party", "production deployment", "commercial deployment", "robot deployed",
+        "実証", "検証", "臨床結果", "商用導入", "量産導入",
     ),
     "low": (
         "proposal", "plan", "roadmap", "funding", "partnership", "予定", "計画",
@@ -373,11 +378,27 @@ def merge_queue(existing: list[dict], discovered: list[dict]) -> tuple[list[dict
         result.setdefault("planned_date", None)
         result.setdefault("event_status", "unverified")
         result.setdefault("verified_outcome", False)
+        result.setdefault("review_status", "pending_review")
+        result.setdefault("reviewed_at", None)
+        result.setdefault("reviewed_by", None)
+        result.setdefault("review_note", None)
         return result
 
     by_id = {item["candidate_id"]: enrich(item) for item in existing}
     for item in discovered:
-        by_id.setdefault(item["candidate_id"], enrich(item))
+        candidate_id = item["candidate_id"]
+        if candidate_id not in by_id:
+            by_id[candidate_id] = enrich(item)
+            continue
+        # Refresh feed metadata while preserving a human's per-candidate review state.
+        previous = by_id[candidate_id]
+        refreshed = enrich(item)
+        for key in (
+            "review_status", "reviewed_at", "reviewed_by", "review_note", "last_digest_at"
+        ):
+            if key in previous:
+                refreshed[key] = previous[key]
+        by_id[candidate_id] = refreshed
     pending = sorted(
         by_id.values(),
         key=lambda item: {"high": 0, "medium": 1, "low": 2, "unknown": 3}.get(
@@ -424,6 +445,7 @@ def dry_run(queue: list[dict], issue_candidate_ids: set[str] | None = None) -> d
         }
         for item in pending[:ISSUE_LIMIT]
     ]
+    digest = build_digest(pending)
     return {
         "dry_run": True,
         "issue_limit": ISSUE_LIMIT,
@@ -444,6 +466,7 @@ def dry_run(queue: list[dict], issue_candidate_ids: set[str] | None = None) -> d
         ],
         "retained_for_next_run": pending[ISSUE_LIMIT:],
         "priority_review": priority_review,
+        "weekly_digest": digest,
     }
 
 
@@ -557,11 +580,17 @@ def collect(queue_path: Path = QUEUE, fetcher=request, repo: str | None = None) 
     old = json.loads(queue_path.read_text()) if queue_path.exists() else []
     found: list[dict] = []
     errors = []
+    source_results = []
     for source in sources:
         try:
-            found.extend(fetch_source(source, fetcher=fetcher))
+            items = fetch_source(source, fetcher=fetcher)
+            found.extend(items)
+            source_results.append({"source_id": source["id"], "status": "ok", "count": len(items)})
         except Exception as error:
-            errors.append({"source_id": source["id"], "error": str(error)[:300]})
+            detail = {"source_id": source["id"], "error": str(error)[:300]}
+            errors.append(detail)
+            source_results.append({"source_id": source["id"], "status": "error", "count": 0,
+                                   "error": str(error)[:300]})
     fetched_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
     eligible_old = [
         item
@@ -583,16 +612,24 @@ def collect(queue_path: Path = QUEUE, fetcher=request, repo: str | None = None) 
         if _stale_at_discovery(item) and item["candidate_id"] not in stale_ids
     }
     retained_queue = [*merged, *future_by_id.values(), *stale_by_id.values()]
-    queue_path.parent.mkdir(parents=True, exist_ok=True)
-    queue_path.write_text(json.dumps(retained_queue, ensure_ascii=False, indent=2) + "\n")
     existing_ids = existing_issue_candidates(repo) if repo else set()
-    return {
+    report = {
         **dry_run(merged, existing_ids),
         "new_candidates": len(eligible_found),
         "future_dated_quarantine": len(future_by_id),
         "stale_at_discovery_quarantine": len(stale_by_id),
+        "source_results": source_results,
+        "retrieved_at": fetched_at,
         "source_errors": errors,
     }
+    report["weekly_digest"] = build_digest(merged, fetched_at)
+    included_ids = {row["candidate_id"] for row in report["weekly_digest"]["review_items"]}
+    for row in retained_queue:
+        if row["candidate_id"] in included_ids:
+            row["last_digest_at"] = fetched_at
+    queue_path.parent.mkdir(parents=True, exist_ok=True)
+    queue_path.write_text(json.dumps(retained_queue, ensure_ascii=False, indent=2) + "\n")
+    return report
 
 
 if __name__ == "__main__":
@@ -613,6 +650,12 @@ if __name__ == "__main__":
         help="Create only drafts from a previously reviewed dry-run report",
     )
     parser.add_argument("--output", type=Path, default=Path("/tmp/milestone-issue-dry-run.json"))
+    parser.add_argument(
+        "--queue",
+        type=Path,
+        default=QUEUE,
+        help="Candidate state path; Actions should restore its prior artifact first",
+    )
     args = parser.parse_args()
     if args.create_issues_from:
         report = json.loads(args.create_issues_from.read_text())
@@ -623,6 +666,7 @@ if __name__ == "__main__":
         report["issue_creation"] = create_issue_drafts(report, os.environ["GITHUB_REPOSITORY"])
     else:
         report = collect(
+            queue_path=args.queue,
             repo=os.environ.get("GITHUB_REPOSITORY") if os.environ.get("GITHUB_TOKEN") else None
         )
     if args.create_issues and not args.create_issues_from:

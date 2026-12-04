@@ -48,10 +48,18 @@ jobs:
           echo 'Collector makes 6 sequential GETs for 3 indicators (metadata + values); no parallel fan-out.'
       - name: Collect WDI observations
         run: uv run python -m pipeline.collectors.world_bank
+      - name: Collect World Bank Gini observations
+        id: gini
+        continue-on-error: true
+        run: >-
+          uv run python -m pipeline.collectors.world_bank
+          --source-id world_bank_pip_gini
+          --output data/observations/distribution.json
       - name: Validate observation history
         run: |
           uv run python -m pipeline.cli data/observations/world_bank.json
           uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/world_bank.json
+          uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/distribution.json
       - name: Build monthly scoring snapshot
         run: uv run python -m pipeline.snapshot
       - name: Validate snapshots
@@ -63,7 +71,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/observations/world_bank.json data/snapshots/
+          git add data/observations/world_bank.json data/observations/distribution.json data/snapshots/
           if git diff --cached --quiet; then
             echo 'No WDI data or snapshot changes.'
             exit 0

@@ -51,9 +51,10 @@ Viteの`base`は`/abundance-observatory/`です。`main`へのpushまたはdeplo
 - `data/observations/world_bank.json`にWorld Bank WDIの3系列（電力アクセス、基本的な衛生サービス、出生時平均余命）をWorld/Japan/USで収録しています。各表示に観測期間、WDI更新日、元提供者、帰属を記録しています。
 - `data/observations/metr_time_horizons.json`はMETR TH1.0/TH1.1を別系列として保存します。METR公式公開ページは人間専門家のタスク所要時間に対するp50/p80成功確率での評価と説明しており、AIの連続稼働時間ではありません。版、信頼区間、モデル公開日、取得日を確認できます。
 - `data/observations/japan_labor.json`は厚労省の毎月勤労統計から実質賃金前年同月比・指数と月次労働時間を収録します。速報/確報、2020年基準、CPI系列を記録し、今回追記した指数値は手動確認で現行collectorの自動更新対象外です。
-- `data/observations/energy_costs.json`, `robotics.json`, `japan_cost_of_living.json`, `distribution.json`はIRENA発電LCOE/蓄電池費用、METIロボット生産、総務省CPI、World Bank Giniの出典付き実測記録です。現時点はすべて手動更新であり、領域ごとのデータ充実度を社会進展度と混同しません。
+- `data/observations/energy_costs.json`, `robotics.json`, `japan_cost_of_living.json`, `distribution.json`はIRENA発電LCOE/蓄電池費用、METIロボット生産、総務省CPI、World Bank Giniの出典付き実測記録です。CPIは公式CSV、GiniはWorld Bank Indicators APIから月次確認するcollectorを追加しました。IRENA費用、METIロボット統計は手動更新です。現行collectorが自動取得可能でも、成功履歴と実測期間を別々に確認し、観測領域の充実度を社会進展度と混同しません。
 - `config/inference_prices.json`はOpenAI、Anthropic、Googleの公式料金表の手動確認記録です。トークン単価は品質調整済みのタスク完了コストではありません。API呼び出しはしていません。
-- `config/milestone_sources.json`の公式RSS/APIから週次で候補metadataを収集し、dry-runレポートをActions Artifactに保存します。候補は未確認のままで、Issue作成は人手でレポートを確認した後の明示的な手動実行に限ります。
+- `config/milestone_sources.json`の公式RSS/APIから週次で候補metadataを収集し、最大10件・優先3件のdigestと候補状態をActions Artifactに保存します。未選定候補も次回へ保持します。候補は未確認のままで、Issue作成は人手でレポートを確認した後の明示的な手動実行に限ります。
+- `config/manual_update_registry.json`とPages上のコピーに、手動更新指標の最終確認日、次回期限、出典、手順、目安時間を記録します。期限はリマインダーであり、更新の成功履歴を意味しません。ダッシュボードはGitHub Actions実行履歴と候補digest件数を未連携として表示します。
 - これらの観測値は記述目的のみで、ATIや軸スコアには使いません。各軸は採点対象指標の100%カバレッジを要求します。年次系列の鮮度上限は観測年から3年以内という暫定運用方針です。欧州と中国の値は未収録です。
 - APIの系列定義・元提供者・利用条件は[`docs/data-sources.md`](docs/data-sources.md)と`config/indicators.json`を参照してください。
 - 欠損値は補完せず、未観測として扱います。算出根拠がないため、現在ATIは「算出不可」です。

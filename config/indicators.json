@@ -471,9 +471,9 @@
         "JPN"
       ],
       "source_id": "statistics_bureau_cpi",
-      "source_organization": "statistics_bureau_cpi",
-      "source_note": "Japan nationwide CPI 10 major expenditure groups, food, unadjusted monthly index.",
-      "update_cadence": "Monthly; base revisions.",
+      "source_organization": "Statistics Bureau of Japan",
+      "source_note": "Official machine-readable national monthly CPI item-level CSV; 10 major expense groups, raw index, 2025=100.",
+      "update_cadence": "Monthly official CSV check; 2025 base series; page release timing may vary.",
       "freshness_limit_years": null,
       "normalization": {
         "status": "not_configured",
@@ -484,11 +484,11 @@
       "score_eligible": false,
       "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
       "reuse": {
-        "license": "Public Statistics of Japan; source attribution required.",
-        "attribution": "statistics_bureau_cpi",
-        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+        "license": "Public Data Utilization Terms (Japan) v1.0 (PDL1.0); attribution required.",
+        "attribution": "総務省統計局「消費者物価指数」",
+        "third_party_terms_review": "Statistics Bureau site terms checked; use official statistical data only."
       },
-      "update_mode": "manual"
+      "update_mode": "automated"
     },
     {
       "id": "cpi_housing",
@@ -504,9 +504,9 @@
         "JPN"
       ],
       "source_id": "statistics_bureau_cpi",
-      "source_organization": "statistics_bureau_cpi",
-      "source_note": "Japan nationwide CPI housing; 2025 base.",
-      "update_cadence": "Monthly; base revisions and linking rules.",
+      "source_organization": "Statistics Bureau of Japan",
+      "source_note": "Official machine-readable national monthly CPI item-level CSV; 10 major expense groups, raw index, 2025=100.",
+      "update_cadence": "Monthly official CSV check; 2025 base series; page release timing may vary.",
       "freshness_limit_years": null,
       "normalization": {
         "status": "not_configured",
@@ -517,11 +517,11 @@
       "score_eligible": false,
       "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
       "reuse": {
-        "license": "Public Statistics of Japan; source attribution required.",
-        "attribution": "statistics_bureau_cpi",
-        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+        "license": "Public Data Utilization Terms (Japan) v1.0 (PDL1.0); attribution required.",
+        "attribution": "総務省統計局「消費者物価指数」",
+        "third_party_terms_review": "Statistics Bureau site terms checked; use official statistical data only."
       },
-      "update_mode": "manual"
+      "update_mode": "automated"
     },
     {
       "id": "cpi_utilities",
@@ -537,9 +537,9 @@
         "JPN"
       ],
       "source_id": "statistics_bureau_cpi",
-      "source_organization": "statistics_bureau_cpi",
-      "source_note": "Japan nationwide CPI fuel, light and water charges group; 2025 base.",
-      "update_cadence": "Monthly; base revisions.",
+      "source_organization": "Statistics Bureau of Japan",
+      "source_note": "Official machine-readable national monthly CPI item-level CSV; 10 major expense groups, raw index, 2025=100.",
+      "update_cadence": "Monthly official CSV check; 2025 base series; page release timing may vary.",
       "freshness_limit_years": null,
       "normalization": {
         "status": "not_configured",
@@ -550,11 +550,11 @@
       "score_eligible": false,
       "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
       "reuse": {
-        "license": "Public Statistics of Japan; source attribution required.",
-        "attribution": "statistics_bureau_cpi",
-        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+        "license": "Public Data Utilization Terms (Japan) v1.0 (PDL1.0); attribution required.",
+        "attribution": "総務省統計局「消費者物価指数」",
+        "third_party_terms_review": "Statistics Bureau site terms checked; use official statistical data only."
       },
-      "update_mode": "manual"
+      "update_mode": "automated"
     },
     {
       "id": "cpi_health",
@@ -570,9 +570,9 @@
         "JPN"
       ],
       "source_id": "statistics_bureau_cpi",
-      "source_organization": "statistics_bureau_cpi",
-      "source_note": "Japan nationwide CPI medical care group; 2025 base.",
-      "update_cadence": "Monthly; base revisions.",
+      "source_organization": "Statistics Bureau of Japan",
+      "source_note": "Official machine-readable national monthly CPI item-level CSV; 10 major expense groups, raw index, 2025=100.",
+      "update_cadence": "Monthly official CSV check; 2025 base series; page release timing may vary.",
       "freshness_limit_years": null,
       "normalization": {
         "status": "not_configured",
@@ -583,11 +583,11 @@
       "score_eligible": false,
       "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
       "reuse": {
-        "license": "Public Statistics of Japan; source attribution required.",
-        "attribution": "statistics_bureau_cpi",
-        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+        "license": "Public Data Utilization Terms (Japan) v1.0 (PDL1.0); attribution required.",
+        "attribution": "総務省統計局「消費者物価指数」",
+        "third_party_terms_review": "Statistics Bureau site terms checked; use official statistical data only."
       },
-      "update_mode": "manual"
+      "update_mode": "automated"
     },
     {
       "id": "cpi_transport_communications",
@@ -603,9 +603,9 @@
         "JPN"
       ],
       "source_id": "statistics_bureau_cpi",
-      "source_organization": "statistics_bureau_cpi",
-      "source_note": "Japan nationwide CPI transportation and communications group; 2025 base.",
-      "update_cadence": "Monthly; base revisions.",
+      "source_organization": "Statistics Bureau of Japan",
+      "source_note": "Official machine-readable national monthly CPI item-level CSV; 10 major expense groups, raw index, 2025=100.",
+      "update_cadence": "Monthly official CSV check; 2025 base series; page release timing may vary.",
       "freshness_limit_years": null,
       "normalization": {
         "status": "not_configured",
@@ -616,17 +616,17 @@
       "score_eligible": false,
       "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。",
       "reuse": {
-        "license": "Public Statistics of Japan; source attribution required.",
-        "attribution": "statistics_bureau_cpi",
-        "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
+        "license": "Public Data Utilization Terms (Japan) v1.0 (PDL1.0); attribution required.",
+        "attribution": "総務省統計局「消費者物価指数」",
+        "third_party_terms_review": "Statistics Bureau site terms checked; use official statistical data only."
       },
-      "update_mode": "manual"
+      "update_mode": "automated"
     },
     {
       "id": "gini_index",
       "signal_role": "outcome",
       "signal_role_reason": "所得分布の不平等度を表す結果指標。系列間の所得定義・税移転・調査差に注意する。",
-      "source_indicator_id": "gini_index",
+      "source_indicator_id": "SI.POV.GINI",
       "name_ja": "Gini index, Japan",
       "name_en": "Gini index, Japan",
       "definition": "World Bank Poverty and Inequality Platform; high-income economies often use LIS.",
@@ -637,8 +637,8 @@
       ],
       "source_id": "world_bank_pip_gini",
       "source_organization": "World Bank Poverty and Inequality Platform via WDI",
-      "source_note": "World Bank Poverty and Inequality Platform; high-income economies often use LIS.",
-      "update_cadence": "Irregular; survey years; long publication lag.",
+      "source_note": "World Bank Poverty and Inequality Platform; high-income economies mostly use LIS. API response metadata must retain the underlying source and dataset attribution.",
+      "update_cadence": "Monthly Actions refresh; underlying household survey years are irregular with substantial publication lag.",
       "freshness_limit_years": null,
       "normalization": {
         "status": "not_configured",
@@ -647,13 +647,17 @@
       },
       "weight": 1.0,
       "score_eligible": false,
-      "score_eligibility_reason": "定義、時系列比較可能性、地域範囲と正規化根拠を検討中。 現行の定期collectorはこの系列を取得しない。",
+      "score_eligibility_reason": "所得定義、各国の基礎調査、時系列比較可能性と正規化根拠を検討中。記述表示のみ。",
       "reuse": {
         "license": "CC BY 4.0 with World Bank dataset additional terms; attribute underlying source.",
         "attribution": "world_bank_pip_gini",
         "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
       },
-      "update_mode": "manual"
+      "update_mode": "automated",
+      "output_regions": {
+        "JPN": "JPN"
+      },
+      "source_license": "CC BY 4.0 with World Bank dataset additional terms"
     },
     {
       "id": "real_wage_index_ex_imputed_rent",

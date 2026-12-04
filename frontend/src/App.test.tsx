@@ -42,7 +42,7 @@ const demoJapanLabor = [{ observation_id: 'real_wage_yoy:JPN:2026-09:final', ind
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve({
     ok: true,
-    json: async () => url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : url.includes('metr_time_horizons') ? demoMetr : url.includes('japan_labor') ? demoJapanLabor : url.includes('inference_prices') ? { records: [] } : /energy_costs|robotics|japan_cost_of_living|distribution/.test(url) ? [] : demoApiRecords,
+    json: async () => url.includes('manual_update_registry') ? { indicators: [] } : url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : url.includes('metr_time_horizons') ? demoMetr : url.includes('japan_labor') ? demoJapanLabor : url.includes('inference_prices') ? { records: [] } : /energy_costs|robotics|japan_cost_of_living|distribution/.test(url) ? [] : demoApiRecords,
   })))
 })
 
@@ -65,6 +65,13 @@ describe('Abundance Observatory MVP', () => {
     expect(await screen.findByText(/73\.48/)).toBeInTheDocument()
     expect(screen.getByText('DEMO / 概念表示')).toBeInTheDocument()
     expect(screen.getByText(/スコア対象外/)).toBeInTheDocument()
+  })
+
+  it('distinguishes configured schedules from unlinked run history', async () => {
+    render(<App />)
+    expect(await screen.findByRole('heading', { name: '観測システムの運用状況。' })).toBeInTheDocument()
+    expect(screen.getByText('collector実行履歴')).toBeInTheDocument()
+    expect(screen.getByText('未連携')).toBeInTheDocument()
   })
 
   it('shows METR method and outcome data with version and release status', async () => {

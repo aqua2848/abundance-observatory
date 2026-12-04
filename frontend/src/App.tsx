@@ -232,6 +232,7 @@ function Overview({ region, ati, bundle, dataState, metrState, laborState, lastU
     </section>
 
     <DomainCoverage bundle={bundle} />
+    <CollectorOperations indicators={bundle.indicators} />
     <ObservedIndicators region={region} bundle={bundle} dataState={dataState} />
     <ExtendedObservedIndicators records={bundle.extra} indicators={bundle.indicators} />
     <AdvancedObservedIndicators metr={bundle.metr} japanLabor={bundle.japanLabor} metrState={metrState} laborState={laborState} />
@@ -247,6 +248,37 @@ function Overview({ region, ati, bundle, dataState, metrState, laborState, lastU
     <section className="milestone-empty"><div className="milestone-icon"><Clock3 size={17} /></div><div className="milestone-copy"><div className="section-kicker">RECENT MILESTONES</div><strong>レビュー済みの出来事はまだありません。</strong><span>重要な進展や後退を出典とともに確認した後、ここに記録します。</span></div><span className="milestone-count">0 RECORDS</span></section>
     <section className="bottom-banner"><div className="banner-icon"><Leaf size={20} /></div><div><strong>希望を数値に変えるのではなく、変化をそのまま記録する。</strong><span>進展、停滞、後退。どの結果も同じ透明性で扱います。</span></div><span className="banner-mark">AO / FIELD NOTE 001</span></section>
   </>
+}
+
+function CollectorOperations({ indicators }: { indicators: IndicatorDefinition[] }) {
+  const [manual, setManual] = useState<Array<{ indicator_id: string; last_checked: string; next_check_due: string; review_cadence: string; status: string; source_url: string }>>([])
+  const [registryState, setRegistryState] = useState<'loading' | 'ready' | 'error'>('loading')
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}data/manual_update_registry.json`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error('manual update registry unavailable')
+        return response.json() as Promise<{ indicators: typeof manual }>
+      })
+      .then((payload) => { setManual(payload.indicators); setRegistryState('ready') })
+      .catch(() => setRegistryState('error'))
+  }, [])
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' })
+  const overdue = manual.filter((item) => item.next_check_due < today)
+  const automated = indicators.filter((item) => item.update_mode === 'automated').length
+  const queued = manual.filter((item) => item.status === 'manual_pending_automation').length
+  const nextDue = manual.map((item) => item.next_check_due).filter((date) => date >= today).sort()[0]
+  return <section className="section-block operations-section" aria-labelledby="operations-title">
+    <div className="section-heading"><div><div className="section-kicker">OBSERVATORY OPERATIONS</div><h2 id="operations-title">観測システムの運用状況。</h2><p>取得予定と実行履歴を分けて表示します。予定日は更新成功を意味しません。</p></div></div>
+    <div className="operations-grid">
+      <article><span>自動取得設定</span><strong>{automated}指標</strong><small>公表頻度に応じた定期実行を設定済み</small></article>
+      <article><span>手動確認対象</span><strong>{registryState === 'ready' ? manual.length : '—'}指標</strong><small>{queued}系列は自動化候補</small></article>
+      <article><span>確認期限超過</span><strong className={overdue.length ? 'operations-overdue' : ''}>{registryState === 'ready' ? overdue.length : '—'}指標</strong><small>{overdue.slice(0, 3).map((row) => row.indicator_id).join('、') || '期限超過なし'}</small></article>
+      <article><span>次の確認予定</span><strong>{nextDue ?? '未設定'}</strong><small>運用記録の次回期限</small></article>
+      <article><span>定期実行スケジュール</span><strong>月次 / 週次</strong><small>WDI: 毎月1日16:20 JST · METR/CPI/MHLW: 18:00 · digest: 月曜17:30</small></article>
+      <article><span>collector実行履歴</span><strong>未連携</strong><small>成功・失敗時刻はActions履歴で確認</small></article>
+      <article><span>候補レビュー</span><strong>未連携</strong><small>digest artifactの未処理件数は公開サイトへ連携していません</small></article>
+    </div>
+  </section>
 }
 
 function DomainCoverage({ bundle }: { bundle: ObservationBundle }) {
@@ -365,7 +397,7 @@ function AdvancedObservedIndicators({ metr, japanLabor, metrState, laborState }:
       <article className="observed-card metr-card">
         <div className="observed-card-title"><h3>METR time horizon <span className="signal-tag leading">先行指標</span></h3><a href="https://metr.org/time-horizons/" target="_blank" rel="noreferrer">方法論 ↗</a></div>
         <p className="observed-footnote">人間専門家が通常要するタスク時間を基準に、指定成功確率でAIが遂行する能力を推定した指標です。AIが連続して自律稼働できる時間を意味しません。評価日が提供されない場合は空欄です。16時間を超える推定は公式方法論で信頼性への注意が示されています。</p>
-        <p className="observed-footnote" role="status">データ鮮度: METRの公式TH1.1系列は2026-04公開モデルまでです。公式のtime-horizonsページは2026-09-08以降更新停止を告知。2026-11-20のTH1.1+TH2合成系列は評価方式が異なるため、この図には連結していません。</p>
+        <p className="observed-footnote" role="status">データ鮮度: 収録したTH1.1の最新モデル公開日は2026-04です。METRのtime-horizonsページは2026-09-08を最終更新日とし、更新停止を告知しています。2026-11-20の能力分析はTH2等を別タスク分布で扱うため、この系列へ連結していません。いずれも連続自律稼働時間ではありません。</p>
         <div className="metr-controls"><label>ベンチマーク版<select aria-label="METRベンチマーク版" value={benchmarkVersion} onChange={(event) => setBenchmarkVersion(event.target.value)}><option value="1.1">METR-Horizon-v1.1</option><option value="1.0">METR-Horizon-v1.0</option></select></label><label>成功確率<select aria-label="成功確率" value={threshold} onChange={(event) => setThreshold(Number(event.target.value))}><option value={0.5}>p50</option><option value={0.8}>p80</option></select></label><span className="demo-pill">先行指標 / 採点対象外</span></div>
         {metrState === 'error' ? <p className="observed-empty" role="alert">METRデータの取得に失敗しました。前回成功データが存在する場合は、その値を別途確認してください。</p> : metrState === 'loading' ? <p className="observed-empty" role="status">METRデータを読み込み中です。</p> : series.length ? <><div className="metr-chart" role="img" aria-label={`METR-Horizon-v${benchmarkVersion} ${threshold === 0.5 ? 'p50' : 'p80'} time horizon 時系列グラフ`}><ResponsiveContainer width="100%" height="100%"><LineChart data={series} margin={{ top: 12, right: 16, bottom: 24, left: 0 }}><CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="3 5"/><XAxis dataKey="model_release_date" tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-2)', fontSize: 10 }} angle={-35} textAnchor="end" interval="preserveStartEnd"/><YAxis scale="log" domain={[0.01, 'auto']} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-2)', fontSize: 10 }} label={{ value: '人間タスク時間換算（時間、対数）', angle: -90, position: 'insideLeft', fill: 'var(--muted-2)', fontSize: 10 }}/><Tooltip formatter={(value) => [`${Number(value).toFixed(2)} h`, 'time horizon']}/><Line type="monotone" dataKey="horizon_hours" name="推定値" stroke="#7cc9ad" strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }}><ErrorBar dataKey="errors" direction="y" width={4} strokeWidth={1}/></Line></LineChart></ResponsiveContainer></div>
           <p className="observed-footnote">最新モデル公開日: {series.at(-1)?.model_release_date ?? '未提供'} · 取得日: {series.at(-1)?.retrieved_at.slice(0, 10) ?? '—'} · 評価日: 公式データに未提供 · タスクセット版: {series.at(-1)?.tasks_version ?? '—'}</p>

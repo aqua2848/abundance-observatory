@@ -103,10 +103,14 @@ def _values(code: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return header, rows
 
 
-def fetch_observations(config_path: Path) -> list[Observation]:
+def fetch_observations(
+    config_path: Path, source_id_filter: str | None = "world_bank_wdi"
+) -> list[Observation]:
     """Fetch the latest non-null value per configured indicator and region."""
     config = json.loads(config_path.read_text(encoding="utf-8"))
     indicators = config.get("indicators")
+    if isinstance(indicators, list) and source_id_filter:
+        indicators = [item for item in indicators if item.get("source_id") == source_id_filter]
     if not isinstance(indicators, list) or not indicators:
         raise CollectionError("Indicator catalog is empty")
 
@@ -127,7 +131,12 @@ def fetch_observations(config_path: Path) -> list[Observation]:
         source_last_updated = header.get("lastupdated")
         last_updated_date = date.fromisoformat(source_last_updated) if source_last_updated else None
         source_org = metadata.get("sourceOrganization") or "World Development Indicators"
-        for iso3, region in REGIONS.items():
+        configured_regions = indicator.get("regions", list(REGIONS))
+        output_regions = indicator.get("output_regions", {})
+        for iso3 in configured_regions:
+            if iso3 not in REGIONS:
+                raise CollectionError(f"Unsupported configured region {iso3!r} for {code}")
+            region = output_regions.get(iso3, REGIONS[iso3])
             candidates = [
                 row for row in rows
                 if row.get("countryiso3code") == iso3 and row.get("value") is not None
@@ -164,7 +173,7 @@ def fetch_observations(config_path: Path) -> list[Observation]:
                     source_id=indicator["source_id"],
                     source_url=source_url,
                     source_organization=source_org,
-                    source_license=SOURCE_LICENSE,
+                    source_license=indicator.get("source_license", SOURCE_LICENSE),
                     source_last_updated=last_updated_date,
                     status=ObservationStatus.OBSERVED,
                     verification_status=VerificationStatus.REPORTED,
@@ -235,9 +244,13 @@ def write_atomically(path: Path, observations: list[Observation]) -> None:
             temp_path.unlink()
 
 
-def collect(output_path: Path, config_path: Path) -> tuple[int, int]:
+def collect(
+    output_path: Path,
+    config_path: Path,
+    source_id_filter: str | None = "world_bank_wdi",
+) -> tuple[int, int]:
     """Fetch, validate, merge and atomically commit the complete observation set."""
-    fetched = fetch_observations(config_path)
+    fetched = fetch_observations(config_path, source_id_filter)
     existing_payload = (
         json.loads(output_path.read_text(encoding="utf-8")) if output_path.exists() else []
     )
@@ -253,9 +266,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("data/observations/world_bank.json"))
     parser.add_argument("--config", type=Path, default=Path("config/indicators.json"))
+    parser.add_argument(
+        "--source-id", default="world_bank_wdi",
+        help="Collect only this source_id from the indicator catalog",
+    )
     args = parser.parse_args()
     try:
-        fetched_count, appended_count = collect(args.output, args.config)
+        fetched_count, appended_count = collect(args.output, args.config, args.source_id)
     except (OSError, json.JSONDecodeError, ValidationError, CollectionError, KeyError) as exc:
         print(f"Collection failed; existing data was preserved: {exc}", file=sys.stderr)
         return 1
