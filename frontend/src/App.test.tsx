@@ -89,4 +89,11 @@ describe('Abundance Observatory MVP', () => {
     fireEvent.click(screen.getByRole('button', { name: 'ライトモードに切り替え' }))
     expect(screen.getByRole('button', { name: 'ダークモードに切り替え' })).toBeInTheDocument()
   })
+
+  it('shows unavailable-region data as missing instead of zero', async () => {
+    render(<App />)
+    fireEvent.change(screen.getAllByLabelText('対象地域')[0], { target: { value: 'EU' } })
+    expect(await screen.findAllByText('この地域の系列は未収録です')).toHaveLength(3)
+    expect(screen.queryByText(/0\.00/)).not.toBeInTheDocument()
+  })
 })

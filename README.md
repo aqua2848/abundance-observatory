@@ -43,6 +43,8 @@ uv run python -m pipeline.snapshot_check schemas/snapshot.schema.json data/snaps
 
 Viteの`base`は`/abundance-observatory/`です。`main`へのpushまたはdeploy workflowの手動実行で`.github/workflows/deploy.yml`がGitHub Pagesへ公開します。WDI更新workflowは更新差分がある場合、`GITHUB_TOKEN`によるpushの後に`workflow_dispatch`でPagesデプロイを起動します。
 
+公開サイト: https://aqua2848.github.io/abundance-observatory/
+
 ## データと方法論
 
 - UIサンプルは`frontend/src/data/demo.ts`にあり、各画面でDEMO表示を行います。

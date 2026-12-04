@@ -137,4 +137,32 @@
 ### 未完了
 
 - Phase 4の完了条件にある人手レビュー済みレコードはまだない。採択記録を編集者がレビューし、記録を承認するまではPhase 4を実施中とする。
-- Push先は未設定。この後の公開作業でGitHubリポジトリ作成・pushを実施する。
+- Phase 5には着手していない。
+
+## 2026-12-04 — Public初回公開・GitHub Pages
+
+### 公開前確認と公開結果
+
+- GitHub CLI認証は個人アカウント`aqua2848`（User）。`aqua2848/abundance-observatory`は存在しなかったため、承認条件どおりPublicで新規作成。Default branchは`main`。
+- `.gitignore`に`.env`・秘密鍵形式・依存物・ビルド生成物の除外を確認/追加。秘密鍵/API tokenらしい値のパターンスキャンは該当なし。個人メールはコミットに使わず、GitHub noreplyを使用。
+- WDIはData Catalog上でCC BY 4.0とWorld Bank追加条件を表示。属性・元提供者を各値に保持し、個別権利表示が異なる値は配布停止する既存ルールを維持。コード/リポジトリのライセンスは未選定のため注意書きを維持。
+- リポジトリ: `https://github.com/aqua2848/abundance-observatory`。Pages build_type=workflow、HTTPS有効。公開URL: `https://aqua2848.github.io/abundance-observatory/`。
+- 初回コミット`d896b1bbb862337762e9bb1615a1186cf0bced1b`をpush。push起点のCIとPages build/deployは成功。
+- 手動Deploy workflowもworkflow_dispatchから成功（run `47337427101`）。
+
+### 動作・運用確認
+
+- 公開URL、JS 682,440 bytes、CSS 43,167 bytes、WDI JSON 15,253 bytes、指標JSON 5,963 bytes、マイルストーンJSON 1,143 bytesはすべてHTTP 200。
+- サイトは単一ページ内の状態遷移で、直リンク用の別パスを持たない。トップページの再読込はHTTP 200。JSチャンクはminify後500 kB警告閾値を超えるが、gzipは約201 kB。サイト取得と初回deployは成功。
+- headless Chromiumによる1440px/390pxの画面確認を試みたが、環境に`libnspr4`がなくブラウザーを起動できなかった。CSSのモバイルブレークポイントとVitestは確認済みだが、実際の画面幅確認は未実施。
+- `npm audit --omit=dev`: 脆弱性0件。Pagesは静的ホスティング、WDIは公開API。専用Secrets、有料API、契約は不要。
+- 更新workflowは月曜07:20 UTC（16:20 JST）、workflow_dispatch。`GITHUB_TOKEN`の通常pushが他workflowを起動しない制約には、データ差分push後のworkflow_dispatchで対応。`contents:write`/`actions:write`は収集jobのみ。
+- WDI手動更新は2回とも一部指標APIのread timeoutで失敗（世界銀行APIの異なる指標URL）。ローカルcurlでは対象URLがHTTP 200。収集器は各リクエストを3回まで試行し、失敗時に既存履歴を変更しない。2回ともremote mainは初回コミットのままで、既存データは保護された。snapshot/差分push/dispatch連鎖の実Action確認は未達。
+- GitHub Actions上のCIは成功。Node 20 runtime非推奨の警告がActions runnerログにある（既存actions major tagがNode 20対象で、runnerがNode 24へ強制切替）。実行は成功。
+- 公開後の欠損UIを回帰確認するVitestを追加し、EUの未収録3系列が0ではなく未収録表示となることを検査。
+
+### 未解決
+
+- フロントエンドbundle分割、Chromium実画面でのPC/スマートフォン幅確認。
+- GitHub-hosted runnerからWorld Bank APIへの通信が不安定で、定期更新の成功を実runで確認できていない。失敗時の保全動作は確認済み。
+- Phase 4のマイルストーン編集レビューは引き続き`pending_review`。Phase 4の完了条件を変更せず、Phase 5には着手しない。
