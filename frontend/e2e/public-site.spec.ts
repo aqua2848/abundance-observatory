@@ -31,14 +31,14 @@ for (const width of widths) {
     expect(await page.locator('.observed-card').count()).toBe(3)
 
     for (const [label, heading] of screens.slice(1)) {
-      if (width < 800) await page.getByRole('button', { name: 'メニューを開く' }).click()
+      if (width <= 680) await page.getByRole('button', { name: 'メニューを開く' }).click()
       await page.getByRole('button', { name: new RegExp(label) }).click()
       await expect(page.locator('.breadcrumbs strong')).toHaveText(label)
       await expect(page.getByText(new RegExp(heading)).first()).toBeVisible()
       await page.screenshot({ path: `browser-artifacts/${width}-${label}.png`, fullPage: true })
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     }
-    if (width < 800) await page.getByRole('button', { name: 'メニューを開く' }).click()
+    if (width <= 680) await page.getByRole('button', { name: 'メニューを開く' }).click()
     await page.getByRole('button', { name: 'ダッシュボード' }).click()
     await page.getByLabel('対象地域').selectOption('EU')
     await expect(page.getByText('この地域の系列は未収録です').first()).toBeVisible()

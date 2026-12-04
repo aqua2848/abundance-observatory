@@ -198,5 +198,6 @@
 - GitHub-hosted browser run `47341549919` は、テストの`page.goto('/')`がPages project base pathを外れてドメインrootのGitHub Pages 404を開くため失敗した。失敗ArtifactでDOMが404と確認でき、同時刻の実際のproject URLはHTTP 200。テストを`page.goto('./')`へ修正し、再push後に各幅を再検証する。
 - commit `de4d8ed1ba0f8ec486a329b19cc31c347544ea4f` はpush済み。CI run `47341443133`成功、Pages deploy run `47341443027`成功、WDI runは上記成功、browser runのみlocator/base path修正後の再実行待ち。
 - ローカルChromiumテストはbrowser executable未導入で起動できないため、PlaywrightをActions runnerで実行している。成果物はArtifact（保持7日）に保存。
+- `page.goto('./')`修正後のbrowser run `47342251851`では1440px/390pxが成功。初回表示は1.28s/1.23s、chart 1、横幅overflowなし（document width=viewport width）、console/network errorなし。768pxはCSSのモバイルナビbreakpoint 680pxに対し、テストが800px以下でmobile menuを期待していたため失敗。768pxはtablet用に常時表示のsidebarを使うので、テスト条件を実際の680px breakpointに合わせて再実行する。
 - 指標調査は公式一次資料に基づく実現性評価を完了。API credentialが未発行のもの、有料製品、民間情報の個別ライセンスは実取得していない。個別fileのHTTP機械取得確認が未実施な場合は候補と明記しており、採点には接続しない。
 - ATI/3軸の算出不可、coverage null。指標調査は得点の根拠ではない。
