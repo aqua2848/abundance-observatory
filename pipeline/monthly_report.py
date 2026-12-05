@@ -191,6 +191,15 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
     )
     is_first_baseline = not has_prior_report and not has_earlier_report
     period_complete = month < current_month
+    report_policy = read(ROOT / "config/monthly_report.json")["report_policy"]
+    candidate_report_type = (
+        "baseline"
+        if is_first_baseline
+        or (month == report_policy["initial_month"] and not period_complete)
+        else "monthly_final"
+        if period_complete
+        else "preliminary"
+    )
     signals = read(ROOT / "data/signals/history.json")["signals"]
     assessment_path = ROOT / f"data/hypothesis_assessments/{month}.json"
     assessments_doc = read(assessment_path) if assessment_path.exists() else {"assessments": []}
@@ -286,6 +295,8 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
         )
     fingerprint_payload = {
         "month": month,
+        "period_status": "complete" if period_complete else "in_progress",
+        "report_type": candidate_report_type,
         "signals": sorted(signal["signal_id"] for signal in signals),
         "assessments": assessments,
         "snapshots": snapshot_ids,
@@ -511,11 +522,7 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
     report_type = (
         existing_report.get("report_type")
         if existing_report
-        else "baseline"
-        if is_first_baseline
-        else "monthly_final"
-        if period_complete
-        else "preliminary"
+        else candidate_report_type
     )
     period_label = "月中" if not period_complete else "期間終了後"
     report_kind_label = (

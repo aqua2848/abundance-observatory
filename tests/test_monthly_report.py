@@ -41,6 +41,30 @@ def test_same_inputs_make_stable_report_identity():
     assert a["report_id"] == b["report_id"]
 
 
+def test_initial_baseline_transitions_to_monthly_final_after_period_closes(tmp_path, monkeypatch):
+    monkeypatch.setattr(monthly_report, "REPORT_DIR", tmp_path)
+    initial = monthly_report.generate(
+        "2026-12", apply=True, generated_at="2026-12-05T00:00:00Z"
+    )
+    assert initial["report"]["report_type"] == "baseline"
+    assert initial["report"]["period_status"] == "in_progress"
+
+    final = monthly_report.generate(
+        "2026-12", apply=True, generated_at="2027-01-03T12:00:00Z"
+    )
+    assert final["report"]["report_type"] == "monthly_final"
+    assert final["report"]["period_status"] == "complete"
+    assert final["report"]["supersedes_report_id"] == initial["report"]["report_id"]
+    envelope = _read_json(tmp_path / "2026-12.json")
+    assert len(envelope["revisions"]) == 2
+
+    repeated = monthly_report.generate(
+        "2026-12", apply=True, generated_at="2027-01-04T12:00:00Z"
+    )
+    assert repeated["changed"] is False
+    assert len(_read_json(tmp_path / "2026-12.json")["revisions"]) == 2
+
+
 def test_closed_month_with_prior_report_is_monthly_final(tmp_path, monkeypatch):
     monkeypatch.setattr(monthly_report, "REPORT_DIR", tmp_path)
     (tmp_path / "2026-12.json").write_text(

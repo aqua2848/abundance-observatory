@@ -488,3 +488,9 @@
 - 前月レポートがある場合は観測値revision/値、signal追加・継続、評価状態、領域カバレッジ、最終取得時刻の差を比較する。Actionsのcollector成功/失敗履歴は未連携のため比較欄で未取得と明記する。
 - 2026-12のレポートは`data/reports/2026-12.json`、時間分類履歴は`data/signals/temporal-classifications.json`。Issue作成、正式milestone承認、ATI算出、Phase 8着手はなし。Phase 4編集レビュー条件は変更していない。
 - Python仮説評価/シグナル履歴はすべて未レビュー。月30分のレビュー目標は手順化したが、実所要時間はまだ測定していない。Fresh candidate Artifactの領域/情報源別偏りは未取得。
+
+### Phase 7最終回帰修正（2026-12-05）
+
+- 月次fingerprintに対象月の完了状態と候補レポート種別を含めた。初回2026-12 baselineは月中に維持し、月終了後の再生成では`monthly_final`を新revisionとして追加する。既存レポートを上書きしない。
+- テストでbaseline→monthly_finalの移行、`supersedes_report_id`、再実行のno-op（revisionが増えない）を確認。`pytest`: 71 passed、`ruff check .`: passed。report envelope内の両revisionと時間分類Schemaを検証。月次dry-runは同じreport ID、`changed=false`。
+- 同一観測入力ながらfingerprintの欠落項目を補う修正なので、修正版baselineをappend-only履歴へ追加した。既存baselineは保持。今回の時間分類履歴も未確認signalを承認扱いにせず、既存履歴へ追記した。
