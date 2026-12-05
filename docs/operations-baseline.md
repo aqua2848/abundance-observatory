@@ -8,7 +8,7 @@
 
 | 項目 | 基準値 |
 |---|---|
-| GitHub main | `dbfe054eb3455dfe64d359f2e65db383d5ab5e2e` |
+| GitHub main | `be575efd77000b70f7e1a560b6f544911cf5b605` |
 | 指標定義 | 26（自動更新対象14、手動更新対象12） |
 | 保存済み観測レコード | 370（JSON観測ファイル、revisionを含む） |
 | 最新系列レコード | 252（通常系列140、METR系列112。通常系列には`not_collected` 1件を含む） |
@@ -43,7 +43,9 @@
 - `update-observations`: run `47484147887` 成功。METR・厚労省・総務省CSV取得、Schema/品質、snapshot、signal検知成功。観測差分なし、signal新規0。
 - `update-wdi`: run `47484203807` 成功。WDI 9件、Gini 1件を取得、revision追加なし、snapshot検証・signal検知成功。IPv4 API応答200。IPv6はrunner経路なし。
 - `monthly-report`: run `47484293571` 成功。2026-11のbaseline previewのみ。dry-runのため永続化・検証step・commit/deployはスキップ。
-- no-diffであっても、両collector runは`rule-status.json`内のcollector入力件数の違いだけでcommitを生成した。この問題をPhase 7.1修正対象とし、修正後のActions確認待ち。
+- no-diffであっても、両collector runは`rule-status.json`内のcollector入力件数の違いだけでcommitを生成した。評価要約を安定化し、failure signalを同一collector・同日でdedupeする修正をpushした。単体テストとCIはpassしたが、修正後のcollector実行によるno-diff確認は未実施。
+- 修正版commit `be575efd77000b70f7e1a560b6f544911cf5b605`のCI、Pages deploy、public browser checkは成功。Playwrightは1440/768/390pxで3/3、scroll width一致、console/network errorなし。Browser Artifact [15919345350](https://github.com/aqua2848/abundance-observatory/actions/runs/47487171704/artifacts/15919345350)は7日保持。
+- Pages URLはHTTP 200。参照JS 756,822 bytes、CSS 58,265 bytes。World Bank/METR/価格/Radar/レポート一覧の公開JSONもHTTP 200。
 
 ## 未解決のデータ品質事項
 

@@ -540,3 +540,13 @@
 - [`operator-guide.md`](operator-guide.md)に月次collector、レポート、週次候補workflowのUTC/JST時刻、前月締切と`monthly_final`の意味、手動実行方法、既知の運用注意を追加。
 - 変更差分の統合テスト、全CI、Pages公開、Playwrightの順で完了後にcommit/pushする。commit/pushはユーザー承認済みだが、確認されていないローカル変更は含めない。
 - Phase 8には着手しない。運用開始可否はActionsとPagesの修正後runを確認してから判定する。
+
+### 修正版公開・最終受入結果
+
+- Commit [`be575ef`](https://github.com/aqua2848/abundance-observatory/commit/be575efd77000b70f7e1a560b6f544911cf5b605)をmainへpush。GitHub CI [47487105070](https://github.com/aqua2848/abundance-observatory/actions/runs/47487105070)はpipeline/frontend両job success。GitHub Pages deploy [47487105065](https://github.com/aqua2848/abundance-observatory/actions/runs/47487105065) success。
+- 公開ブラウザーチェック [47487171704](https://github.com/aqua2848/abundance-observatory/actions/runs/47487171704) success。Playwright 3/3: 1440px初期表示1861ms、768px1397ms、390px1378ms。横幅overflowなし、チャート2個を検出、console error/failed requestなし。画面幅ごとの21 screenshot artifact [`15919345350`](https://github.com/aqua2848/abundance-observatory/actions/runs/47487171704/artifacts/15919345350) (約15.5MB、12/12期限)を保存。
+- Pages URLへHTTP GET 200。公開JS 756,822 bytes、CSS 58,265 bytes。WDI/METR/価格/Radar履歴/レポートindexの公開JSONもすべて200。
+- 更新後ローカル検証はRuff pass、pytest 76 passed、専用METR/通常観測Schemaとsnapshot 9件pass。2026-11のdeterministic report previewは`monthly_final`、19 signals、10 domains、`changed=false`。2026-12はbaseline/in-progress。
+- 合成変更のisolated testはsnapshot/schema/signal/一時bare remoteへのcommit-pushを通過し、公開観測ファイルの内容が不変であることを確認。これはGitHub Pagesの変更データ反映確認の代替ではない。今回の実観測データはno-diffであり、本番差分経路は未検証。
+- GitHub Actions dispatcherは使用できなかった。`gh auth status`は構成済みaccountのtoken invalidを返し、GitHub connectorにはworkflow dispatchのwrite toolがない。repo pushは既存Git credentialで成功した。従って、修正後collectorの実行によるno-diff/no-commit結果は未確認。CI単体テストではcollector outcome構成に依存しないrule evaluationを確認済み。
+- 運用基準ファイルのHEADを修正版commitへ更新。Phase 4.8の編集レビュー状態やpending milestone承認は変更していない。Phase 8にも着手していない。
