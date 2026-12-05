@@ -7,6 +7,7 @@ const screens = [
   ['社会ロードマップ', '移行を見つめる'],
   ['マイルストーン', 'マイルストーン'],
   ['移行仮説', '知的労働の供給制約'],
+  ['Abundance Radar', '観測された変化'],
   ['方法論・データ', '方法論・データ'],
 ] as const
 
@@ -64,6 +65,12 @@ for (const width of widths) {
       await page.getByRole('button', { name: new RegExp(label) }).click()
       await expect(page.locator('.breadcrumbs strong')).toHaveText(label)
       await expect(page.getByText(new RegExp(heading)).first()).toBeVisible()
+      if (label === 'Abundance Radar') {
+        await expect(page.getByRole('heading', { name: '記録された観測シグナル。' })).toBeVisible()
+        await expect(page.getByLabel('通知レベル')).toBeVisible()
+        await expect(page.getByLabel('シグナルレビュー状態')).toBeVisible()
+        await expect(page.getByText('自動生成記録は未レビューです。')).toBeVisible()
+      }
       await page.screenshot({ path: `browser-artifacts/${width}-${label}.png`, fullPage: true })
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     }

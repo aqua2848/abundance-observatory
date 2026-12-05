@@ -36,6 +36,11 @@ jobs:
       - run: uv sync --extra dev
       - run: uv run ruff check pipeline tests
       - run: uv run pytest
+      - run: uv run python -m pipeline.signals --dry-run
+      - run: uv run python -m pipeline.schema_check schemas/signal-rules.schema.json config/signal_rules.json
+      - run: uv run python -m pipeline.schema_check schemas/signal-history.schema.json data/signals/history.json
+      - run: uv run python -m pipeline.schema_check schemas/signal-rule-status.schema.json data/signals/rule-status.json
+      - run: uv run python -m pipeline.schema_check schemas/signal-reviews.schema.json data/signals/reviews.json
       - run: uv run python -m pipeline.cli data/observations/mvp.json
       - run: uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/mvp.json
       - run: uv run python -m pipeline.cli data/observations/world_bank.json

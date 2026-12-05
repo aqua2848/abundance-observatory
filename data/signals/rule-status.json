@@ -1,0 +1,231 @@
+{
+  "schema_version": "1.0.0",
+  "ruleset_version": "1.0.0",
+  "rule_evaluations": [
+    {
+      "rule_id": "battery-cost-comparability",
+      "rule_version": "1.0.0",
+      "indicator_id": "battery_storage_cost",
+      "state": "not_comparable",
+      "reason": "セル/pack/systemの費用境界と設備条件が未統一のため比較しません。",
+      "available_observations": 2,
+      "latest_period": null
+    },
+    {
+      "rule_id": "battery-cost-comparability",
+      "rule_version": "1.0.0",
+      "indicator_id": "battery_system_installed_cost_4h",
+      "state": "insufficient_data",
+      "reason": "4時間定置システム費用の比較可能な時系列は単一観測です。",
+      "available_observations": 1,
+      "latest_period": null
+    },
+    {
+      "rule_id": "collector-fetch-failure",
+      "rule_version": "1.0.0",
+      "indicator_id": null,
+      "state": "evaluated",
+      "reason": "0 collector outcome(s) were supplied.",
+      "available_observations": 0,
+      "latest_period": null
+    },
+    {
+      "rule_id": "cpi-year-over-year",
+      "rule_version": "1.0.0",
+      "indicator_id": "cpi_food",
+      "state": "evaluated",
+      "reason": "同月12か月差を比較しました。",
+      "available_observations": 22,
+      "latest_period": "2026-10"
+    },
+    {
+      "rule_id": "cpi-year-over-year",
+      "rule_version": "1.0.0",
+      "indicator_id": "cpi_health",
+      "state": "evaluated",
+      "reason": "同月12か月差を比較しました。",
+      "available_observations": 22,
+      "latest_period": "2026-10"
+    },
+    {
+      "rule_id": "cpi-year-over-year",
+      "rule_version": "1.0.0",
+      "indicator_id": "cpi_housing",
+      "state": "evaluated",
+      "reason": "同月12か月差を比較しました。",
+      "available_observations": 22,
+      "latest_period": "2026-10"
+    },
+    {
+      "rule_id": "cpi-year-over-year",
+      "rule_version": "1.0.0",
+      "indicator_id": "cpi_transport_communications",
+      "state": "evaluated",
+      "reason": "同月12か月差を比較しました。",
+      "available_observations": 22,
+      "latest_period": "2026-10"
+    },
+    {
+      "rule_id": "cpi-year-over-year",
+      "rule_version": "1.0.0",
+      "indicator_id": "cpi_utilities",
+      "state": "evaluated",
+      "reason": "同月12か月差を比較しました。",
+      "available_observations": 22,
+      "latest_period": "2026-10"
+    },
+    {
+      "rule_id": "irena-long-run-lcoe-change",
+      "rule_version": "1.0.0",
+      "indicator_id": "offshore_wind_lcoe",
+      "state": "evaluated",
+      "reason": "同一条件の10年以上離れた端点を比較しました。",
+      "available_observations": 2,
+      "latest_period": "2024"
+    },
+    {
+      "rule_id": "irena-long-run-lcoe-change",
+      "rule_version": "1.0.0",
+      "indicator_id": "onshore_wind_lcoe",
+      "state": "evaluated",
+      "reason": "同一条件の10年以上離れた端点を比較しました。",
+      "available_observations": 2,
+      "latest_period": "2024"
+    },
+    {
+      "rule_id": "irena-long-run-lcoe-change",
+      "rule_version": "1.0.0",
+      "indicator_id": "solar_pv_lcoe",
+      "state": "evaluated",
+      "reason": "同一条件の10年以上離れた端点を比較しました。",
+      "available_observations": 2,
+      "latest_period": "2024"
+    },
+    {
+      "rule_id": "japan-monthly-work-hours-trend",
+      "rule_version": "1.0.0",
+      "indicator_id": "overtime_work_hours",
+      "state": "insufficient_data",
+      "reason": "前年同月比には同じ定義で13か月以上の月次値が必要です。",
+      "available_observations": 1,
+      "latest_period": null
+    },
+    {
+      "rule_id": "japan-monthly-work-hours-trend",
+      "rule_version": "1.0.0",
+      "indicator_id": "total_actual_work_hours",
+      "state": "insufficient_data",
+      "reason": "前年同月比には同じ定義で13か月以上の月次値が必要です。",
+      "available_observations": 1,
+      "latest_period": null
+    },
+    {
+      "rule_id": "manual-review-overdue",
+      "rule_version": "1.0.0",
+      "indicator_id": null,
+      "state": "evaluated",
+      "reason": "0 manual review(s) are overdue as of 2026-12-05.",
+      "available_observations": 13,
+      "latest_period": null
+    },
+    {
+      "rule_id": "metr-within-series-release-comparison",
+      "rule_version": "1.0.0",
+      "indicator_id": "metr_time_horizon:TH1.0:p50:7e4614ef",
+      "state": "evaluated",
+      "reason": "同じ評価系列内の直近2モデルを比較しました。",
+      "available_observations": 2,
+      "latest_period": "2025-11-24"
+    },
+    {
+      "rule_id": "metr-within-series-release-comparison",
+      "rule_version": "1.0.0",
+      "indicator_id": "metr_time_horizon:TH1.0:p80:7e4614ef",
+      "state": "evaluated",
+      "reason": "同じ評価系列内の直近2モデルを比較しました。",
+      "available_observations": 2,
+      "latest_period": "2025-11-24"
+    },
+    {
+      "rule_id": "metr-within-series-release-comparison",
+      "rule_version": "1.0.0",
+      "indicator_id": "metr_time_horizon:TH1.1:p50:c2b968e8",
+      "state": "evaluated",
+      "reason": "同じ評価系列内の直近2モデルを比較しました。",
+      "available_observations": 14,
+      "latest_period": "2026-04-07"
+    },
+    {
+      "rule_id": "metr-within-series-release-comparison",
+      "rule_version": "1.0.0",
+      "indicator_id": "metr_time_horizon:TH1.1:p80:c2b968e8",
+      "state": "evaluated",
+      "reason": "同じ評価系列内の直近2モデルを比較しました。",
+      "available_observations": 14,
+      "latest_period": "2026-04-07"
+    },
+    {
+      "rule_id": "observation-revision-detected",
+      "rule_version": "1.0.0",
+      "indicator_id": null,
+      "state": "evaluated",
+      "reason": "同じ期間のrevision履歴を確認しました。",
+      "available_observations": 140,
+      "latest_period": null
+    },
+    {
+      "rule_id": "reported-real-wage-yoy",
+      "rule_version": "1.0.0",
+      "indicator_id": "real_wage_yoy",
+      "state": "evaluated",
+      "reason": "公表済みの前年同月比を単月値として表示しました。",
+      "available_observations": 1,
+      "latest_period": "2026-09"
+    },
+    {
+      "rule_id": "same-model-inference-price-change",
+      "rule_version": "1.0.0",
+      "indicator_id": "Anthropic:claude-opus-5-5",
+      "state": "insufficient_data",
+      "reason": "同一モデル・価格条件の過去価格がなく、変化率を算出できません。",
+      "available_observations": 1,
+      "latest_period": "2026-12-04"
+    },
+    {
+      "rule_id": "same-model-inference-price-change",
+      "rule_version": "1.0.0",
+      "indicator_id": "Anthropic:claude-sonnet-5-5",
+      "state": "insufficient_data",
+      "reason": "同一モデル・価格条件の過去価格がなく、変化率を算出できません。",
+      "available_observations": 1,
+      "latest_period": "2026-12-04"
+    },
+    {
+      "rule_id": "same-model-inference-price-change",
+      "rule_version": "1.0.0",
+      "indicator_id": "Google:gemini-3.1-pro-preview",
+      "state": "insufficient_data",
+      "reason": "同一モデル・価格条件の過去価格がなく、変化率を算出できません。",
+      "available_observations": 1,
+      "latest_period": "2026-12-04"
+    },
+    {
+      "rule_id": "same-model-inference-price-change",
+      "rule_version": "1.0.0",
+      "indicator_id": "OpenAI:gpt-6.2-astra",
+      "state": "insufficient_data",
+      "reason": "同一モデル・価格条件の過去価格がなく、変化率を算出できません。",
+      "available_observations": 1,
+      "latest_period": "2026-12-04"
+    },
+    {
+      "rule_id": "same-model-inference-price-change",
+      "rule_version": "1.0.0",
+      "indicator_id": "OpenAI:gpt-6.2-sol",
+      "state": "insufficient_data",
+      "reason": "同一モデル・価格条件の過去価格がなく、変化率を算出できません。",
+      "available_observations": 1,
+      "latest_period": "2026-12-04"
+    }
+  ]
+}

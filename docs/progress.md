@@ -422,3 +422,26 @@
 - 仮説画面の回遊確認をPlaywright対象へ追加した追補commit `d2521971ed1dc81be30043a9b8bf498939f91a75`をpush。CI run [47390626793](https://github.com/aqua2848/abundance-observatory/actions/runs/47390626793)、Pages deploy run [47390626035](https://github.com/aqua2848/abundance-observatory/actions/runs/47390626035)ともsuccess。
 - 追補後の公開画面Playwright run [47390746661](https://github.com/aqua2848/abundance-observatory/actions/runs/47390746661) success。1440/768/390pxそれぞれで仮説画面を含む全画面の遷移、再読込、横幅チェック、コンソール/ネットワークエラー検査を完了。Artifact [15870173108](https://github.com/aqua2848/abundance-observatory/actions/runs/47390746661/artifacts/15870173108)（約10.9MB、7日保持）に画面キャプチャ保存。
 - CPI collectorを実データ付きでGitHub-hosted `update-observations` workflowから再実行する方法はconnectorにworkflow dispatch APIがなく、ローカル`gh auth`も無効だったため未実施。手元では公式CSV取得/正規化/schema/品質/差分/snapshotを検証済み。ユーザーはGitHub Actions → “Update technology and Japan labour observations” → Run workflow → branch `main` → Run workflow で手動実行可能。CPI stepの結論はそのrunで確認する。
+
+## 2026-12-05 — Phase 5 CPI runner確認の追記・Phase 6 Abundance Radar
+
+### CPI最終runner確認（Phase 5継続項目）
+
+- ユーザー手動実行のworkflow run `47394384593`（job `145255895445`）はsuccess。公式MHLW/METR取得、統計局CPI CSV取得、正規化、CPI 115行を含む観測validation、snapshot validationまで成功。CPI collectorは「Validated CPI latest period; appended 0 new revision(s).」を出力。
+- 2026-12 snapshotはすでに登録済みで、8件のsnapshotを検証。git差分なしのためcommit・deployは発生しなかった。既存CPI revisionは保持され、不要な変更がないことを確認。従来の「runner未確認」というPhase 5時点の記録は当時の履歴として残し、この追記で解消する。
+
+### 実装
+
+- `config/signal_rules.json`とsignal/rule-status/review/history JSON Schemaを追加。CPI同月前年比較、系列内METR比較、同条件IRENA長期比較、実質賃金の単月公表値、データrevision/collector failure/手動期限通知を定義。
+- `pipeline.signals`を実装。決定的signal ID、同じベンチマーク版・成功確率・タスク版・scaffoldの比較、data-qualityと社会変化の分離、coverage表示、append-only履歴、atomic/no-op書き込みを採用。`--dry-run`には書き込み副作用がない。
+- 現行実測データの初回dry-run（as-of 2026-12-05）は候補19件：INFO 15、WATCH 4、ALERT/CRITICAL 0。WATCHはCPI utilities前年同月比+3.42%、IRENA太陽光LCOE 2010–2024 -89.69%、陸上風力 -69.91%、洋上風力 -62.02%。探索用しきい値であり、生活水準や最終需要者料金を示さない。METR 4系列比較は2025/2026年春の古いデータのためINFOに抑制。実質賃金+2.0%は単月INFO。観測revisionは別の品質通知。
+- Radar画面、overview要約、6フィルター、根拠・値単位・参照ID・不足coverage表示を追加。シグナルはH1〜H7全体の評価を変更せず、未レビュー状態を保持。
+- WDI/Gini、技術・日本労働・CPI collectorの検証後に検知を実行するようActionsを接続。収集失敗は品質通知として渡し、観測検証が落ちた場合は処理を停止する。候補検知とcoverageの差分もデータ変更としてcommit対象に含める。
+- `docs/milestone-review-guide.md`、`docs/prompts/milestone-review.md`、`docs/notification-comparison.md`を追加し、方法論、運用手順、実装計画、README、データ辞書を更新。
+
+### 検証・未完了
+
+- Python tests: 62 passed。Ruffは初回で新規ファイルの長行を検出したため整形・修正し、再実行予定。
+- GitHub-hosted runnerと公開PagesのPhase 6変更後確認、3画面幅のPlaywright、commit/push/deployはまだ。frontend Node modulesはネットワークに依存せずローカルキャッシュを使って検証する。
+- 初回dry-run結果をレビュー前signalとして保存する処理は、最終検証・ワークフロー接続後に実行する。Issue作成、マイルストーン承認、外部通知は行わない。
+- ルールはINFO/WATCHのみ。CPI 3%、IRENA decade-change 50%は探索設定であり、統計的有意性を表さない。METR公式系列は鮮度制約があり、AI単価の過去履歴・同等品質費用、比較可能な蓄電池費用、労働時間トレンドは観測不足。

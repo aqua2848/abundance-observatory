@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "events"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "events": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["event_id", "signal_id", "event_type", "decision", "reviewer", "reviewed_at", "notes", "supersedes_signal_id"], "properties": {"event_id": {"type": "string", "pattern": "^rev_[a-f0-9]{24}$"}, "signal_id": {"type": "string"}, "event_type": {"enum": ["review", "correction", "retraction"]}, "decision": {"enum": ["reviewed", "dismissed", "corrected", "retracted"]}, "reviewer": {"type": "string", "minLength": 1}, "reviewed_at": {"type": "string", "format": "date-time"}, "notes": {"type": "string", "minLength": 1}, "supersedes_signal_id": {"type": ["string", "null"]}}}}
+  }
+}

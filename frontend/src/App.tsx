@@ -11,7 +11,20 @@ import {
 import { axisMeta, dashboardStats, demoTrend, domains, regions, roadmap, type AxisKey, type Region } from './data/demo'
 import { geometricAti } from './lib/scoring'
 
-type View = 'overview' | 'domains' | 'roadmap' | 'milestones' | 'hypotheses' | 'method'
+type View = 'overview' | 'domains' | 'roadmap' | 'milestones' | 'hypotheses' | 'radar' | 'method'
+type SignalRelation = 'supporting' | 'contradicting' | 'contextual' | 'undetermined'
+type RadarSignal = {
+  signal_id: string; indicator_id: string; category: string; hypothesis_links: Array<{ hypothesis_id: string; relation: SignalRelation; rationale: string }>
+  domain_id: string; region: string; comparison_period: { from: string | null; to: string | null }
+  observed_value: number | null; unit: string | null; baseline_value: number | null; change_amount: number | null; change_percent: number | null
+  direction: string; notification_level: 'INFO' | 'WATCH' | 'ALERT' | 'CRITICAL'; evidence_strength: string
+  data_freshness: string; comparability: string; rule_id: string; rule_version: string; observation_ids: string[]; event_references: string[]
+  detected_at: string; review_status: string; title: string; summary: string; evidence: string[]; uncertainty: string; caveats: string[]
+  record_relation: string; supersedes_signal_id: string | null
+}
+type RadarRuleStatus = { rule_id: string; rule_version: string; indicator_id: string | null; state: string; reason: string; available_observations: number; latest_period: string | null }
+type SignalReview = { event_id: string; signal_id: string; event_type: string; decision: string; reviewer: string; reviewed_at: string; notes: string; supersedes_signal_id: string | null }
+type RadarBundle = { signals: RadarSignal[]; evaluations: RadarRuleStatus[]; reviews: SignalReview[] }
 type Hypothesis = { id: string; name: string; description: string; relevance: string; supporting_observations: string[]; contrary_observations: string[]; needed_indicators: string[]; indicator_links: Array<{ indicator_id: string; evidence_relation: 'direct' | 'indirect' | 'contextual'; reason: string }>; related_milestones: string[]; hypothesis_relations: string; evaluation_conditions: string; current_limits: string }
 type HypothesisAssessment = { target_month: string; hypothesis_id: string; state: 'progressing' | 'early_signal' | 'mixed' | 'insufficient_evidence' | 'stagnant' | 'regressing'; evidence_strength: string; data_freshness: string; observation_period: string | null; comparability: string; indicator_coverage: { available: number; required: number; status: string }; rationale: string; supporting_evidence: string[]; contrary_evidence: string[]; unknowns: string[]; used_observation_snapshot_ids: string[]; approved_milestone_ids: string[]; methodology_version: string; evaluated_at: string; review_status: string }
 type Scenario = { id: string; name: string; premise: string; related_hypotheses: string[]; supporting_observations: string[]; contrary_observations: string[]; watch_indicators: string[]; conditions: string[]; uncertainty: string; last_reviewed: string }
@@ -73,6 +86,8 @@ function App() {
   const [hypotheses, setHypotheses] = useState<Hypothesis[]>([])
   const [assessments, setAssessments] = useState<HypothesisAssessment[]>([])
   const [scenarios, setScenarios] = useState<Scenario[]>([])
+  const [radar, setRadar] = useState<RadarBundle>({ signals: [], evaluations: [], reviews: [] })
+  const [radarState, setRadarState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [milestoneState, setMilestoneState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [observationState, setObservationState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [metrState, setMetrState] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -134,6 +149,19 @@ function App() {
       ])
       if (active) { setHypotheses(hypothesisPayload.hypotheses); setAssessments(assessmentPayload.assessments); setScenarios(scenarioPayload.scenarios) }
     }).catch(() => { if (active) { setHypotheses([]); setAssessments([]); setScenarios([]) } })
+    Promise.all([
+      fetch(`${import.meta.env.BASE_URL}data/signals/history.json`),
+      fetch(`${import.meta.env.BASE_URL}data/signals/rule-status.json`),
+      fetch(`${import.meta.env.BASE_URL}data/signals/reviews.json`),
+    ]).then(async ([historyResponse, statusResponse, reviewResponse]) => {
+      if (!historyResponse.ok || !statusResponse.ok || !reviewResponse.ok) throw new Error('radar data unavailable')
+      const [history, status, review] = await Promise.all([
+        historyResponse.json() as Promise<{ signals: RadarSignal[] }>,
+        statusResponse.json() as Promise<{ rule_evaluations: RadarRuleStatus[] }>,
+        reviewResponse.json() as Promise<{ events: SignalReview[] }>,
+      ])
+      if (active) { setRadar({ signals: history.signals, evaluations: status.rule_evaluations, reviews: review.events }); setRadarState('ready') }
+    }).catch(() => { if (active) { setRadar({ signals: [], evaluations: [], reviews: [] }); setRadarState('error') } })
     return () => { active = false }
   }, [])
 
@@ -188,6 +216,7 @@ function App() {
           <NavButton active={view === 'roadmap'} onClick={() => navigate('roadmap')} icon={<Layers3 size={17} />}>社会ロードマップ</NavButton>
           <NavButton active={view === 'milestones'} onClick={() => navigate('milestones')} icon={<Clock3 size={17} />}>マイルストーン</NavButton>
           <NavButton active={view === 'hypotheses'} onClick={() => navigate('hypotheses')} icon={<Activity size={17} />}>移行仮説</NavButton>
+          <NavButton active={view === 'radar'} onClick={() => navigate('radar')} icon={<Search size={17} />}>Abundance Radar</NavButton>
           <NavButton active={view === 'method'} onClick={() => navigate('method')} icon={<BookOpen size={17} />}>方法論・データ</NavButton>
         </nav>
         <div className="sidebar-divider" />
@@ -212,11 +241,12 @@ function App() {
         </header>
 
         <div className="page-content">
-          {view === 'overview' && <Overview region={region} ati={ati} bundle={observationBundle} dataState={observationState} metrState={metrState} laborState={laborState} lastUpdatedLabel={lastUpdatedLabel} onNavigate={navigate} onSelectDomain={setSelectedDomain} />}
+          {view === 'overview' && <Overview region={region} ati={ati} bundle={observationBundle} dataState={observationState} metrState={metrState} laborState={laborState} lastUpdatedLabel={lastUpdatedLabel} radar={radar} radarState={radarState} onNavigate={navigate} onSelectDomain={setSelectedDomain} />}
           {view === 'domains' && <DomainsPage items={filteredDomains} query={query} setQuery={setQuery} onSelect={setSelectedDomain} />}
           {view === 'roadmap' && <RoadmapPage region={region} />}
           {view === 'milestones' && <MilestonesPage region={region} records={milestones} state={milestoneState} />}
           {view === 'hypotheses' && <HypothesesPage hypotheses={hypotheses} assessments={assessments} scenarios={scenarios} bundle={observationBundle} />}
+          {view === 'radar' && <RadarPage radar={radar} state={radarState} />}
           {view === 'method' && <MethodPage />}
           <footer className="page-footer"><span>ABUNDANCE OBSERVATORY <span className="footer-dot">·</span> 方法論 v0.2</span><span>データの正確さは、結論の確かさに先立つ。</span></footer>
         </div>
@@ -227,13 +257,13 @@ function App() {
   )
 }
 
-function viewTitle(view: View) { return ({ overview: 'ダッシュボード', domains: '観測領域', roadmap: '社会ロードマップ', milestones: 'マイルストーン', hypotheses: '移行仮説', method: '方法論・データ' })[view] }
+function viewTitle(view: View) { return ({ overview: 'ダッシュボード', domains: '観測領域', roadmap: '社会ロードマップ', milestones: 'マイルストーン', hypotheses: '移行仮説', radar: 'Abundance Radar', method: '方法論・データ' })[view] }
 
 function NavButton({ active, onClick, icon, children }: { active: boolean; onClick: () => void; icon: React.ReactNode; children: React.ReactNode }) {
   return <button className={`nav-button ${active ? 'nav-active' : ''}`} onClick={onClick}>{icon}<span>{children}</span>{active && <span className="nav-active-bar" />}</button>
 }
 
-function Overview({ region, ati, bundle, dataState, metrState, laborState, lastUpdatedLabel, onNavigate, onSelectDomain }: { region: Region; ati: number | null; bundle: ObservationBundle; dataState: 'loading' | 'ready' | 'error'; metrState: 'loading' | 'ready' | 'error'; laborState: 'loading' | 'ready' | 'error'; lastUpdatedLabel: string; onNavigate: (view: View) => void; onSelectDomain: (id: string) => void }) {
+function Overview({ region, ati, bundle, dataState, metrState, laborState, lastUpdatedLabel, radar, radarState, onNavigate, onSelectDomain }: { region: Region; ati: number | null; bundle: ObservationBundle; dataState: 'loading' | 'ready' | 'error'; metrState: 'loading' | 'ready' | 'error'; laborState: 'loading' | 'ready' | 'error'; lastUpdatedLabel: string; radar: RadarBundle; radarState: 'loading' | 'ready' | 'error'; onNavigate: (view: View) => void; onSelectDomain: (id: string) => void }) {
   const regionLabel = regions.find((item) => item.id === region)?.label
   const indicatorCount = new Set(bundle.observations.map((item) => item.indicator_id)).size
   const stats = dashboardStats.map((stat, index) => index === 0
@@ -244,6 +274,8 @@ function Overview({ region, ati, bundle, dataState, metrState, laborState, lastU
       <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line" /> ABUNDANCE TRANSITION INDEX <span className="version-tag">MVP / 0.2</span></div><h1>充足社会への移行を、<br /><span>観測する。</span></h1><p>技術の進歩が、暮らしの充足へ届いているか。<br className="desktop-break" />希望ではなく、データと根拠から継続的に見つめます。</p><div className="hero-meta"><span><Globe2 size={14} /> {regionLabel}の観測</span><i /> <span><Clock3 size={14} /> 最終取得: {lastUpdatedLabel}</span></div></div>
       <div className="hero-graphic" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" /><div className="orbit-core"><span>AO</span></div><div className="orbit-point point-one" /><div className="orbit-point point-two" /><div className="orbit-point point-three" /><span className="graphic-label label-a">T / 技術</span><span className="graphic-label label-b">E / 経済</span><span className="graphic-label label-c">S / 社会</span></div>
     </section>
+
+    <RadarPreview radar={radar} state={radarState} onOpen={() => onNavigate('radar')} />
 
     <section className="index-panel">
       <div className="index-panel-top"><div className="section-kicker"><span className="pulse-dot" /> CURRENT OBSERVATION <span className="demo-pill">SCORE NOT CONFIGURED</span></div><div className="snapshot-date">指数は未算出 <span>·</span> 実測値は下記に表示</div></div>
@@ -268,6 +300,95 @@ function Overview({ region, ati, bundle, dataState, metrState, laborState, lastU
       <div className="friction-panel"><div className="section-kicker">OPEN QUESTIONS <span className="friction-count">03</span></div><h2>未検証の問い。</h2><p className="friction-intro">以下は観測設計上の論点です。地域差や変化の判定はまだ行っていません。</p><div className="friction-list"><div><span className="friction-number">01</span><span>自動化の利益が誰に届くか</span><span className="friction-unranked">未評価</span></div><div><span className="friction-number">02</span><span>基本サービスへのアクセス</span><span className="friction-unranked">未評価</span></div><div><span className="friction-number">03</span><span>エネルギー供給の制約</span><span className="friction-unranked">未評価</span></div></div><div className="friction-note">出典付きデータの収集後に検証します。</div></div></section>
     <section className="milestone-empty"><div className="milestone-icon"><Clock3 size={17} /></div><div className="milestone-copy"><div className="section-kicker">RECENT MILESTONES</div><strong>レビュー済みの出来事はまだありません。</strong><span>重要な進展や後退を出典とともに確認した後、ここに記録します。</span></div><span className="milestone-count">0 RECORDS</span></section>
     <section className="bottom-banner"><div className="banner-icon"><Leaf size={20} /></div><div><strong>希望を数値に変えるのではなく、変化をそのまま記録する。</strong><span>進展、停滞、後退。どの結果も同じ透明性で扱います。</span></div><span className="banner-mark">AO / FIELD NOTE 001</span></section>
+  </>
+}
+
+const signalCategoryLabel: Record<string, string> = {
+  capability: '能力', cost: 'コスト', adoption: '普及・導入', productivity: '生産性', labour: '労働',
+  distribution: '分配', living_standard: '生活水準', institution: '制度', scientific_breakthrough: '科学的進展', data_quality: 'データ品質',
+}
+const signalLevelLabel: Record<string, string> = { INFO: '通常更新', WATCH: '注目', ALERT: '重要', CRITICAL: '重大' }
+const signalDirectionLabel: Record<string, string> = { increase: '上昇', decrease: '低下', unchanged: '変化なし', revision: '訂正・改定', failure: '取得失敗', overdue: '期限超過', unknown: '不明' }
+const reviewLabel: Record<string, string> = { pending_review: '未レビュー', reviewed: 'レビュー済み', dismissed: '対象外', corrected: '訂正あり', retracted: '撤回' }
+const relationLabel: Record<SignalRelation, string> = { supporting: '支持方向', contradicting: '反証方向', contextual: '背景情報', undetermined: '判断不能' }
+
+function latestSignalReview(signal: RadarSignal, reviews: SignalReview[]) {
+  return reviews.filter((event) => event.signal_id === signal.signal_id).sort((a, b) => b.reviewed_at.localeCompare(a.reviewed_at))[0]
+}
+
+function RadarPreview({ radar, state, onOpen }: { radar: RadarBundle; state: 'loading' | 'ready' | 'error'; onOpen: () => void }) {
+  const latest = radar.signals.filter((signal) => signal.notification_level !== 'INFO').sort((a, b) => b.detected_at.localeCompare(a.detected_at)).slice(0, 3)
+  const watchCount = radar.signals.filter((signal) => signal.notification_level === 'WATCH').length
+  const reviewCount = radar.signals.filter((signal) => (latestSignalReview(signal, radar.reviews)?.decision ?? signal.review_status) === 'pending_review').length
+  return <section className="radar-preview" aria-labelledby="radar-preview-title">
+    <div className="radar-preview-head"><div><div className="section-kicker">ABUNDANCE RADAR / OBSERVATION SIGNALS</div><h2 id="radar-preview-title">個別の変化を、仮説評価と分けて追跡。</h2><p>検知シグナルは観測範囲に限られ、H1〜H7全体の評価を自動変更しません。</p></div><button className="outline-button" onClick={onOpen}>Radarを開く</button></div>
+    {state === 'error' ? <p className="radar-empty" role="alert">シグナル履歴を読み込めません。重要な変化がないという意味ではありません。</p> : state === 'loading' ? <p className="radar-empty" role="status">シグナル履歴を読み込み中です。</p> : <>
+      <div className="radar-preview-stats"><span><strong>{watchCount}</strong> WATCH</span><span><strong>{reviewCount}</strong> 未レビュー</span><span>レベルは重大性、方向は変化の種類を示します</span></div>
+      {latest.length ? <div className="radar-preview-list">{latest.map((signal) => <article key={signal.signal_id}><span className={`signal-level level-${signal.notification_level.toLowerCase()}`}>{signalLevelLabel[signal.notification_level]}</span><div><strong>{signal.title}</strong><small>{signal.summary}</small></div><span className="signal-period">{signal.comparison_period.to ?? '期間不明'}</span></article>)}</div> : <p className="radar-empty">現在、WATCH以上の記録はありません。これは重要な変化が起きていないことを意味しません。</p>}
+    </>}
+  </section>
+}
+
+function RadarPage({ radar, state }: { radar: RadarBundle; state: 'loading' | 'ready' | 'error' }) {
+  const [period, setPeriod] = useState('')
+  const [domain, setDomain] = useState('')
+  const [hypothesis, setHypothesis] = useState('')
+  const [level, setLevel] = useState('')
+  const [direction, setDirection] = useState('')
+  const [review, setReview] = useState('')
+  const effectiveReview = (signal: RadarSignal) => latestSignalReview(signal, radar.reviews)?.decision ?? signal.review_status
+  const filtered = radar.signals.filter((signal) => {
+    const matchedPeriod = !period || Boolean(signal.comparison_period.to?.startsWith(period))
+    const matchedDomain = !domain || signal.domain_id === domain
+    const matchedHypothesis = !hypothesis || signal.hypothesis_links.some((link) => link.hypothesis_id === hypothesis)
+    return matchedPeriod && matchedDomain && matchedHypothesis && (!level || signal.notification_level === level) && (!direction || signal.direction === direction) && (!review || effectiveReview(signal) === review)
+  }).sort((a, b) => b.detected_at.localeCompare(a.detected_at))
+  const important = radar.signals.filter((signal) => signal.notification_level !== 'INFO')
+  const currentMonth = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }).slice(0, 7)
+  const monthNew = radar.signals.filter((signal) => signal.detected_at.startsWith(currentMonth)).length
+  const supporting = radar.signals.reduce((n, signal) => n + signal.hypothesis_links.filter((link) => link.relation === 'supporting').length, 0)
+  const contradicting = radar.signals.reduce((n, signal) => n + signal.hypothesis_links.filter((link) => link.relation === 'contradicting').length, 0)
+  const undetermined = radar.signals.reduce((n, signal) => n + signal.hypothesis_links.filter((link) => link.relation === 'undetermined').length, 0)
+  const quality = radar.signals.filter((signal) => signal.category === 'data_quality').length
+  const coverage = radar.evaluations.filter((item) => item.state !== 'evaluated')
+  const domainsById = Object.fromEntries(domains.map((item) => [item.id, item.title]))
+  return <>
+    <PageIntro kicker="ABUNDANCE RADAR / SIGNALS" title={<>観測された変化を、<br />根拠と限界とともに見る。</>} description="個別指標の変化、品質上の通知、仮説との関係を分けて表示します。シグナルは仮説全体の評価を置き換えません。" />
+    <div className="radar-boundary"><ShieldCheck size={17} /><div><strong>シグナルと仮説評価は別レイヤーです。</strong><span>WATCHは確認の優先度で、充足社会への進展を意味しません。自動生成記録は未レビューです。</span></div><a href={`${import.meta.env.BASE_URL}docs/methodology.html#phase-6-abundance-radar`}>検知方法</a></div>
+    <div className="radar-summary-grid">
+      <article><span>今月の新規シグナル</span><strong>{state === 'ready' ? monthNew : '—'}</strong><small>検知日にもとづく記録数</small></article>
+      <article><span>重要度 WATCH以上</span><strong>{state === 'ready' ? important.length : '—'}</strong><small>INFO / WATCH / ALERT / CRITICALは重大性の順序です</small></article>
+      <article><span>仮説支持方向</span><strong>{supporting}</strong><small>指標固有の関連で、仮説全体の判定ではありません</small></article>
+      <article><span>仮説反証方向</span><strong>{contradicting}</strong><small>異なる仮説との関係は個別に表示します</small></article>
+      <article><span>判断不能</span><strong>{undetermined}</strong><small>背景情報は別に記録します</small></article>
+      <article><span>データ品質通知</span><strong>{quality}</strong><small>社会変化の方向を示しません</small></article>
+    </div>
+    <section className="section-block radar-filters" aria-label="シグナル絞り込み"><div className="section-heading"><div><div className="section-kicker">FILTERS</div><h2>シグナルを絞り込む。</h2></div><span className="toolbar-count">{filtered.length} / {radar.signals.length}件</span></div>
+      <div className="radar-filter-grid">
+        <label>期間<input aria-label="シグナル期間" type="month" value={period} onChange={(e) => setPeriod(e.target.value)} /></label>
+        <label>観測領域<select aria-label="シグナル観測領域" value={domain} onChange={(e) => setDomain(e.target.value)}><option value="">すべて</option>{domains.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}<option value="data_quality">データ品質</option></select></label>
+        <label>関連仮説<select aria-label="関連仮説" value={hypothesis} onChange={(e) => setHypothesis(e.target.value)}><option value="">すべて</option>{['H1','H2','H3','H4','H5','H6','H7'].map((item) => <option key={item}>{item}</option>)}</select></label>
+        <label>通知レベル<select aria-label="通知レベル" value={level} onChange={(e) => setLevel(e.target.value)}><option value="">すべて</option>{['INFO','WATCH','ALERT','CRITICAL'].map((item) => <option key={item}>{item}</option>)}</select></label>
+        <label>変化方向<select aria-label="変化方向" value={direction} onChange={(e) => setDirection(e.target.value)}><option value="">すべて</option>{Object.entries(signalDirectionLabel).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+        <label>レビュー状態<select aria-label="シグナルレビュー状態" value={review} onChange={(e) => setReview(e.target.value)}><option value="">すべて</option>{Object.entries(reviewLabel).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+      </div>
+    </section>
+    <section className="section-block radar-results" aria-labelledby="radar-results-title"><div className="section-heading"><div><div className="section-kicker">OBSERVED SIGNALS</div><h2 id="radar-results-title">記録された観測シグナル。</h2><p>検知対象外、期間不足、比較不能な系列は下のカバレッジ欄に示します。</p></div></div>
+      {state === 'error' ? <p className="radar-empty" role="alert">シグナル履歴を読み込めません。</p> : state === 'loading' ? <p className="radar-empty" role="status">読み込み中です。</p> : filtered.length ? <div className="radar-signal-list">{filtered.map((signal) => {
+        const reviewStatus = effectiveReview(signal)
+        return <article className="radar-signal-card" key={signal.signal_id}>
+          <header><div><span className={`signal-level level-${signal.notification_level.toLowerCase()}`}>{signalLevelLabel[signal.notification_level]}</span><span className="signal-category">{signalCategoryLabel[signal.category] ?? signal.category}</span><span className="signal-direction">{signalDirectionLabel[signal.direction] ?? signal.direction}</span><h3>{signal.title}</h3></div><span className={`review-state review-${reviewStatus}`}>{reviewLabel[reviewStatus] ?? reviewStatus}</span></header>
+          <p className="radar-signal-summary">{signal.summary}</p>
+          <div className="radar-signal-meta"><span>領域: {domainsById[signal.domain_id] ?? '観測システム'}</span><span>地域: {signal.region}</span><span>期間: {signal.comparison_period.from ?? '—'} → {signal.comparison_period.to ?? '—'}</span><span>方向: {signalDirectionLabel[signal.direction] ?? signal.direction}</span><span>鮮度: {signal.data_freshness}</span><span>比較可能性: {signal.comparability}</span><span>証拠強度: {signal.evidence_strength}</span><span>検知 {new Date(signal.detected_at).toLocaleString('ja-JP')}</span></div>
+          {(signal.observed_value !== null || signal.baseline_value !== null) && <div className="radar-values"><span>基準値 <strong>{signal.baseline_value === null ? '—' : `${signal.baseline_value}${signal.unit ? ` ${signal.unit}` : ''}`}</strong></span><span>観測値 <strong>{signal.observed_value === null ? '—' : `${signal.observed_value}${signal.unit ? ` ${signal.unit}` : ''}`}</strong></span><span>変化量 <strong>{signal.change_amount === null ? '—' : `${signal.change_amount.toPrecision(4)}${signal.unit ? ` ${signal.unit}` : ''}`}</strong></span><span>変化率 <strong>{signal.change_percent === null ? '—' : `${signal.change_percent >= 0 ? '+' : ''}${signal.change_percent.toFixed(2)}%`}</strong></span></div>}
+          {signal.hypothesis_links.length > 0 && <div className="radar-hypothesis-links"><strong>仮説との関連（この指標に限る）</strong>{signal.hypothesis_links.map((link) => <span key={link.hypothesis_id}><b>{link.hypothesis_id}</b> {relationLabel[link.relation]} — {link.rationale}</span>)}</div>}
+          <details><summary>根拠・不確実性・参照ID</summary><ul>{signal.evidence.map((item, i) => <li key={`${signal.signal_id}-e${i}`}>{item}</li>)}</ul><p><strong>不確実性:</strong> {signal.uncertainty}</p><ul>{signal.caveats.map((item, i) => <li key={`${signal.signal_id}-c${i}`}>{item}</li>)}</ul><small>rule {signal.rule_id} v{signal.rule_version} · observation IDs: {signal.observation_ids.join(', ') || 'なし'} · event refs: {signal.event_references.join(', ') || 'なし'}</small></details>
+          {signal.supersedes_signal_id && <small>関連する以前のsignal: {signal.supersedes_signal_id}</small>}
+        </article>
+      })}</div> : <p className="radar-empty">条件に合う記録はありません。重要な変化が起きていないことを意味するものではありません。</p>}
+    </section>
+    <section className="section-block radar-coverage" aria-labelledby="radar-coverage-title"><div className="section-heading"><div><div className="section-kicker">RULE COVERAGE / KNOWN GAPS</div><h2 id="radar-coverage-title">検知対象と、まだ検知できない項目。</h2><p>観測不足や比較不能は「変化なし」ではありません。</p></div></div><div className="radar-coverage-list">{coverage.length ? coverage.map((item, index) => <article key={`${item.rule_id}-${item.indicator_id}-${index}`}><strong>{item.indicator_id ?? item.rule_id}</strong><span>{item.state === 'insufficient_data' ? '観測不足' : '比較不能'}</span><small>{item.reason}</small><small>観測数 {item.available_observations} · 最新期間 {item.latest_period ?? 'なし'}</small></article>) : <p>現在のルールにカバレッジ不足は記録されていません。検知対象外が残っている可能性はあります。</p>}</div></section>
+    <p className="radar-footer-note">検知ルールとしきい値は実験的です。ALERT・CRITICALの判定は無効で、外部通知は送信していません。</p>
   </>
 }
 

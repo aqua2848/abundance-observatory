@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Abundance Radar observation signal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["signal_id", "indicator_id", "category", "hypothesis_links", "domain_id", "region", "comparison_period", "observed_value", "unit", "baseline_value", "change_amount", "change_percent", "direction", "notification_level", "evidence_strength", "data_freshness", "comparability", "rule_id", "rule_version", "observation_ids", "event_references", "detected_at", "review_status", "title", "summary", "evidence", "uncertainty", "caveats", "record_relation", "supersedes_signal_id"],
+  "properties": {
+    "signal_id": {"type": "string", "pattern": "^sig_[a-f0-9]{24}$"},
+    "indicator_id": {"type": "string", "minLength": 1},
+    "category": {"enum": ["capability", "cost", "adoption", "productivity", "labour", "distribution", "living_standard", "institution", "scientific_breakthrough", "data_quality"]},
+    "hypothesis_links": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["hypothesis_id", "relation", "rationale"], "properties": {"hypothesis_id": {"enum": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"]}, "relation": {"enum": ["supporting", "contradicting", "contextual", "undetermined"]}, "rationale": {"type": "string", "minLength": 1}}}},
+    "domain_id": {"type": "string", "minLength": 1},
+    "region": {"type": "string", "minLength": 2},
+    "comparison_period": {"type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": {"from": {"type": ["string", "null"]}, "to": {"type": ["string", "null"]}}},
+    "observed_value": {"type": ["number", "null"]},
+    "unit": {"type": ["string", "null"]},
+    "baseline_value": {"type": ["number", "null"]},
+    "change_amount": {"type": ["number", "null"]},
+    "change_percent": {"type": ["number", "null"]},
+    "direction": {"enum": ["increase", "decrease", "unchanged", "revision", "failure", "overdue", "unknown"]},
+    "notification_level": {"enum": ["INFO", "WATCH", "ALERT", "CRITICAL"]},
+    "evidence_strength": {"enum": ["none", "low", "moderate", "high"]},
+    "data_freshness": {"enum": ["fresh", "stale", "unknown"]},
+    "comparability": {"enum": ["comparable", "partially_comparable", "incomparable", "insufficient"]},
+    "rule_id": {"type": "string", "minLength": 1},
+    "rule_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "observation_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "event_references": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "detected_at": {"type": "string", "format": "date-time"},
+    "review_status": {"enum": ["pending_review", "reviewed", "dismissed", "corrected", "retracted"]},
+    "title": {"type": "string", "minLength": 1},
+    "summary": {"type": "string", "minLength": 1},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "uncertainty": {"type": "string", "minLength": 1},
+    "caveats": {"type": "array", "items": {"type": "string"}},
+    "record_relation": {"enum": ["original", "correction", "retraction"]},
+    "supersedes_signal_id": {"type": ["string", "null"]}
+  },
+  "allOf": [
+    {"if": {"properties": {"notification_level": {"enum": ["ALERT", "CRITICAL"]}}}, "then": {"properties": {"review_status": {"const": "pending_review"}, "evidence_strength": {"enum": ["moderate", "high"]}}}},
+    {"if": {"properties": {"category": {"const": "data_quality"}}}, "then": {"properties": {"hypothesis_links": {"maxItems": 0}, "notification_level": {"enum": ["INFO", "WATCH"]}}}}
+  ]
+}

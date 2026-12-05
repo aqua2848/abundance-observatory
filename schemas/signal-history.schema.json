@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "ruleset_version", "signals"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "ruleset_version": {"type": "string"},
+    "signals": {"type": "array", "items": {"type": "object"}}
+  }
+}

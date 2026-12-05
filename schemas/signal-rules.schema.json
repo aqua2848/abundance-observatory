@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version", "ruleset_version", "policy", "rules"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "ruleset_version": {"type": "string"},
+    "policy": {"type": "string"},
+    "rules": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["rule_id", "version", "kind", "threshold_basis"], "properties": {"rule_id": {"type": "string"}, "version": {"type": "string"}, "kind": {"type": "string"}, "threshold_basis": {"type": "string", "minLength": 1}, "indicator_ids": {"type": "array", "items": {"type": "string"}}, "hypotheses": {"type": "array", "items": {"enum": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"]}}}}}
+  }
+}

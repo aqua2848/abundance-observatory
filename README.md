@@ -4,6 +4,8 @@
 
 > **MVP preview:** 指数チャートの値はUI確認用のDEMOデータです。実測値は別の観測一覧に出典付きで表示し、ATIと各軸スコアは算出していません。
 
+Abundance Radarでは、比較可能な観測値から生成した個別シグナルをレビュー待ちで表示します。シグナルは仮説全体の評価を自動変更しません。検知範囲と限界は画面と[`docs/methodology.md`](docs/methodology.md)に記録しています。
+
 ## 開発環境
 
 - Node.js 24 LTSを推奨（Vite 8が必要とするNode.js 20.19+ / 22.12+を満たす）
@@ -31,6 +33,7 @@ cd ../
 uv sync --extra dev
 uv run ruff check pipeline tests
 uv run pytest
+uv run python -m pipeline.signals --dry-run
 uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/mvp.json
 uv run python -m pipeline.cli data/observations/world_bank.json
 uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/world_bank.json

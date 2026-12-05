@@ -166,6 +166,9 @@
           "evidence_relation": "direct",
           "reason": "特定の人間タスク時間に対するベンチマーク成功能力を直接測るが、一般的知的労働の供給量には外挿しない。"
         }
+      ],
+      "signal_rule_ids": [
+        "metr-within-series-release-comparison"
       ]
     },
     {
@@ -199,6 +202,9 @@
           "evidence_relation": "indirect",
           "reason": "価格表上の単価であり、能力・品質・完了タスク当たりの費用を直接表さない。"
         }
+      ],
+      "signal_rule_ids": [
+        "same-model-inference-price-change"
       ]
     },
     {
@@ -232,6 +238,9 @@
           "evidence_relation": "direct",
           "reason": "賃金所得の実質変化に関する直接証拠だが、全所得分布や生産性便益との因果は示さない。"
         }
+      ],
+      "signal_rule_ids": [
+        "reported-real-wage-yoy"
       ]
     },
     {
@@ -298,6 +307,9 @@
           "evidence_relation": "direct",
           "reason": "調査対象労働者の実労働時間を直接観測するが、基本生活を賄うのに必要な時間ではない。"
         }
+      ],
+      "signal_rule_ids": [
+        "japan-monthly-work-hours-trend"
       ]
     },
     {
@@ -364,6 +376,9 @@
           "evidence_relation": "direct",
           "reason": "所定外労働時間を直接観測するが、最低生活維持時間ではない。"
         }
+      ],
+      "signal_rule_ids": [
+        "japan-monthly-work-hours-trend"
       ]
     },
     {
@@ -398,7 +413,10 @@
         "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
       },
       "update_mode": "manual",
-      "hypothesis_links": []
+      "hypothesis_links": [],
+      "signal_rule_ids": [
+        "irena-long-run-lcoe-change"
+      ]
     },
     {
       "id": "onshore_wind_lcoe",
@@ -432,7 +450,10 @@
         "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
       },
       "update_mode": "manual",
-      "hypothesis_links": []
+      "hypothesis_links": [],
+      "signal_rule_ids": [
+        "irena-long-run-lcoe-change"
+      ]
     },
     {
       "id": "offshore_wind_lcoe",
@@ -466,7 +487,10 @@
         "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
       },
       "update_mode": "manual",
-      "hypothesis_links": []
+      "hypothesis_links": [],
+      "signal_rule_ids": [
+        "irena-long-run-lcoe-change"
+      ]
     },
     {
       "id": "battery_storage_cost",
@@ -500,7 +524,10 @@
         "third_party_terms_review": "各公開レコードの条件・元データ境界を維持。"
       },
       "update_mode": "manual",
-      "hypothesis_links": []
+      "hypothesis_links": [],
+      "signal_rule_ids": [
+        "battery-cost-comparability"
+      ]
     },
     {
       "id": "industrial_robot_production",
@@ -585,6 +612,10 @@
           "evidence_relation": "indirect",
           "reason": "生活費構成要素の価格変化に関する間接証拠で、最低限必要量を示さない。"
         }
+      ],
+      "signal_rule_ids": [
+        "cpi-year-over-year",
+        "observation-revision-detected"
       ]
     },
     {
@@ -630,6 +661,10 @@
           "evidence_relation": "indirect",
           "reason": "住居費用構成の価格指数であり、最低必要な賃料の直接測定ではない。"
         }
+      ],
+      "signal_rule_ids": [
+        "cpi-year-over-year",
+        "observation-revision-detected"
       ]
     },
     {
@@ -675,6 +710,10 @@
           "evidence_relation": "indirect",
           "reason": "光熱水道の価格指数で、最低利用量や家計負担を示さない。"
         }
+      ],
+      "signal_rule_ids": [
+        "cpi-year-over-year",
+        "observation-revision-detected"
       ]
     },
     {
@@ -720,6 +759,10 @@
           "evidence_relation": "indirect",
           "reason": "医療価格指数で、必要な医療利用量・自己負担を示さない。"
         }
+      ],
+      "signal_rule_ids": [
+        "cpi-year-over-year",
+        "observation-revision-detected"
       ]
     },
     {
@@ -765,6 +808,10 @@
           "evidence_relation": "indirect",
           "reason": "交通通信価格指数で、モデル世帯の必要支出を示さない。"
         }
+      ],
+      "signal_rule_ids": [
+        "cpi-year-over-year",
+        "observation-revision-detected"
       ]
     },
     {
@@ -1009,6 +1056,9 @@
           "evidence_relation": "direct",
           "reason": "仕様を限定した蓄電システム費用を直接観測するが、実際の供給能力や家庭負担を示さない。"
         }
+      ],
+      "signal_rule_ids": [
+        "battery-cost-comparability"
       ]
     }
   ],

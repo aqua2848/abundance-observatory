@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0.0",
+  "ruleset_version": "1.0.0",
+  "policy": "Signals describe bounded observations, not H1-H7 assessments or causal conclusions. INFO and WATCH only are enabled. Rule evaluations with insufficient input are published as coverage notices, not social signals.",
+  "rules": [
+    {
+      "rule_id": "cpi-year-over-year",
+      "version": "1.0.0",
+      "kind": "same-month-year-over-year",
+      "indicator_ids": ["cpi_food", "cpi_housing", "cpi_utilities", "cpi_health", "cpi_transport_communications"],
+      "minimum_observations": 2,
+      "period_months": 12,
+      "watch_threshold_percent": 3.0,
+      "threshold_basis": "Experimental routing threshold for a category-level annual CPI comparison: changes of 3% or greater are surfaced as WATCH for human attention. It is not an inflation target or evidence of household burden or living-standard change.",
+      "maximum_age_days": 60,
+      "seasonality": "Compare the same calendar month exactly 12 months apart; no seasonal adjustment is applied.",
+      "base_revision": "Use the highest revision for each period and retain both referenced observation IDs.",
+      "hypotheses": ["H3", "H4", "H5", "H6"],
+      "category": "living_standard"
+    },
+    {
+      "rule_id": "metr-within-series-release-comparison",
+      "version": "1.0.0",
+      "kind": "metr-adjacent-release",
+      "benchmark_versions_are_separate": true,
+      "require_same_success_probability": true,
+      "require_same_tasks_version": true,
+      "require_same_scaffolds": true,
+      "minimum_observations": 2,
+      "watch_requires_nonoverlapping_confidence_intervals": true,
+      "maximum_age_days": 90,
+      "threshold_basis": "No numeric horizon-change threshold. WATCH requires non-overlapping published confidence intervals for adjacent model releases within the same benchmark version, probability threshold, task version, and scaffolds. This is an exploratory screening rule, not a claim about general labor supply.",
+      "seasonality": "Not applicable; compare adjacent model releases, not calendar observations.",
+      "revision": "Use the latest revision per model/benchmark/probability/task/scaffold key; emit a separate data-quality correction signal when revisions change.",
+      "hypotheses": ["H1"],
+      "category": "capability"
+    },
+    {
+      "rule_id": "irena-long-run-lcoe-change",
+      "version": "1.0.0",
+      "kind": "comparable-long-run-cost-endpoints",
+      "indicator_ids": ["solar_pv_lcoe", "onshore_wind_lcoe", "offshore_wind_lcoe"],
+      "minimum_observations": 2,
+      "minimum_period_years": 10,
+      "watch_threshold_absolute_percent": 50.0,
+      "threshold_basis": "Experimental review-routing band for large decade-plus changes in the same IRENA global weighted-average LCOE series, with identical source, unit, and region. It is not a forecast, a household tariff signal, or evidence of dispatchability or system-level costs.",
+      "maximum_age_days": 730,
+      "required_notes_terms": ["Global weighted average", "newly commissioned"],
+      "seasonality": "Not applicable to annual publication endpoints.",
+      "revision": "Use highest revision per period; compare only same source ID, region, unit and harmonized price-year unit.",
+      "hypotheses": ["H3", "H4"],
+      "category": "cost"
+    },
+    {
+      "rule_id": "reported-real-wage-yoy",
+      "version": "1.0.0",
+      "kind": "reported-rate-observation",
+      "indicator_ids": ["real_wage_yoy"],
+      "minimum_observations": 1,
+      "threshold_basis": "The source indicator is already a year-over-year rate. Preserve it as a single reported observation; no trend, persistence, or free-time claim is inferred.",
+      "maximum_age_days": 90,
+      "seasonality": "Year-over-year rate controls seasonal month matching upstream; compare only same indicator definition and release status.",
+      "revision": "Retain preliminary/final distinction and the exact source observation ID.",
+      "hypotheses": ["H5", "H6"],
+      "category": "labour"
+    },
+    {
+      "rule_id": "same-model-inference-price-change",
+      "version": "1.0.0",
+      "kind": "same-model-price-history",
+      "minimum_observations": 2,
+      "threshold_basis": "Compare only the same provider, model version, currency, price tier, context range and price field. A token price change is not task-completion cost or quality-adjusted cost.",
+      "seasonality": "Not applicable.",
+      "revision": "Current price entries are manually checked snapshots; never infer past prices from current prices.",
+      "hypotheses": ["H1", "H4"],
+      "category": "cost"
+    },
+    {
+      "rule_id": "japan-monthly-work-hours-trend",
+      "version": "1.0.0",
+      "kind": "same-month-year-over-year",
+      "indicator_ids": ["total_actual_work_hours", "overtime_work_hours"],
+      "minimum_observations": 13,
+      "threshold_basis": "Require 13 same-definition monthly observations to compare a month to the same month a year earlier; current sparse data is insufficient.",
+      "seasonality": "Compare same calendar months only; do not interpret lower hours as increased free time without employment and income context.",
+      "revision": "Compare only same statistical definition, establishment coverage, and final/preliminary release status.",
+      "hypotheses": ["H2", "H6"],
+      "category": "labour"
+    },
+    {
+      "rule_id": "battery-cost-comparability",
+      "version": "1.0.0",
+      "kind": "system-boundary-coverage",
+      "indicator_ids": ["battery_storage_cost", "battery_system_installed_cost_4h"],
+      "threshold_basis": "No change signal until cost boundary, duration, currency price-year and system scope are comparable across multiple periods.",
+      "seasonality": "Not applicable to annual endpoints.",
+      "revision": "Keep cell, pack and installed system records separate.",
+      "hypotheses": ["H3"],
+      "category": "cost"
+    },
+    {
+      "rule_id": "observation-revision-detected",
+      "version": "1.0.0",
+      "kind": "revision-event",
+      "minimum_observations": 2,
+      "threshold_basis": "Any higher revision for the same indicator, region and period is an INFO data-quality event; it is never a social-progress signal.",
+      "hypotheses": [],
+      "category": "data_quality"
+    },
+    {
+      "rule_id": "collector-fetch-failure",
+      "version": "1.0.0",
+      "kind": "collector-status",
+      "threshold_basis": "A failed collector is reported as an operational data-quality event only.",
+      "hypotheses": [],
+      "category": "data_quality"
+    },
+    {
+      "rule_id": "manual-review-overdue",
+      "version": "1.0.0",
+      "kind": "manual-review-due-date",
+      "threshold_basis": "An expired manual review date triggers an INFO operational reminder, not evidence that the upstream indicator changed or stopped changing.",
+      "hypotheses": [],
+      "category": "data_quality"
+    }
+  ]
+}

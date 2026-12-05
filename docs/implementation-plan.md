@@ -2,7 +2,7 @@
 
 - 作成日: 2026-11-30
 - 仕様書: v1.0.0
-- 状態: Phase 0〜3完了、Phase 4は編集レビュー待ち、Phase 4.6/4.7受入済み、Phase 4.8実施中（2026-12-05）。Phase 5は未着手。
+- 状態: Phase 0〜3完了、Phase 4は編集レビュー待ち、Phase 4.6〜4.8受入済み、Phase 5完了、Phase 6実施中（2026-12-05）。
 
 ## 1. 仕様の理解と実装方針
 
@@ -259,4 +259,12 @@ Phase 1では外部API・秘密情報・公開リポジトリを必要としな�
 
 **完了条件:** CPI実CSVの取得・正規化・品質検証がActionsで成功するか、未完了理由を明記していること。7仮説のSchema/辞書対応が検証され、初回評価がpending_reviewで履歴保護されること。公開画面で状態・限界・条件付きscenarioとH6算出不可が分かること。既存の3軸/10領域、Phase 4編集レビュー条件、pending_review milestoneが維持され、CI/CDが成功すること。
 
-**Phase 6案（未承認）:** 独立レビュー後、比較可能な成果系列の拡充、仮説評価の複数地域/月次実運用、因果識別に必要な設計の検討、手動運用コストの削減を候補とする。Phase 5完了とユーザー承認まで着手しない。
+### Phase 6 — Abundance Radar
+
+**目的:** 既存の観測領域・3軸・H1〜H7を維持し、指標単位の変化検知を仮説全体の評価と分離する。シグナルをレビュー可能な追記履歴として保存し、INFO/WATCH中心にダッシュボードへ表示する。
+
+**順序:** (1) CPI GitHub-hosted run最終確認、(2) signal schema/ruleと比較可能性の検証、(3) 実測データdry-run、(4) append-only signal/review履歴、(5) Radar画面・overview preview、(6) collector完了後の検知workflow接続、(7) Codexレビュー手順と通知方式文書、(8) Python・frontend・ブラウザーテスト、(9) commit/push/Pages確認。
+
+**完了条件:** シグナルが仮説評価や未承認マイルストーンを変更せず、異なる系列を混合せず、dry-runに副作用がなく、workflow実行が冪等であること。既存観測値、snapshot、Phase 4編集レビュー条件を保持し、CI/CDと公開画面で履歴・不足・限界が確認できること。
+
+**対象外:** ATI算出、到達年・シナリオ確率、課金API、実Issue作成、正式マイルストーン承認、外部通知、Phase 7。Phase 7は本Phaseのレビュー後に別途承認を得る。

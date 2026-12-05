@@ -1,0 +1,1007 @@
+{
+  "schema_version": "1.0.0",
+  "ruleset_version": "1.0.0",
+  "signals": [
+    {
+      "signal_id": "sig_a178bcfc0864a2767bed86e5",
+      "indicator_id": "cpi_food",
+      "category": "living_standard",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H3",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H4",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H5",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H6",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        }
+      ],
+      "domain_id": "living-cost",
+      "region": "JPN",
+      "comparison_period": {
+        "from": "2025-10",
+        "to": "2026-10"
+      },
+      "observed_value": 104.299,
+      "baseline_value": 101.514,
+      "unit": "index (2025=100)",
+      "change_amount": 2.785000000000011,
+      "change_percent": 2.743463955710553,
+      "direction": "increase",
+      "notification_level": "INFO",
+      "evidence_strength": "low",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "cpi-year-over-year",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "cpi_food:JPN:2025-10:r1",
+        "cpi_food:JPN:2026-10:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "CPI前年同月比: cpi_food",
+      "summary": "同一系列のCPIが前年同月比 +2.74% です。",
+      "evidence": [
+        "2025-10: 101.514 index (2025=100)",
+        "2026-10: 104.299 index (2025=100)"
+      ],
+      "uncertainty": "品目別価格指数の変化であり、家計支出額、消費量、所得負担率、生活水準の変化は測定していません。",
+      "caveats": [
+        "Experimental routing threshold for a category-level annual CPI comparison: changes of 3% or greater are surfaced as WATCH for human attention. It is not an inflation target or evidence of household burden or living-standard change.",
+        "原指数の同月比較。基準年・品目定義の変更をまたぐ比較は行いません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_7d0b4a5cff0bc21a5e283082",
+      "indicator_id": "cpi_housing",
+      "category": "living_standard",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H3",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H4",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H5",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H6",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        }
+      ],
+      "domain_id": "living-cost",
+      "region": "JPN",
+      "comparison_period": {
+        "from": "2025-10",
+        "to": "2026-10"
+      },
+      "observed_value": 101.415,
+      "baseline_value": 100.281,
+      "unit": "index (2025=100)",
+      "change_amount": 1.1340000000000003,
+      "change_percent": 1.1308223890866669,
+      "direction": "increase",
+      "notification_level": "INFO",
+      "evidence_strength": "low",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "cpi-year-over-year",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "cpi_housing:JPN:2025-10:r1",
+        "cpi_housing:JPN:2026-10:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "CPI前年同月比: cpi_housing",
+      "summary": "同一系列のCPIが前年同月比 +1.13% です。",
+      "evidence": [
+        "2025-10: 100.281 index (2025=100)",
+        "2026-10: 101.415 index (2025=100)"
+      ],
+      "uncertainty": "品目別価格指数の変化であり、家計支出額、消費量、所得負担率、生活水準の変化は測定していません。",
+      "caveats": [
+        "Experimental routing threshold for a category-level annual CPI comparison: changes of 3% or greater are surfaced as WATCH for human attention. It is not an inflation target or evidence of household burden or living-standard change.",
+        "原指数の同月比較。基準年・品目定義の変更をまたぐ比較は行いません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_69af674a11802bec5f4ec449",
+      "indicator_id": "cpi_utilities",
+      "category": "living_standard",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H3",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H4",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H5",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H6",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        }
+      ],
+      "domain_id": "living-cost",
+      "region": "JPN",
+      "comparison_period": {
+        "from": "2025-10",
+        "to": "2026-10"
+      },
+      "observed_value": 100.375,
+      "baseline_value": 97.054,
+      "unit": "index (2025=100)",
+      "change_amount": 3.320999999999998,
+      "change_percent": 3.421806417046178,
+      "direction": "increase",
+      "notification_level": "WATCH",
+      "evidence_strength": "low",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "cpi-year-over-year",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "cpi_utilities:JPN:2025-10:r1",
+        "cpi_utilities:JPN:2026-10:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "CPI前年同月比: cpi_utilities",
+      "summary": "同一系列のCPIが前年同月比 +3.42% です。",
+      "evidence": [
+        "2025-10: 97.054 index (2025=100)",
+        "2026-10: 100.375 index (2025=100)"
+      ],
+      "uncertainty": "品目別価格指数の変化であり、家計支出額、消費量、所得負担率、生活水準の変化は測定していません。",
+      "caveats": [
+        "Experimental routing threshold for a category-level annual CPI comparison: changes of 3% or greater are surfaced as WATCH for human attention. It is not an inflation target or evidence of household burden or living-standard change.",
+        "原指数の同月比較。基準年・品目定義の変更をまたぐ比較は行いません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_1531b1dd32d8d4b34b3252ce",
+      "indicator_id": "cpi_health",
+      "category": "living_standard",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H3",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H4",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H5",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H6",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        }
+      ],
+      "domain_id": "living-cost",
+      "region": "JPN",
+      "comparison_period": {
+        "from": "2025-10",
+        "to": "2026-10"
+      },
+      "observed_value": 103.55,
+      "baseline_value": 100.586,
+      "unit": "index (2025=100)",
+      "change_amount": 2.9639999999999986,
+      "change_percent": 2.9467321496033234,
+      "direction": "increase",
+      "notification_level": "INFO",
+      "evidence_strength": "low",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "cpi-year-over-year",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "cpi_health:JPN:2025-10:r1",
+        "cpi_health:JPN:2026-10:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "CPI前年同月比: cpi_health",
+      "summary": "同一系列のCPIが前年同月比 +2.95% です。",
+      "evidence": [
+        "2025-10: 100.586 index (2025=100)",
+        "2026-10: 103.55 index (2025=100)"
+      ],
+      "uncertainty": "品目別価格指数の変化であり、家計支出額、消費量、所得負担率、生活水準の変化は測定していません。",
+      "caveats": [
+        "Experimental routing threshold for a category-level annual CPI comparison: changes of 3% or greater are surfaced as WATCH for human attention. It is not an inflation target or evidence of household burden or living-standard change.",
+        "原指数の同月比較。基準年・品目定義の変更をまたぐ比較は行いません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_3c293567a7e8962df6929a29",
+      "indicator_id": "cpi_transport_communications",
+      "category": "living_standard",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H3",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H4",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H5",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        },
+        {
+          "hypothesis_id": "H6",
+          "relation": "contextual",
+          "rationale": "消費者物価指数の品目別変化であり、実際の家計負担や生活水準の変化を直接測定しません。"
+        }
+      ],
+      "domain_id": "living-cost",
+      "region": "JPN",
+      "comparison_period": {
+        "from": "2025-10",
+        "to": "2026-10"
+      },
+      "observed_value": 103.857,
+      "baseline_value": 101.382,
+      "unit": "index (2025=100)",
+      "change_amount": 2.4749999999999943,
+      "change_percent": 2.4412617624430313,
+      "direction": "increase",
+      "notification_level": "INFO",
+      "evidence_strength": "low",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "cpi-year-over-year",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "cpi_transport_communications:JPN:2025-10:r1",
+        "cpi_transport_communications:JPN:2026-10:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "CPI前年同月比: cpi_transport_communications",
+      "summary": "同一系列のCPIが前年同月比 +2.44% です。",
+      "evidence": [
+        "2025-10: 101.382 index (2025=100)",
+        "2026-10: 103.857 index (2025=100)"
+      ],
+      "uncertainty": "品目別価格指数の変化であり、家計支出額、消費量、所得負担率、生活水準の変化は測定していません。",
+      "caveats": [
+        "Experimental routing threshold for a category-level annual CPI comparison: changes of 3% or greater are surfaced as WATCH for human attention. It is not an inflation target or evidence of household burden or living-standard change.",
+        "原指数の同月比較。基準年・品目定義の変更をまたぐ比較は行いません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_c3357d8974a718fc5b050fad",
+      "indicator_id": "metr_time_horizon",
+      "category": "capability",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H1",
+          "relation": "supporting",
+          "rationale": "限定されたMETR評価系列上の変化であり、知的労働全体への波及は未確認です。"
+        }
+      ],
+      "domain_id": "intelligence",
+      "region": "GLOBAL",
+      "comparison_period": {
+        "from": "2025-11-06",
+        "to": "2025-11-24"
+      },
+      "observed_value": 246.781803,
+      "baseline_value": 57.621724,
+      "unit": "hours",
+      "change_amount": 189.160079,
+      "change_percent": 328.2791035547635,
+      "direction": "increase",
+      "notification_level": "INFO",
+      "evidence_strength": "low",
+      "data_freshness": "stale",
+      "comparability": "comparable",
+      "rule_id": "metr-within-series-release-comparison",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "metr:METR-Horizon-v1.0:kimi_k2_thinking:p50:r2",
+        "metr:METR-Horizon-v1.0:claude_opus_4_5:p50:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "METR TH1.0 p50 release comparison",
+      "summary": "同一評価系列の隣接リリースでtime horizonが +328.3% 変化しました。信頼区間は重なっていません。",
+      "evidence": [
+        "kimi_k2_thinking (2025-11-06): 57.6h, CI 27.4–101h",
+        "claude_opus_4_5 (2025-11-24): 247h, CI 104–822h",
+        "benchmark=TH1.0; success probability=0.5; tasks=2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2"
+      ],
+      "uncertainty": "異なるモデル間の限定されたベンチマーク比較です。人間タスク所要時間を基準にした成功確率別能力であり、連続自律稼働時間ではありません。",
+      "caveats": [
+        "TH1.0/TH1.1/TH2は混合せず、モデル公開日と評価日・取得日を区別します。",
+        "モデル公開時点での能力差であり、労働代替や外挿を意味しません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_c70b146bbfa6f43f5d687ccf",
+      "indicator_id": "metr_time_horizon",
+      "category": "capability",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H1",
+          "relation": "supporting",
+          "rationale": "限定されたMETR評価系列上の変化であり、知的労働全体への波及は未確認です。"
+        }
+      ],
+      "domain_id": "intelligence",
+      "region": "GLOBAL",
+      "comparison_period": {
+        "from": "2025-11-06",
+        "to": "2025-11-24"
+      },
+      "observed_value": 36.039286,
+      "baseline_value": 15.004943,
+      "unit": "hours",
+      "change_amount": 21.034342999999996,
+      "change_percent": 140.18275844166817,
+      "direction": "increase",
+      "notification_level": "INFO",
+      "evidence_strength": "low",
+      "data_freshness": "stale",
+      "comparability": "partially_comparable",
+      "rule_id": "metr-within-series-release-comparison",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "metr:METR-Horizon-v1.0:kimi_k2_thinking:p80:r2",
+        "metr:METR-Horizon-v1.0:claude_opus_4_5:p80:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "METR TH1.0 p80 release comparison",
+      "summary": "同一評価系列の隣接リリースでtime horizonが +140.2% 変化しました。信頼区間は重なっています。",
+      "evidence": [
+        "kimi_k2_thinking (2025-11-06): 15h, CI 4.38–39h",
+        "claude_opus_4_5 (2025-11-24): 36h, CI 9.31–114h",
+        "benchmark=TH1.0; success probability=0.8; tasks=2ce7f1e0c4f8b7f2653e7014941a1a9f3ca908e2"
+      ],
+      "uncertainty": "異なるモデル間の限定されたベンチマーク比較です。人間タスク所要時間を基準にした成功確率別能力であり、連続自律稼働時間ではありません。",
+      "caveats": [
+        "TH1.0/TH1.1/TH2は混合せず、モデル公開日と評価日・取得日を区別します。",
+        "モデル公開時点での能力差であり、労働代替や外挿を意味しません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_695c4bac321ccaf4f01efb3e",
+      "indicator_id": "metr_time_horizon",
+      "category": "capability",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H1",
+          "relation": "supporting",
+          "rationale": "限定されたMETR評価系列上の変化であり、知的労働全体への波及は未確認です。"
+        }
+      ],
+      "domain_id": "intelligence",
+      "region": "GLOBAL",
+      "comparison_period": {
+        "from": "2026-03-05",
+        "to": "2026-04-07"
+      },
+      "observed_value": 1044.780145,
+      "baseline_value": 341.735276,
+      "unit": "hours",
+      "change_amount": 703.044869,
+      "change_percent": 205.72791817956775,
+      "direction": "increase",
+      "notification_level": "INFO",
+      "evidence_strength": "low",
+      "data_freshness": "stale",
+      "comparability": "partially_comparable",
+      "rule_id": "metr-within-series-release-comparison",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "metr:METR-Horizon-v1.1:gpt_5_4:p50:r2",
+        "metr:METR-Horizon-v1.1:claude_mythos_preview_early_inspect:p50:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "METR TH1.1 p50 release comparison",
+      "summary": "同一評価系列の隣接リリースでtime horizonが +205.7% 変化しました。信頼区間は重なっています。",
+      "evidence": [
+        "gpt_5_4 (2026-03-05): 342h, CI 187–769h",
+        "claude_mythos_preview_early_inspect (2026-04-07): 1.04e+03h, CI 509–3.3e+03h",
+        "benchmark=TH1.1; success probability=0.5; tasks=799cc9c4b4483a93fc3445623a49ea1bd74fdeb2"
+      ],
+      "uncertainty": "異なるモデル間の限定されたベンチマーク比較です。人間タスク所要時間を基準にした成功確率別能力であり、連続自律稼働時間ではありません。",
+      "caveats": [
+        "TH1.0/TH1.1/TH2は混合せず、モデル公開日と評価日・取得日を区別します。",
+        "モデル公開時点での能力差であり、労働代替や外挿を意味しません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_69936238940e1108f18f9e10",
+      "indicator_id": "metr_time_horizon",
+      "category": "capability",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H1",
+          "relation": "supporting",
+          "rationale": "限定されたMETR評価系列上の変化であり、知的労働全体への波及は未確認です。"
+        }
+      ],
+      "domain_id": "intelligence",
+      "region": "GLOBAL",
+      "comparison_period": {
+        "from": "2026-03-05",
+        "to": "2026-04-07"
+      },
+      "observed_value": 185.911829,
+      "baseline_value": 53.877851,
+      "unit": "hours",
+      "change_amount": 132.03397800000002,
+      "change_percent": 245.06170077199258,
+      "direction": "increase",
+      "notification_level": "INFO",
+      "evidence_strength": "low",
+      "data_freshness": "stale",
+      "comparability": "partially_comparable",
+      "rule_id": "metr-within-series-release-comparison",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "metr:METR-Horizon-v1.1:gpt_5_4:p80:r2",
+        "metr:METR-Horizon-v1.1:claude_mythos_preview_early_inspect:p80:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "METR TH1.1 p80 release comparison",
+      "summary": "同一評価系列の隣接リリースでtime horizonが +245.1% 変化しました。信頼区間は重なっています。",
+      "evidence": [
+        "gpt_5_4 (2026-03-05): 53.9h, CI 24–109h",
+        "claude_mythos_preview_early_inspect (2026-04-07): 186h, CI 97.3–399h",
+        "benchmark=TH1.1; success probability=0.8; tasks=799cc9c4b4483a93fc3445623a49ea1bd74fdeb2"
+      ],
+      "uncertainty": "異なるモデル間の限定されたベンチマーク比較です。人間タスク所要時間を基準にした成功確率別能力であり、連続自律稼働時間ではありません。",
+      "caveats": [
+        "TH1.0/TH1.1/TH2は混合せず、モデル公開日と評価日・取得日を区別します。",
+        "モデル公開時点での能力差であり、労働代替や外挿を意味しません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_643da4d60ee8e905bae3a202",
+      "indicator_id": "solar_pv_lcoe",
+      "category": "cost",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H3",
+          "relation": "supporting",
+          "rationale": "同一条件の発電LCOE系列の変化です。最終利用者価格や供給安定性は示しません。"
+        },
+        {
+          "hypothesis_id": "H4",
+          "relation": "contextual",
+          "rationale": "発電LCOEの変化であり、財・サービスの供給コストや生産能力を直接測定しません。"
+        }
+      ],
+      "domain_id": "energy",
+      "region": "WLD",
+      "comparison_period": {
+        "from": "2010",
+        "to": "2024"
+      },
+      "observed_value": 0.043,
+      "baseline_value": 0.417,
+      "unit": "USD 2024/kWh",
+      "change_amount": -0.374,
+      "change_percent": -89.68824940047962,
+      "direction": "decrease",
+      "notification_level": "WATCH",
+      "evidence_strength": "low",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "irena-long-run-lcoe-change",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "solar_pv_lcoe:WLD:2010:r1",
+        "solar_pv_lcoe:WLD:2024:r1"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "長期LCOE変化: solar_pv_lcoe",
+      "summary": "比較可能な14年間で発電LCOEが -89.7% 変化しました。",
+      "evidence": [
+        "2010: 0.417 USD 2024/kWh",
+        "2024: 0.043 USD 2024/kWh"
+      ],
+      "uncertainty": "2時点の世界加重平均比較で、地域差、設備条件、稼働率、統合・送電費、家庭向け料金を示しません。",
+      "caveats": [
+        "Experimental review-routing band for large decade-plus changes in the same IRENA global weighted-average LCOE series, with identical source, unit, and region. It is not a forecast, a household tariff signal, or evidence of dispatchability or system-level costs."
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_5aa5281b1288ed7779f21161",
+      "indicator_id": "onshore_wind_lcoe",
+      "category": "cost",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H3",
+          "relation": "supporting",
+          "rationale": "同一条件の発電LCOE系列の変化です。最終利用者価格や供給安定性は示しません。"
+        },
+        {
+          "hypothesis_id": "H4",
+          "relation": "contextual",
+          "rationale": "発電LCOEの変化であり、財・サービスの供給コストや生産能力を直接測定しません。"
+        }
+      ],
+      "domain_id": "energy",
+      "region": "WLD",
+      "comparison_period": {
+        "from": "2010",
+        "to": "2024"
+      },
+      "observed_value": 0.034,
+      "baseline_value": 0.113,
+      "unit": "USD 2024/kWh",
+      "change_amount": -0.079,
+      "change_percent": -69.91150442477876,
+      "direction": "decrease",
+      "notification_level": "WATCH",
+      "evidence_strength": "low",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "irena-long-run-lcoe-change",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "onshore_wind_lcoe:WLD:2010:r1",
+        "onshore_wind_lcoe:WLD:2024:r1"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "長期LCOE変化: onshore_wind_lcoe",
+      "summary": "比較可能な14年間で発電LCOEが -69.9% 変化しました。",
+      "evidence": [
+        "2010: 0.113 USD 2024/kWh",
+        "2024: 0.034 USD 2024/kWh"
+      ],
+      "uncertainty": "2時点の世界加重平均比較で、地域差、設備条件、稼働率、統合・送電費、家庭向け料金を示しません。",
+      "caveats": [
+        "Experimental review-routing band for large decade-plus changes in the same IRENA global weighted-average LCOE series, with identical source, unit, and region. It is not a forecast, a household tariff signal, or evidence of dispatchability or system-level costs."
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_af4ae521ca6ee9c6d25bad50",
+      "indicator_id": "offshore_wind_lcoe",
+      "category": "cost",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H3",
+          "relation": "supporting",
+          "rationale": "同一条件の発電LCOE系列の変化です。最終利用者価格や供給安定性は示しません。"
+        },
+        {
+          "hypothesis_id": "H4",
+          "relation": "contextual",
+          "rationale": "発電LCOEの変化であり、財・サービスの供給コストや生産能力を直接測定しません。"
+        }
+      ],
+      "domain_id": "energy",
+      "region": "WLD",
+      "comparison_period": {
+        "from": "2010",
+        "to": "2024"
+      },
+      "observed_value": 0.079,
+      "baseline_value": 0.208,
+      "unit": "USD 2024/kWh",
+      "change_amount": -0.129,
+      "change_percent": -62.019230769230774,
+      "direction": "decrease",
+      "notification_level": "WATCH",
+      "evidence_strength": "low",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "irena-long-run-lcoe-change",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "offshore_wind_lcoe:WLD:2010:r1",
+        "offshore_wind_lcoe:WLD:2024:r1"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "長期LCOE変化: offshore_wind_lcoe",
+      "summary": "比較可能な14年間で発電LCOEが -62.0% 変化しました。",
+      "evidence": [
+        "2010: 0.208 USD 2024/kWh",
+        "2024: 0.079 USD 2024/kWh"
+      ],
+      "uncertainty": "2時点の世界加重平均比較で、地域差、設備条件、稼働率、統合・送電費、家庭向け料金を示しません。",
+      "caveats": [
+        "Experimental review-routing band for large decade-plus changes in the same IRENA global weighted-average LCOE series, with identical source, unit, and region. It is not a forecast, a household tariff signal, or evidence of dispatchability or system-level costs."
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_0880c3f409025439839dfe84",
+      "indicator_id": "real_wage_yoy",
+      "category": "labour",
+      "hypothesis_links": [
+        {
+          "hypothesis_id": "H5",
+          "relation": "supporting",
+          "rationale": "実質賃金前年同月比の単月観測です。所得分配全体や持続性は未確認です。"
+        },
+        {
+          "hypothesis_id": "H6",
+          "relation": "contextual",
+          "rationale": "この指標単独では仮説の支持・反証を判定できません。"
+        }
+      ],
+      "domain_id": "work",
+      "region": "JPN",
+      "comparison_period": {
+        "from": null,
+        "to": "2026-09"
+      },
+      "observed_value": 2.0,
+      "baseline_value": null,
+      "unit": "%",
+      "change_amount": null,
+      "change_percent": null,
+      "direction": "increase",
+      "notification_level": "INFO",
+      "evidence_strength": "low",
+      "data_freshness": "fresh",
+      "comparability": "partially_comparable",
+      "rule_id": "reported-real-wage-yoy",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "real_wage_yoy:JPN:2026-09:final"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "実質賃金の前年同月比（単月観測）",
+      "summary": "公式統計の実質賃金前年同月比は +2.00% です。",
+      "evidence": [
+        "2026-09: 2.0 % (final)"
+      ],
+      "uncertainty": "一時点の公表済み前年同月比で、継続傾向、賃金分配全体、労働時間や家計可処分所得は示しません。",
+      "caveats": [
+        "The source indicator is already a year-over-year rate. Preserve it as a single reported observation; no trend, persistence, or free-time claim is inferred."
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_14fe8dab2382a177079e214d",
+      "indicator_id": "cpi_food",
+      "category": "data_quality",
+      "hypothesis_links": [],
+      "domain_id": "data_quality",
+      "region": "JPN",
+      "comparison_period": {
+        "from": "2026-10",
+        "to": "2026-10"
+      },
+      "observed_value": 104.299,
+      "baseline_value": 104.3,
+      "unit": "index (2025=100)",
+      "change_amount": -0.000999999999990564,
+      "change_percent": -0.0009587727708442608,
+      "direction": "revision",
+      "notification_level": "INFO",
+      "evidence_strength": "high",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "observation-revision-detected",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "cpi_food:JPN:2026-10:r1",
+        "cpi_food:JPN:2026-10:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "データrevision更新: cpi_food",
+      "summary": "2026-10 の記録にrevision 2 が追加されています。",
+      "evidence": [
+        "revision 1: 104.3",
+        "revision 2: 104.299"
+      ],
+      "uncertainty": "訂正の意味と影響は元の公式資料を確認してください。これは品質イベントで、社会変化ではありません。",
+      "caveats": [
+        "過去revisionは削除・上書きしていません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_82d4831dd2cced4dcbfaa98d",
+      "indicator_id": "cpi_housing",
+      "category": "data_quality",
+      "hypothesis_links": [],
+      "domain_id": "data_quality",
+      "region": "JPN",
+      "comparison_period": {
+        "from": "2026-10",
+        "to": "2026-10"
+      },
+      "observed_value": 101.415,
+      "baseline_value": 101.4,
+      "unit": "index (2025=100)",
+      "change_amount": 0.015000000000000568,
+      "change_percent": 0.014792899408284581,
+      "direction": "revision",
+      "notification_level": "INFO",
+      "evidence_strength": "high",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "observation-revision-detected",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "cpi_housing:JPN:2026-10:r1",
+        "cpi_housing:JPN:2026-10:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "データrevision更新: cpi_housing",
+      "summary": "2026-10 の記録にrevision 2 が追加されています。",
+      "evidence": [
+        "revision 1: 101.4",
+        "revision 2: 101.415"
+      ],
+      "uncertainty": "訂正の意味と影響は元の公式資料を確認してください。これは品質イベントで、社会変化ではありません。",
+      "caveats": [
+        "過去revisionは削除・上書きしていません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_7bd6d1e778d1d8a60580b51e",
+      "indicator_id": "cpi_utilities",
+      "category": "data_quality",
+      "hypothesis_links": [],
+      "domain_id": "data_quality",
+      "region": "JPN",
+      "comparison_period": {
+        "from": "2026-10",
+        "to": "2026-10"
+      },
+      "observed_value": 100.375,
+      "baseline_value": 100.4,
+      "unit": "index (2025=100)",
+      "change_amount": -0.025000000000005684,
+      "change_percent": -0.024900398406380163,
+      "direction": "revision",
+      "notification_level": "INFO",
+      "evidence_strength": "high",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "observation-revision-detected",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "cpi_utilities:JPN:2026-10:r1",
+        "cpi_utilities:JPN:2026-10:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "データrevision更新: cpi_utilities",
+      "summary": "2026-10 の記録にrevision 2 が追加されています。",
+      "evidence": [
+        "revision 1: 100.4",
+        "revision 2: 100.375"
+      ],
+      "uncertainty": "訂正の意味と影響は元の公式資料を確認してください。これは品質イベントで、社会変化ではありません。",
+      "caveats": [
+        "過去revisionは削除・上書きしていません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_2b5374be92e4383f826ea62b",
+      "indicator_id": "cpi_health",
+      "category": "data_quality",
+      "hypothesis_links": [],
+      "domain_id": "data_quality",
+      "region": "JPN",
+      "comparison_period": {
+        "from": "2026-10",
+        "to": "2026-10"
+      },
+      "observed_value": 103.55,
+      "baseline_value": 103.6,
+      "unit": "index (2025=100)",
+      "change_amount": -0.04999999999999716,
+      "change_percent": -0.04826254826254552,
+      "direction": "revision",
+      "notification_level": "INFO",
+      "evidence_strength": "high",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "observation-revision-detected",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "cpi_health:JPN:2026-10:r1",
+        "cpi_health:JPN:2026-10:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "データrevision更新: cpi_health",
+      "summary": "2026-10 の記録にrevision 2 が追加されています。",
+      "evidence": [
+        "revision 1: 103.6",
+        "revision 2: 103.55"
+      ],
+      "uncertainty": "訂正の意味と影響は元の公式資料を確認してください。これは品質イベントで、社会変化ではありません。",
+      "caveats": [
+        "過去revisionは削除・上書きしていません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_90c7037e3894136695768c1f",
+      "indicator_id": "cpi_transport_communications",
+      "category": "data_quality",
+      "hypothesis_links": [],
+      "domain_id": "data_quality",
+      "region": "JPN",
+      "comparison_period": {
+        "from": "2026-10",
+        "to": "2026-10"
+      },
+      "observed_value": 103.857,
+      "baseline_value": 103.9,
+      "unit": "index (2025=100)",
+      "change_amount": -0.043000000000006366,
+      "change_percent": -0.04138594802695512,
+      "direction": "revision",
+      "notification_level": "INFO",
+      "evidence_strength": "high",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "observation-revision-detected",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "cpi_transport_communications:JPN:2026-10:r1",
+        "cpi_transport_communications:JPN:2026-10:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "データrevision更新: cpi_transport_communications",
+      "summary": "2026-10 の記録にrevision 2 が追加されています。",
+      "evidence": [
+        "revision 1: 103.9",
+        "revision 2: 103.857"
+      ],
+      "uncertainty": "訂正の意味と影響は元の公式資料を確認してください。これは品質イベントで、社会変化ではありません。",
+      "caveats": [
+        "過去revisionは削除・上書きしていません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    },
+    {
+      "signal_id": "sig_bfd0c49a0582718cb2344502",
+      "indicator_id": "gini_index",
+      "category": "data_quality",
+      "hypothesis_links": [],
+      "domain_id": "data_quality",
+      "region": "JPN",
+      "comparison_period": {
+        "from": "2020",
+        "to": "2020"
+      },
+      "observed_value": 32.3,
+      "baseline_value": 32.3,
+      "unit": "Gini index (0–100)",
+      "change_amount": 0.0,
+      "change_percent": 0.0,
+      "direction": "revision",
+      "notification_level": "INFO",
+      "evidence_strength": "high",
+      "data_freshness": "fresh",
+      "comparability": "comparable",
+      "rule_id": "observation-revision-detected",
+      "rule_version": "1.0.0",
+      "observation_ids": [
+        "gini_index:JPN:2020:r1",
+        "gini_index:JPN:2020:r2"
+      ],
+      "event_references": [],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "review_status": "pending_review",
+      "title": "データrevision更新: gini_index",
+      "summary": "2020 の記録にrevision 2 が追加されています。",
+      "evidence": [
+        "revision 1: 32.3",
+        "revision 2: 32.3"
+      ],
+      "uncertainty": "訂正の意味と影響は元の公式資料を確認してください。これは品質イベントで、社会変化ではありません。",
+      "caveats": [
+        "過去revisionは削除・上書きしていません。"
+      ],
+      "record_relation": "original",
+      "supersedes_signal_id": null
+    }
+  ]
+}

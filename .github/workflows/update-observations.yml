@@ -31,9 +31,15 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
       - run: uv sync --extra dev
-      - name: Fetch official METR and MHLW source data
+      - name: Fetch official METR source data
+        id: metr
+        continue-on-error: true
         run: |
           uv run python -m pipeline.collectors.metr
+      - name: Fetch official MHLW labour source data
+        id: labor
+        continue-on-error: true
+        run: |
           uv run python -m pipeline.collectors.japan_labor
       - name: Fetch Statistics Bureau CPI from official CSV
         id: cpi
@@ -59,13 +65,20 @@ jobs:
           for snapshot in data/snapshots/*.json; do
             uv run python -m pipeline.snapshot_check schemas/snapshot.schema.json "$snapshot"
           done
+      - name: Detect observation signals
+        run: >-
+          uv run python -m pipeline.signals --apply
+          --collector-status metr=${{ steps.metr.outcome }}
+          --collector-status japan_labor=${{ steps.labor.outcome }}
+          --collector-status japan_cpi=${{ steps.cpi.outcome }}
+          --workflow-run-id "$GITHUB_RUN_ID"
       - name: Commit and redeploy only when public data changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/observations/metr_time_horizons.json data/observations/japan_labor.json data/observations/japan_cost_of_living.json data/snapshots/
+          git add data/observations/metr_time_horizons.json data/observations/japan_labor.json data/observations/japan_cost_of_living.json data/signals/ data/snapshots/
           if git diff --cached --quiet; then
             echo 'No source changes; no commit or deploy.'
             exit 0

@@ -47,6 +47,8 @@ jobs:
           echo '=== request plan ==='
           echo 'Collector makes 6 sequential GETs for 3 indicators (metadata + values); no parallel fan-out.'
       - name: Collect WDI observations
+        id: wdi
+        continue-on-error: true
         run: uv run python -m pipeline.collectors.world_bank
       - name: Collect World Bank Gini observations
         id: gini
@@ -67,11 +69,17 @@ jobs:
           for snapshot in data/snapshots/*.json; do
             uv run python -m pipeline.snapshot_check schemas/snapshot.schema.json "$snapshot"
           done
+      - name: Detect observation signals
+        run: >-
+          uv run python -m pipeline.signals --apply
+          --collector-status world_bank=${{ steps.wdi.outcome }}
+          --collector-status world_bank_gini=${{ steps.gini.outcome }}
+          --workflow-run-id "$GITHUB_RUN_ID"
       - name: Commit updated observations and snapshots
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/observations/world_bank.json data/observations/distribution.json data/snapshots/
+          git add data/observations/world_bank.json data/observations/distribution.json data/signals/ data/snapshots/
           if git diff --cached --quiet; then
             echo 'No WDI data or snapshot changes.'
             exit 0
