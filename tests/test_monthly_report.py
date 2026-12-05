@@ -43,6 +43,7 @@ def test_same_inputs_make_stable_report_identity():
 
 def test_initial_baseline_transitions_to_monthly_final_after_period_closes(tmp_path, monkeypatch):
     monkeypatch.setattr(monthly_report, "REPORT_DIR", tmp_path)
+    monkeypatch.setattr(monthly_report, "TEMPORAL_PATH", tmp_path / "temporal.json")
     initial = monthly_report.generate(
         "2026-12", apply=True, generated_at="2026-12-05T00:00:00Z"
     )
@@ -112,3 +113,22 @@ def test_temporal_reclassification_appends_and_links_prior_event():
     assert history["events"][0] == original
     assert history["events"][1]["supersedes_event_id"] == "tc_initial"
     assert not append_classification_events(history, [deepcopy(revised)])
+
+
+def test_temporal_reclassification_can_return_to_an_earlier_class():
+    baseline = {"event_id": "tc_baseline", "signal_id": "sig_123", "classification": "BASELINE"}
+    erroneous_new = {
+        "event_id": "tc_new",
+        "signal_id": "sig_123",
+        "classification": "NEW",
+    }
+    history = {"events": [baseline, erroneous_new]}
+    corrected = deepcopy(baseline)
+    corrected["classified_at"] = "2026-12-05T05:30:00Z"
+
+    assert append_classification_events(history, [corrected])
+    assert len(history["events"]) == 3
+    assert history["events"][-1]["classification"] == "BASELINE"
+    assert history["events"][-1]["event_id"] != baseline["event_id"]
+    assert history["events"][-1]["supersedes_event_id"] == "tc_new"
+    assert not append_classification_events(history, [corrected])

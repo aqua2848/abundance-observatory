@@ -784,6 +784,171 @@
       "review_status": "pending_review",
       "rationale": "前回締切以降に取得された新しい観測結果。発生日が新しいことは示さない。",
       "supersedes_event_id": "tc_8c460a27edbfa484c746"
+    },
+    {
+      "event_id": "tc_85a89a7477d1c580553e",
+      "signal_id": "sig_a178bcfc0864a2767bed86e5",
+      "classification": "BASELINE",
+      "classification_status": "classified",
+      "observation_period": "2026-10",
+      "event_date": null,
+      "source_dates": [
+        {
+          "observation_id": "cpi_food:JPN:2025-10:r1",
+          "observation_period": "2025-10",
+          "published_at": null,
+          "retrieved_at": "2026-12-05T06:15:00Z",
+          "model_release_date": null,
+          "evaluation_date": null
+        },
+        {
+          "observation_id": "cpi_food:JPN:2026-10:r2",
+          "observation_period": "2026-10",
+          "published_at": null,
+          "retrieved_at": "2026-12-05T06:15:00Z",
+          "model_release_date": null,
+          "evaluation_date": null
+        }
+      ],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "classified_at": "2026-12-05T05:24:50.192245Z",
+      "rule_id": "initial-history-review",
+      "rule_version": "1.0.0",
+      "review_status": "pending_review",
+      "rationale": "初回レポート生成時に参照した既存の過去傾向。新規社会変化を意味しない。",
+      "supersedes_event_id": "tc_16ef71f61f31fa35e0b5"
+    },
+    {
+      "event_id": "tc_eb27b7e564c9dcbc4b73",
+      "signal_id": "sig_7d0b4a5cff0bc21a5e283082",
+      "classification": "BASELINE",
+      "classification_status": "classified",
+      "observation_period": "2026-10",
+      "event_date": null,
+      "source_dates": [
+        {
+          "observation_id": "cpi_housing:JPN:2025-10:r1",
+          "observation_period": "2025-10",
+          "published_at": null,
+          "retrieved_at": "2026-12-05T06:15:00Z",
+          "model_release_date": null,
+          "evaluation_date": null
+        },
+        {
+          "observation_id": "cpi_housing:JPN:2026-10:r2",
+          "observation_period": "2026-10",
+          "published_at": null,
+          "retrieved_at": "2026-12-05T06:15:00Z",
+          "model_release_date": null,
+          "evaluation_date": null
+        }
+      ],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "classified_at": "2026-12-05T05:24:50.192245Z",
+      "rule_id": "initial-history-review",
+      "rule_version": "1.0.0",
+      "review_status": "pending_review",
+      "rationale": "初回レポート生成時に参照した既存の過去傾向。新規社会変化を意味しない。",
+      "supersedes_event_id": "tc_0f24550485e636e7339c"
+    },
+    {
+      "event_id": "tc_6625ab9a524946168517",
+      "signal_id": "sig_69af674a11802bec5f4ec449",
+      "classification": "BASELINE",
+      "classification_status": "classified",
+      "observation_period": "2026-10",
+      "event_date": null,
+      "source_dates": [
+        {
+          "observation_id": "cpi_utilities:JPN:2025-10:r1",
+          "observation_period": "2025-10",
+          "published_at": null,
+          "retrieved_at": "2026-12-05T06:15:00Z",
+          "model_release_date": null,
+          "evaluation_date": null
+        },
+        {
+          "observation_id": "cpi_utilities:JPN:2026-10:r2",
+          "observation_period": "2026-10",
+          "published_at": null,
+          "retrieved_at": "2026-12-05T06:15:00Z",
+          "model_release_date": null,
+          "evaluation_date": null
+        }
+      ],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "classified_at": "2026-12-05T05:24:50.192245Z",
+      "rule_id": "initial-history-review",
+      "rule_version": "1.0.0",
+      "review_status": "pending_review",
+      "rationale": "初回レポート生成時に参照した既存の過去傾向。新規社会変化を意味しない。",
+      "supersedes_event_id": "tc_b2702ce41ff80080d206"
+    },
+    {
+      "event_id": "tc_538461b7972bbf8b36c5",
+      "signal_id": "sig_1531b1dd32d8d4b34b3252ce",
+      "classification": "BASELINE",
+      "classification_status": "classified",
+      "observation_period": "2026-10",
+      "event_date": null,
+      "source_dates": [
+        {
+          "observation_id": "cpi_health:JPN:2025-10:r1",
+          "observation_period": "2025-10",
+          "published_at": null,
+          "retrieved_at": "2026-12-05T06:15:00Z",
+          "model_release_date": null,
+          "evaluation_date": null
+        },
+        {
+          "observation_id": "cpi_health:JPN:2026-10:r2",
+          "observation_period": "2026-10",
+          "published_at": null,
+          "retrieved_at": "2026-12-05T06:15:00Z",
+          "model_release_date": null,
+          "evaluation_date": null
+        }
+      ],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "classified_at": "2026-12-05T05:24:50.192245Z",
+      "rule_id": "initial-history-review",
+      "rule_version": "1.0.0",
+      "review_status": "pending_review",
+      "rationale": "初回レポート生成時に参照した既存の過去傾向。新規社会変化を意味しない。",
+      "supersedes_event_id": "tc_7a44d0d4145063442c59"
+    },
+    {
+      "event_id": "tc_8267f597d8cfb558d28a",
+      "signal_id": "sig_3c293567a7e8962df6929a29",
+      "classification": "BASELINE",
+      "classification_status": "classified",
+      "observation_period": "2026-10",
+      "event_date": null,
+      "source_dates": [
+        {
+          "observation_id": "cpi_transport_communications:JPN:2025-10:r1",
+          "observation_period": "2025-10",
+          "published_at": null,
+          "retrieved_at": "2026-12-05T06:15:00Z",
+          "model_release_date": null,
+          "evaluation_date": null
+        },
+        {
+          "observation_id": "cpi_transport_communications:JPN:2026-10:r2",
+          "observation_period": "2026-10",
+          "published_at": null,
+          "retrieved_at": "2026-12-05T06:15:00Z",
+          "model_release_date": null,
+          "evaluation_date": null
+        }
+      ],
+      "detected_at": "2026-12-05T04:18:28Z",
+      "classified_at": "2026-12-05T05:24:50.192245Z",
+      "rule_id": "initial-history-review",
+      "rule_version": "1.0.0",
+      "review_status": "pending_review",
+      "rationale": "初回レポート生成時に参照した既存の過去傾向。新規社会変化を意味しない。",
+      "supersedes_event_id": "tc_d4c068ff189ba9602701"
     }
   ]
 }

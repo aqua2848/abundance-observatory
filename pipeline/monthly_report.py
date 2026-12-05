@@ -130,7 +130,16 @@ def append_classification_events(existing: dict, candidates: list[dict]) -> bool
         if previous and previous["classification"] == event["classification"]:
             continue
         if event["event_id"] in known_ids:
-            continue
+            # A signal can return to an earlier class after a correction (for
+            # example NEW -> BASELINE when its retrieval timestamp is future-dated).
+            # Keep the history append-only by deriving a transition-specific ID.
+            event = dict(event)
+            prior_event_id = previous["event_id"] if previous else ""
+            event["event_id"] = "tc_" + hashlib.sha256(
+                f"{event['event_id']}|supersedes:{prior_event_id}".encode()
+            ).hexdigest()[:20]
+            if event["event_id"] in known_ids:
+                continue
         event["supersedes_event_id"] = previous["event_id"] if previous else None
         additions.append(event)
         latest_by_signal[event["signal_id"]] = event
@@ -630,11 +639,11 @@ def generate(month: str, *, apply: bool = False, generated_at: str | None = None
     validate(REPORT_SCHEMA, report)
     signals = read(ROOT / "data/signals/history.json")["signals"]
     destination = REPORT_DIR / f"{month}.json"
+    # Keep the comparison cutoff anchored to the preceding reporting period.
+    # Using the latest revision of this same month would flip stable NEW events
+    # back to BASELINE on a second generation once its retrieval time became
+    # the new cutoff.
     previous_cutoff = None
-    if destination.exists():
-        existing_envelope = read(destination)
-        if existing_envelope.get("revisions"):
-            previous_cutoff = existing_envelope["revisions"][-1].get("data_cutoff_at")
     if previous_cutoff is None:
         earlier = sorted(REPORT_DIR.glob("*.json")) if REPORT_DIR.exists() else []
         for prior_path in earlier:
