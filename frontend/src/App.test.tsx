@@ -51,7 +51,7 @@ const scenarioFixture = { scenarios: [] }
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve({
     ok: true,
-    json: async () => url.includes('manual_update_registry') ? { indicators: [] } : url.includes('hypotheses.json') ? hypothesisFixture : url.includes('hypothesis_assessments') ? assessmentFixture : url.includes('scenarios.json') ? scenarioFixture : url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : url.includes('metr_time_horizons') ? demoMetr : url.includes('japan_labor') ? demoJapanLabor : url.includes('inference_prices') ? { records: [] } : /energy_costs|robotics|japan_cost_of_living|distribution/.test(url) ? [] : demoApiRecords,
+    json: async () => url.includes('manual_update_registry') ? { indicators: [] } : url.includes('signals/history') ? { signals: [] } : url.includes('signals/rule-status') ? { rule_evaluations: [] } : url.includes('signals/reviews') ? { events: [] } : url.includes('hypotheses.json') ? hypothesisFixture : url.includes('hypothesis_assessments') ? assessmentFixture : url.includes('scenarios.json') ? scenarioFixture : url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : url.includes('metr_time_horizons') ? demoMetr : url.includes('japan_labor') ? demoJapanLabor : url.includes('inference_prices') ? { records: [] } : /energy_costs|robotics|japan_cost_of_living|distribution/.test(url) ? [] : demoApiRecords,
   })))
 })
 

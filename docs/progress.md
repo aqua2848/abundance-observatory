@@ -445,3 +445,8 @@
 - GitHub-hosted runnerと公開PagesのPhase 6変更後確認、3画面幅のPlaywright、commit/push/deployはまだ。frontend Node modulesはネットワークに依存せずローカルキャッシュを使って検証する。
 - 初回dry-run結果をレビュー前signalとして保存する処理は、最終検証・ワークフロー接続後に実行する。Issue作成、マイルストーン承認、外部通知は行わない。
 - ルールはINFO/WATCHのみ。CPI 3%、IRENA decade-change 50%は探索設定であり、統計的有意性を表さない。METR公式系列は鮮度制約があり、AI単価の過去履歴・同等品質費用、比較可能な蓄電池費用、労働時間トレンドは観測不足。
+
+### Phase 6 初回公開後の修正
+
+- Commit `dfc9363503e3d2a8bbc8f2984c1f021692099fba`をmainへpush。Python/Ruff、signal dry-run、schema、既存データ検査はCI成功。Pages build/deployも成功。
+- CIのfrontend Vitestが既存App.test fetch mockにsignal history/status/review応答がなく、配列応答をRadarBundleとして扱いRadarPreviewで例外となった。Node 24 lint/typecheckは成功。テストfixtureを空履歴・空coverage・空レビューの明示応答へ修正し、再CI/公開browser checkを行う。
