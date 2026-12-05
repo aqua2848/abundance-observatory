@@ -2,7 +2,7 @@
 
 - 作成日: 2026-11-30
 - 仕様書: v1.0.0
-- 状態: Phase 0〜3完了、Phase 4は編集レビュー待ち、Phase 4.6〜4.8受入済み、Phase 5完了、Phase 6実施中（2026-12-05）。
+- 状態: Phase 0〜3完了、Phase 4は編集レビュー待ち、Phase 4.6〜4.8受入済み、Phase 5完了、Phase 6実装・公開確認済み（ユーザー受入待ち、2026-12-05）。
 
 ## 1. 仕様の理解と実装方針
 
@@ -263,8 +263,12 @@ Phase 1では外部API・秘密情報・公開リポジトリを必要としな�
 
 **目的:** 既存の観測領域・3軸・H1〜H7を維持し、指標単位の変化検知を仮説全体の評価と分離する。シグナルをレビュー可能な追記履歴として保存し、INFO/WATCH中心にダッシュボードへ表示する。
 
-**順序:** (1) CPI GitHub-hosted run最終確認、(2) signal schema/ruleと比較可能性の検証、(3) 実測データdry-run、(4) append-only signal/review履歴、(5) Radar画面・overview preview、(6) collector完了後の検知workflow接続、(7) Codexレビュー手順と通知方式文書、(8) Python・frontend・ブラウザーテスト、(9) commit/push/Pages確認。
+**順序・結果:** (1) CPI GitHub-hosted run確認、(2) signal schema/ruleと比較可能性、(3) 実測dry-run/append-only signal・review履歴、(4) Radar画面・overview preview、(5) collector完了後の検知workflow接続、(6) Codexレビュー手順と通知方式文書、(7) Python/frontend/ブラウザーテスト、(8) commit/push/Pages確認。全項目を実装し、GitHub-hosted CIおよび公開URL上のPlaywright確認まで完了。最終受入後にPhase 7へ進む。
 
 **完了条件:** シグナルが仮説評価や未承認マイルストーンを変更せず、異なる系列を混合せず、dry-runに副作用がなく、workflow実行が冪等であること。既存観測値、snapshot、Phase 4編集レビュー条件を保持し、CI/CDと公開画面で履歴・不足・限界が確認できること。
 
 **対象外:** ATI算出、到達年・シナリオ確率、課金API、実Issue作成、正式マイルストーン承認、外部通知、Phase 7。Phase 7は本Phaseのレビュー後に別途承認を得る。
+
+### Phase 7案（未承認・着手禁止）
+
+Phase 6受入後に、Signal → human-reviewed evidence → hypothesis assessmentの追跡可能な評価サイクルを運用で検証する。提案範囲は、レビュー済みsignalの証拠パッケージ、複数期間・複数指標の仮説再評価、領域を横断する偏り/観測coverageの監査、データrevision時の評価履歴への影響確認、利用者レビュー負担の測定。ATIや予測を自動化することを目的としない。実装内容・承認・Phase 4編集レビュー条件の変更は別途決定する。

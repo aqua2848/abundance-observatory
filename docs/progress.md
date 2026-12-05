@@ -450,3 +450,11 @@
 
 - Commit `dfc9363503e3d2a8bbc8f2984c1f021692099fba`をmainへpush。Python/Ruff、signal dry-run、schema、既存データ検査はCI成功。Pages build/deployも成功。
 - CIのfrontend Vitestが既存App.test fetch mockにsignal history/status/review応答がなく、配列応答をRadarBundleとして扱いRadarPreviewで例外となった。Node 24 lint/typecheckは成功。テストfixtureを空履歴・空coverage・空レビューの明示応答へ修正し、再CI/公開browser checkを行う。
+
+### Phase 6 最終検証
+
+- 初回commitのCI run [47478058022](https://github.com/aqua2848/abundance-observatory/actions/runs/47478058022)はfrontendの旧fetch mock不足で失敗、pipeline jobはsuccess。mockを修正した追補commit `80683b8bb62ff546550676b35ac7e0209a57bd8a`のCI run [47478206022](https://github.com/aqua2848/abundance-observatory/actions/runs/47478206022)はfrontend/pipeline両job success。
+- Pages deploy run [47478206029](https://github.com/aqua2848/abundance-observatory/actions/runs/47478206029) success。
+- 公開URL `https://aqua2848.github.io/abundance-observatory/` に対するChromium Playwright run [47478261019](https://github.com/aqua2848/abundance-observatory/actions/runs/47478261019) success。1440/768/390pxで全画面遷移、Radar表示・filter、再読込、横幅、テーマ、コンソール/Network errorを検証。各幅のscroll widthはviewportと一致し、console/network errorは0。初期表示は約2.13秒/1.53秒/1.55秒。スクリーンショットArtifact [15915635684](https://github.com/aqua2848/abundance-observatory/actions/runs/47478261019/artifacts/15915635684)（15.4 MB、2026-12-12まで保持）。
+- ローカルcurlはDNS解決できなかったが、公開URLをbaseURLとするGitHub-hosted Playwrightが公開ページを実際に読み込み、全テスト成功。これを公開サイトの実環境確認とした。
+- Phase 7は未承認案として計画書にのみ記載。Phase 4の編集レビュー待ち条件、未承認マイルストーン状態は変更していない。
