@@ -4,13 +4,19 @@
 
 > **MVP preview:** 指数チャートの値はUI確認用のDEMOデータです。実測値は別の観測一覧に出典付きで表示し、ATIと各軸スコアは算出していません。
 
+## 運用状態: Abundance Observatory v1.0
+
+2026-12-05（JST）から継続観測を開始しました。運用開始基準commitは `c422299fef1a35da26106d5a7215b091d109ac50` です。公開ダッシュボードは https://aqua2848.github.io/abundance-observatory/ 。この名称は運用開始時点の記録であり、Git tagやGitHub Releaseは作成していません。
+
+ATI・3軸スコアは算出不可、H1〜H7はすべて未レビューの `insufficient_evidence` です。未承認マイルストーンは承認済みとして公開していません。Phase 4の編集レビュー完了条件は未完了のまま維持します。運用数値と既知課題は[`docs/operations-baseline.md`](docs/operations-baseline.md)、日常手順は[`docs/operator-guide.md`](docs/operator-guide.md)を参照してください。
+
 Abundance Radarでは、比較可能な観測値から生成した個別シグナルをレビュー待ちで表示します。シグナルは仮説全体の評価を自動変更しません。検知範囲と限界は画面と[`docs/methodology.md`](docs/methodology.md)に記録しています。
 
 月次レポートは「月次レポート」画面から確認できます。初回の2026-12は月中baselineであり、前月比較はできません。シグナルの検知日とイベント日を分離し、未レビュー情報を正式評価として扱いません。詳しくは[`docs/monthly-review-guide.md`](docs/monthly-review-guide.md)を参照してください。
 
 ## 開発環境
 
-- Node.js 24 LTSを推奨（Vite 8が必要とするNode.js 20.19+ / 22.12+を満たす）
+- Node.js 24 LTSを推奨（Vite 8が必要とするNode.js 20.19+ / 22.12+を満たす）。Node 18ではこの環境要件を満たしません。
 - npm 9以上
 - Python 3.12以上、uv
 

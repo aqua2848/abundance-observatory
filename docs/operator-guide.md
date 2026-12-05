@@ -1,5 +1,11 @@
 # 運用手順書
 
+## 正式な作業環境
+
+リポジトリの正式なローカル作業cloneは`/home/aqua/work/abundance-observatory-main`です。remoteは`https://github.com/aqua2848/abundance-observatory.git`、branchは`main`です。旧共有checkout`/home/aqua/work/abundance-observatory`には未コミット変更が残っているため、そのまま保持し、同期・移行・削除をしないでください。作業前に正式cloneで`git status`を確認し、`git pull --ff-only`で同期します。
+
+ローカル確認にはNode.js 24 LTS、Python 3.12+、uvが必要です。確認時のローカルNodeは18.19.1で要件外でした。Nodeの変更は行っていません。Actions runnerではNode 24を使用しています。ローカルNode変更やGitHub CLI認証の再設定が必要な場合は、ユーザーの承認後に行います。GitHub CLIの保存認証は現時点で無効です。
+
 この手順書は通常確認を月30分程度に収めることを目標にする。ここでいう通常確認はダッシュボード、Actionsの結果、週次digestの確認を指す。手動指標の公式値が更新され、調査・記録が必要になった月は追加作業が発生する。現状は手動指標が12項目あり、すべての情報源を毎月詳しく確認する運用は30分を超えるため、期限台帳に従って対象を絞る。
 
 ## 1. ダッシュボード
@@ -119,3 +125,7 @@ GitHub ActionsのスケジュールはUTCです。手動実行はGitHubの`Actio
 - Phase 4.6の72候補とPhase 4.7の62候補の差は原因未確定の既知履歴欠損です。現状の最新Artifactは90日で期限切れになるため、内訳の恒久保存方法は未解決です。
 - METRは評価系列として取得され、連続自律稼働時間ではありません。最新モデルrelease dateとデータ取得日時を分けて確認してください。
 - 運用基準値、件数定義、最新実行runは[`operations-baseline.md`](operations-baseline.md)を参照してください。
+
+## v1.0開始時の確認記録
+
+2026-12-05 JSTにPhase 7.1の最終collector確認を実施しました。technology/labour run `47488247600`では新規観測・signalはありませんでしたが、設定hash snapshotと`rule-status.json`に正当な差分がありcommit/deploy済みです。WDI run `47488384465`は完全なno-diffでcommitなしです。run内容と残課題は[`operations-baseline.md`](operations-baseline.md)を参照してください。

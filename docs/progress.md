@@ -550,3 +550,34 @@
 - 合成変更のisolated testはsnapshot/schema/signal/一時bare remoteへのcommit-pushを通過し、公開観測ファイルの内容が不変であることを確認。これはGitHub Pagesの変更データ反映確認の代替ではない。今回の実観測データはno-diffであり、本番差分経路は未検証。
 - GitHub Actions dispatcherは使用できなかった。`gh auth status`は構成済みaccountのtoken invalidを返し、GitHub connectorにはworkflow dispatchのwrite toolがない。repo pushは既存Git credentialで成功した。従って、修正後collectorの実行によるno-diff/no-commit結果は未確認。CI単体テストではcollector outcome構成に依存しないrule evaluationを確認済み。
 - 運用基準ファイルのHEADを修正版commitへ更新。Phase 4.8の編集レビュー状態やpending milestone承認は変更していない。Phase 8にも着手していない。
+
+## 2026-12-05 — Phase 7.1最終受入・Abundance Observatory v1.0運用開始
+
+### 最終collector確認
+
+- `Update technology and Japan labour observations` run [47488247600](https://github.com/aqua2848/abundance-observatory/actions/runs/47488247600) は成功。対象commit `e43663740048572f3f87fd1fdbbfe82709b2dfd2`。METR/MHLWの追加0、CPI公式CSVの検証成功・revision追加0。観測Schema（METR 224、労働7、CPI 115）とsnapshot（10件）の検証成功。2026-12の設定hash snapshotを追加し、signal検知は新規0。
+- 同runは観測値差分ではないものの、METR自動更新設定のsnapshotとcollector運用状態の変化を`rule-status.json`へ記録したためcommitが必要だった。手動更新対象13→12、collector failure評価2→0。commit `c422299fef1a35da26106d5a7215b091d109ac50`、Pages deploy run [47488273712](https://github.com/aqua2848/abundance-observatory/actions/runs/47488273712) 成功。
+- `Update WDI observations` run [47488384465](https://github.com/aqua2848/abundance-observatory/actions/runs/47488384465) は成功。c422299上でWDI 9件、Gini 1件を取得し、正規化・Schema/品質・snapshot・signal検知成功。revision/signal追加なし。IPv4 HTTP 200、IPv6 runner経路なし。データ・snapshot・signal・rule-statusに差分がなく、commit/deployを行わなかった。
+- 月次レポートworkflowはこの最終受入run群では実行していない。既存の2026-11 baseline dry-run記録と混同しない。
+
+### 正式作業環境と運用状態
+
+- `/home/aqua/work/abundance-observatory-main`にGitHub mainをclone。remoteは`https://github.com/aqua2848/abundance-observatory.git`、main/HEAD/origin-mainはc422299で一致しclean。従来の共有checkoutは変更・削除せず保持。
+- Python 3.12.3 / uv 0.13.7を確認。ローカルNode 18.19.1はNode 24 LTS要件を満たさず、環境変更なし。GitHub CLI保存認証は無効で、再設定なし。
+- Phase 7.1を完了し、2026-12-05 JSTをAbundance Observatory v1.0の継続運用開始日として記録。Git tag/Releaseは作成しない。Pages: https://aqua2848.github.io/abundance-observatory/
+- 運用基準: 26指標定義（自動14/手動12）、保存観測370、系列レコード252、最新有効251、AI価格台帳5、signal 19、H1〜H7はすべて未レビュー`insufficient_evidence`。2026-12 reportは未レビューbaseline。候補は最新取得可能Artifactで40件・importance unknown 40、Issue作成なし。
+- Phase 4の編集レビュー完了条件は維持し、未承認マイルストーンは承認済みへ変更していない。ATIは算出不可。
+
+### 継続管理する既知課題
+
+- CPI 110件の未来`retrieved_at`の由来は未確定。根拠がなく訂正しない。鮮度評価から除外する対策は実装済み。
+- 実データ変更がないため、実変更を本番Pagesへ反映する全経路は未検証。隔離統合テストは成功済み。
+- milestone 72/62件の過去履歴差、90日Artifact期限、重要度評価・情報源/領域偏り、編集レビュー未完了を維持管理。
+- collector実行履歴の永続化、手動更新期限、月次レビュー時間測定は継続課題。
+- 科学、製造/物流/農業、ロボット商用稼働、AI価格履歴、AI能力鮮度、日本IT雇用、必要生活労働時間は将来の観測拡充候補。
+- 次回予定: milestone digest 2026-12-07 17:30 JST、WDI 2027-01-01 16:20 JST、technology/labour 2027-01-01 18:00 JST、2026-12月次report 2027-01-03 21:00 JST。
+
+### 文書更新と検証
+
+- README、運用ベースライン、operator guideにv1.0の状態、最終run、正式clone、残課題、次回予定を反映。Phase 8や新規機能には着手していない。
+- 文書差分を確認後、GitHub Actions CI/Pagesと公開URLを確認する。ローカルNodeが要件外のため、Nodeを必要とするローカル品質コマンドは実行せず、該当するGitHub-hosted CI結果を基準にする。

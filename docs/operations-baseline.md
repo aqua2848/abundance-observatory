@@ -8,7 +8,7 @@
 
 | 項目 | 基準値 |
 |---|---|
-| GitHub main | `be575efd77000b70f7e1a560b6f544911cf5b605` |
+| GitHub main / 運用開始基準commit | `c422299fef1a35da26106d5a7215b091d109ac50` |
 | 指標定義 | 26（自動更新対象14、手動更新対象12） |
 | 保存済み観測レコード | 370（JSON観測ファイル、revisionを含む） |
 | 最新系列レコード | 252（通常系列140、METR系列112。通常系列には`not_collected` 1件を含む） |
@@ -16,7 +16,7 @@
 | AI公式価格記録 | 5（手動確認台帳。JSON観測レコード数には含めない） |
 | 観測シグナル | 19（自動生成・未レビューを含む） |
 | 仮説評価 | H1〜H7すべて`insufficient_evidence`、未レビュー |
-| 月次レポート | 2026-12 `baseline`、未レビュー。workflow実行はdry-runのため新規永続化なし |
+| 月次レポート | 2026-12 `baseline`、未レビュー。今回の最終collector確認ではレポートworkflowを実行していない |
 | マイルストーン候補 | 最新Artifactログ上40件、すべて重要度`unknown`、Issue作成なし。個別内訳はArtifact本体を取得できず未確認 |
 
 ## 10領域のcoverage
@@ -38,14 +38,14 @@
 
 領域別の指標定義数は合計26。更新方式別の14/12はカタログ上の対象数であり、各collectorの全回の成功を意味しません。実行履歴の永続的な一覧は現在ありません。
 
-## 最新の実環境実行
+## v1.0運用開始時の最終実環境実行
 
-- `update-observations`: run `47484147887` 成功。METR・厚労省・総務省CSV取得、Schema/品質、snapshot、signal検知成功。観測差分なし、signal新規0。
-- `update-wdi`: run `47484203807` 成功。WDI 9件、Gini 1件を取得、revision追加なし、snapshot検証・signal検知成功。IPv4 API応答200。IPv6はrunner経路なし。
-- `monthly-report`: run `47484293571` 成功。2026-11のbaseline previewのみ。dry-runのため永続化・検証step・commit/deployはスキップ。
-- no-diffであっても、両collector runは`rule-status.json`内のcollector入力件数の違いだけでcommitを生成した。評価要約を安定化し、failure signalを同一collector・同日でdedupeする修正をpushした。単体テストとCIはpassしたが、修正後のcollector実行によるno-diff確認は未実施。
-- 修正版commit `be575efd77000b70f7e1a560b6f544911cf5b605`のCI、Pages deploy、public browser checkは成功。Playwrightは1440/768/390pxで3/3、scroll width一致、console/network errorなし。Browser Artifact [15919345350](https://github.com/aqua2848/abundance-observatory/actions/runs/47487171704/artifacts/15919345350)は7日保持。
-- Pages URLはHTTP 200。参照JS 756,822 bytes、CSS 58,265 bytes。World Bank/METR/価格/Radar/レポート一覧の公開JSONもHTTP 200。
+- `Update technology and Japan labour observations`: [run 47488247600](https://github.com/aqua2848/abundance-observatory/actions/runs/47488247600) 成功、対象commit `e43663740048572f3f87fd1fdbbfe82709b2dfd2`。METR/MHLWは0件追加、公式CPI CSVは最新期間を検証しrevision追加0。Schema検証（METR 224、労働7、CPI 115）と10件のsnapshot schema検証が成功。2026-12 snapshot `79a1c19093ef93fdee964b20`を追加し、signal検知は新規0。
+- 上記runのcommit [c422299](https://github.com/aqua2848/abundance-observatory/commit/c422299fef1a35da26106d5a7215b091d109ac50)は観測値やsignalの追加ではないが、METRの自動更新設定に伴う設定hash snapshotと、安定化したcollector運用状態の`rule-status.json`差分（手動更新対象13→12、失敗評価件数2→0）を記録したため妥当。Pages deploy [run 47488273712](https://github.com/aqua2848/abundance-observatory/actions/runs/47488273712) 成功。
+- `Update WDI observations`: [run 47488384465](https://github.com/aqua2848/abundance-observatory/actions/runs/47488384465) 成功、対象commit c422299。WDI 9件、Gini 1件を取得し、正規化・品質/Schema検証、snapshot検証、signal検知が成功。新規revision・signalなし。IPv4 World Bank APIはHTTP 200、IPv6はrunnerから経路なし。完全な差分なしのためcommit・deployなし。
+- Pagesはc422299を対象にdeploy成功。WDI runで不要commitが発生しないことを確認。technology/labour runは生成物差分があったためcommitが必要だった。
+- 今回の最終確認では月次レポートworkflowを新規実行していない。直近記録済みのrun `47484293571`は2026-11向けbaseline previewのdry-runであり、今回のE2E検証とは区別する。
+- v1.0基準時のPages URLはHTTP 200。最新deployment runは上記参照。公開サイトの最新表示確認はdeployment後のCI/Pages確認で記録する。
 
 ## 未解決のデータ品質事項
 
@@ -56,6 +56,7 @@
 - 最新milestone Artifactは90日で期限切れ。現在のログで確認可能なのは総数40・重要度unknown 40まで。恒久履歴の内訳は未確認。
 - 実データの差分がなかったため、変更観測値からsignal、commit、Pagesまでの本番経路は未検証。
 - 共有checkout `/home/aqua/work/abundance-observatory` はHEAD `41be1d9`でGitHub mainより40コミット遅れ、23 tracked modified / 18 untracked、stagedなし。既存作業を保存し、本監査の変更には使用しない。
+- 正式作業cloneは`/home/aqua/work/abundance-observatory-main`。運用基準時点ではorigin/mainとHEADがc422299で一致しclean。GitHub CLIの保存認証は無効。Node 18.19.1はNode 24 LTS要件を満たさず、環境変更は行っていない。
 
 ## 次回確認
 
@@ -63,3 +64,5 @@
 - 2027-01-03 12:00 UTC (21:00 JST)に予定される月次レポートで、2026-12を締める。`monthly_final`はカレンダー月終了を示し、全統計が確報である保証ではない。
 - CPI将来日時110件は根拠が得られた場合のみ、追記訂正を計画。
 - milestone Artifactが期限切れになる前に、候補台帳の恒久保存方式を決定。
+- 次回予定: weekly milestone digest 2026-12-07 08:30 UTC / 17:30 JST、WDI 2027-01-01 07:20 UTC / 16:20 JST、technology/labour 2027-01-01 09:00 UTC / 18:00 JST、2026-12月次レポート 2027-01-03 12:00 UTC / 21:00 JST。
+- 運用開始状態はPhase 7.1完了・Abundance Observatory v1.0（2026-12-05 JST）。これは運用ラベルであり、Git tag/Releaseではない。Phase 4の編集レビュー条件と未承認マイルストーン状態は維持。
