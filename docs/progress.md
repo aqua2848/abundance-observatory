@@ -477,9 +477,13 @@
 - Fresh milestone digest artifactの領域/情報源/重要度別内訳は実行環境から取得できず、このレポートではformal record 1件の範囲しか監査できない。候補キュー全体の偏りは未確認。
 - データ検査で110件の観測レコードに`retrieved_at=2026-12-05T06:15:00Z`があり、作業環境の生成時刻（04:45Z前後）より未来だった。元データを改変せず品質警告としてレポートに明示し、この値をdata cutoffまたはNEW判定に使わない。今後の取得記録で原因を確認する必要がある。
 
-### 検証
+### 検証・GitHub公開
 
-- 初回report生成dry-run: `report_2026-12_e34d2014ac2e817ac9c2`, baseline/in-progress、19 signal、10領域。適用時の書込みは同report envelopeと19件の初回分類イベント。再度同入力なら同report_idで重複しない。
-- Schema検証: `schemas/monthly-report.schema.json`および`schemas/temporal-classifications.schema.json`に対し初回payload valid。
-- 追加pytest/Ruff/frontend lint/typecheck/Vitest/build/Playwright、Actions/Pages確認は残り。repo `uv` cacheがread-onlyでuv lock取得不可だったため直接Python interpreterで生成dry-run/Schema smoke確認。GitHub-hosted CIをpush後に確認する。新規差分は未commit。
-- 期間ステータスの比較、過去report revision追記、fresh実データ差分によるPages反映、Actionsのscheduled run、monthly_final確定運用は未確認/未実装。ユーザー承認外のIssue・milestone操作はしていない。Phase 8未着手。
+- 初回report生成dry-run: `report_2026-12_e0c5f12ccf35a2380166`、baseline/in-progress、19 signal、10領域、観測141件参照。前月比較不可。2回目は同report_idで`changed=false`。初回の時間分類は13 BASELINE/6 REVISION。取得時刻110件が生成時刻より未来のため品質警告を記録し、cutoff/NEW判定から除外。
+- pytest 70 passed、Ruff check passed。GitHub CI run [47481492721](https://github.com/aqua2848/abundance-observatory/actions/runs/47481492721)でpipelineとfrontend両job success。Node 24 lint/typecheck/Vitest/buildを完了。
+- 最初のCI run [47481413082](https://github.com/aqua2848/abundance-observatory/actions/runs/47481413082)は新規テストが同じ見出しと要約の複数一致を考慮せず失敗。assertionを複数一致対応に直し、比較不可の文言もUI表現に合わせて追補commit `4bef0663a178f93269a263728dcc1f111b40c91e`で再実行、全検査成功。
+- Pages deploy run [47481492725](https://github.com/aqua2848/abundance-observatory/actions/runs/47481492725) success。公開URLに対するPlaywright run [47481564558](https://github.com/aqua2848/abundance-observatory/actions/runs/47481564558) success。1440/768/390pxの3件pass、scroll widthは各viewportと同値、chart 2件、console error/failed requestは0。初期表示は1,894ms/1,402ms/1,393ms。Screenshots artifact [15916995233](https://github.com/aqua2848/abundance-observatory/actions/runs/47481564558/artifacts/15916995233) 15.5 MB、7日保持。
+- 公開後の実データ差分によるcommit・再deployは未検証（既存collector runは差分なし）。Phase 6の現行signal検知込みcollector E2Eも未確認。Actions再実行が必要な場合はGitHub Actionsで`update-observations`と`update-wdi`を手動実行する。
+- 月次workflowは未scheduled実行。毎月3日12:00 UTC（21:00 JST）に前月分を作成。暦月終了後の次回月次レポートは`monthly_final`（未レビュー・欠損あり得ることは別表示）、対象月中の速報は`preliminary`。初回2026-12 baselineは月中状態を維持。
+- 2026-12のレポートは`data/reports/2026-12.json`、時間分類履歴は`data/signals/temporal-classifications.json`。Issue作成、正式milestone承認、ATI算出、Phase 8着手はなし。Phase 4編集レビュー条件は変更していない。
+- Python仮説評価/シグナル履歴はすべて未レビュー。月30分のレビュー目標は手順化したが、実所要時間はまだ測定していない。Fresh candidate Artifactの領域/情報源別偏りは未取得。

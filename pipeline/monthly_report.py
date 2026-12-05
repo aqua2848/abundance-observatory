@@ -496,6 +496,8 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
         if existing_report
         else "baseline"
         if is_first_baseline
+        else "monthly_final"
+        if period_complete
         else "preliminary"
     )
     period_label = "月中" if not period_complete else "期間終了後"

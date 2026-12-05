@@ -41,6 +41,17 @@ def test_same_inputs_make_stable_report_identity():
     assert a["report_id"] == b["report_id"]
 
 
+def test_closed_month_with_prior_report_is_monthly_final(tmp_path, monkeypatch):
+    monkeypatch.setattr(monthly_report, "REPORT_DIR", tmp_path)
+    (tmp_path / "2026-12.json").write_text(
+        '{"revisions":[{"report_id":"prior","methodology_version":"monthly-report-1.0.0",'
+        '"observation_values":[],"signal_ids":[],"hypotheses":[],"coverage":[]}]}'
+    )
+    report = build_report("2027-01", "2027-02-03T12:00:00Z")
+    assert report["report_type"] == "monthly_final"
+    assert report["period_status"] == "complete"
+
+
 def test_future_recorded_retrieval_is_not_classified_as_new():
     signals = _read_json(__import__("pathlib").Path("data/signals/history.json"))["signals"]
     result = temporal_classifications(signals, "2026-12-05T04:45:00Z", "2026-12-04T00:00:00Z")
