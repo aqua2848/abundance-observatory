@@ -97,6 +97,15 @@ def test_metr_revisions_are_kept_as_distinct_series_and_price_records_count():
     assert metr_count == 112
 
 
+def test_future_retrieval_times_are_not_used_as_coverage_freshness():
+    generated_at = "2026-12-05T04:45:00Z"
+    report = build_report("2026-12", generated_at)
+    assert all(
+        item["last_retrieved_at"] is None or item["last_retrieved_at"] <= generated_at
+        for item in report["coverage"]
+    )
+
+
 def test_closed_month_with_prior_report_is_monthly_final(tmp_path, monkeypatch):
     monkeypatch.setattr(monthly_report, "REPORT_DIR", tmp_path)
     (tmp_path / "2026-12.json").write_text(
