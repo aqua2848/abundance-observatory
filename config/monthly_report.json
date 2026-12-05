@@ -1,0 +1,31 @@
+{
+  "version": "1.0.0",
+  "report_schedule": {
+    "cron_utc": "0 12 3 * *",
+    "jst": "毎月3日 21:00",
+    "default_target_month": "previous_completed_month"
+  },
+  "temporal_classification": {
+    "version": "1.0.0",
+    "classes": ["BASELINE", "NEW", "ACCELERATION", "DECELERATION", "REVERSAL", "REVISION"],
+    "baseline": "初回または既存履歴の過去傾向。新規変化を含意しない。",
+    "new": "前回レポート締切より後に取得された、日時が締切時点以前と確認可能な観測に限定。イベント発生日が新しいとは限らない。",
+    "revision": "既存観測の訂正またはrevision。元データと履歴を保持する。",
+    "velocity_classes": {
+      "acceleration": {"enabled": false, "required_comparable_periods": 3, "reason": "系列別の季節性・基準改定・変動幅に基づく検証済み閾値が未定義。"},
+      "deceleration": {"enabled": false, "required_comparable_periods": 3, "reason": "系列別の季節性・基準改定・変動幅に基づく検証済み閾値が未定義。"},
+      "reversal": {"enabled": false, "required_comparable_periods": 3, "reason": "系列別の比較基準と方向判定条件が未定義。"}
+    },
+    "unknown_dates": "null",
+    "review_status_default": "pending_review",
+    "append_only": true
+  },
+  "report_policy": {
+    "initial_month": "2026-12",
+    "initial_type": "baseline",
+    "month_in_progress_type": "preliminary",
+    "month_final_type": "monthly_final",
+    "unreviewed_evidence_changes_hypothesis_state": false,
+    "calculate_ati": false
+  }
+}

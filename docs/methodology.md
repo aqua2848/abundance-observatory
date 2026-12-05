@@ -125,3 +125,15 @@ CPIの3% WATCHとIRENAの10年間50% WATCHは探索的なしきい値であり�
 `data/signals/history.json`はシグナル本体を追記専用で保存し、決定的IDにより同一ルール・同一観測参照・同一値からの重複を防ぐ。`data/signals/reviews.json`はレビュー、訂正、撤回をイベントとして追記する。訂正は元信号を上書きせず、新しいsignalが旧signalを参照する。`data/signals/rule-status.json`は現在のカバレッジのみを保持する派生状態で、歴史的判定の正本ではない。月次の観測snapshotは入力観測の状態、仮説評価snapshotは解釈評価、signal historyは検知ルールが当時出力した個別シグナルを記録する。再計算結果は当時の履歴とは別に扱う。
 
 機械生成signalは`pending_review`で公開し、正式な仮説評価やマイルストーン承認に転用しない。レビュー状態を変えるときは`pipeline.signal_reviews`からイベントを追加し、本体は保持する。まず`python -m pipeline.signals --dry-run`で候補を確認し、承認済みworkflowからのみ`--apply`を実行する。現時点でALERT/CRITICALは無効、Issuesや外部通知は未接続。
+
+## Phase 7: 月次レポートと時間分類（v1.0.0）
+
+`pipeline.monthly_report`が観測履歴、当月仮説評価、snapshot、シグナルから決定的な構造化レポートを生成する。`data/reports/YYYY-MM.json`はrevision envelopeであり、同一fingerprintは同じreport_idになり再生成で重複しない。入力が変われば以前のrevisionを残して新しいrevisionを追記する。月次レポートは観測snapshot・仮説評価snapshot・signal historyとは別の解釈集約レイヤーである。
+
+初回の2026-12レポートは`baseline`かつ`in_progress`、レビュー状態は`pending_review`。月中のため月次確定ではない。前月レポートがないため比較不能であり、変化ゼロとは扱わない。初回の19シグナルは13件を`BASELINE`（既存の過去傾向）、6件を`REVISION`（データ訂正）として時間分類した。検知日時を発生日や公表日へ流用しない。出典メタデータの公表日が不明ならnullを保持する。METRのモデル公開日、評価日、取得日も独立して保持する。
+
+`data/signals/temporal-classifications.json`はsignal本体と別の追記イベントで時間分類を記録する。分類追加・訂正では過去イベントを上書きせず、新eventから`supersedes_event_id`を参照する。ACCELERATION/DECELERATION/REVERSALは系列内で十分な比較可能観測数があり、事前定義ルールを満たすときだけ利用する。現行初期履歴にはその判定を適用せず、速度を判定していない。NEWは新規取得観測の区分であってイベントの新しさを保証しない。
+
+レポートは通知レベル、証拠強度、鮮度、比較可能性、レビュー状態を使って重要signalを並べる。未レビューsignalは確定的仮説根拠に使わず、signalから仮説状態を自動変更しない。国・期間・定義の異なる技術指標と社会指標は直接対比せず、検証課題として残す。根拠が不十分ならボトルネックとシナリオは特定不能。coverage改善は社会進展ではない。ATI、到達年、シナリオ確率を算出しない。
+
+月次workflowは毎月3日12:00 UTC（21:00 JST）に実行し、毎月1日のWDI・技術/労働collectorより後に前月を対象とする。手動実行は対象年月を指定でき、初期値dry-runで保存しない。確定保存は明示的にdry_run=falseで行う。生成後はSchemaを検証し、変更がある場合だけreport historyをcommitしPages deployを起動する。取得失敗や公表遅延は不足として示すが、壊れた入力やSchema違反は公開を止める。

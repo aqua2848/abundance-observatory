@@ -47,11 +47,19 @@ const assessmentFixture = { assessments: [
   { target_month: '2026-12', hypothesis_id: 'H7', state: 'insufficient_evidence', evidence_strength: 'none', data_freshness: 'unknown', observation_period: null, comparability: 'insufficient', indicator_coverage: { available: 1, required: 4, status: 'partial_or_unavailable' }, rationale: 'not enough', supporting_evidence: [], contrary_evidence: [], unknowns: ['income support missing'], used_observation_snapshot_ids: [], approved_milestone_ids: [], methodology_version: '0.1.0', evaluated_at: '2026-12-05T00:00:00Z', review_status: 'pending_review' },
 ] }
 const scenarioFixture = { scenarios: [] }
+const reportFixture = { revisions: [{
+  report_id: 'report-fixture', target_month: '2026-12', report_type: 'baseline', period_status: 'in_progress', review_status: 'pending_review',
+  executive_summary: ['初回ベースラインです。'], important_signals: [{ signal_id: 'sig-fixture', temporal_class: 'BASELINE', title: '過去傾向', notification_level: 'INFO', review_status: 'pending_review' }],
+  progress_by_axis: { technical: [], economic: [], social: [], comparability_note: 'fixture' },
+  hypotheses: [{ hypothesis_id: 'H1', current_state: 'insufficient_evidence', previous_state: null, review_status: 'pending_review' }],
+  coverage: [{ domain_id: 'intelligence', measured_indicator_count: 1, automated_indicator_count: 0, manual_indicator_count: 1, latest_observation_period: '2026-04' }],
+  data_quality: { missing_or_late_data: ['基本生活労働時間'], caveats: ['比較不能です。'] }, comparison: { available: false, reason: '前月なし' },
+}] }
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve({
     ok: true,
-    json: async () => url.includes('manual_update_registry') ? { indicators: [] } : url.includes('signals/history') ? { signals: [] } : url.includes('signals/rule-status') ? { rule_evaluations: [] } : url.includes('signals/reviews') ? { events: [] } : url.includes('hypotheses.json') ? hypothesisFixture : url.includes('hypothesis_assessments') ? assessmentFixture : url.includes('scenarios.json') ? scenarioFixture : url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : url.includes('metr_time_horizons') ? demoMetr : url.includes('japan_labor') ? demoJapanLabor : url.includes('inference_prices') ? { records: [] } : /energy_costs|robotics|japan_cost_of_living|distribution/.test(url) ? [] : demoApiRecords,
+    json: async () => url.includes('/reports/index') ? { months: ['2026-12'] } : url.includes('/reports/') ? reportFixture : url.includes('manual_update_registry') ? { indicators: [] } : url.includes('signals/history') ? { signals: [] } : url.includes('signals/rule-status') ? { rule_evaluations: [] } : url.includes('signals/reviews') ? { events: [] } : url.includes('hypotheses.json') ? hypothesisFixture : url.includes('hypothesis_assessments') ? assessmentFixture : url.includes('scenarios.json') ? scenarioFixture : url.includes('indicators.json') ? demoApiCatalog : url.includes('milestones/') ? demoMilestones : url.includes('metr_time_horizons') ? demoMetr : url.includes('japan_labor') ? demoJapanLabor : url.includes('inference_prices') ? { records: [] } : /energy_costs|robotics|japan_cost_of_living|distribution/.test(url) ? [] : demoApiRecords,
   })))
 })
 
@@ -144,5 +152,14 @@ describe('Abundance Observatory MVP', () => {
     fireEvent.change(screen.getAllByLabelText('対象地域')[0], { target: { value: 'EU' } })
     expect(await screen.findAllByText('この地域の系列は未収録です')).toHaveLength(3)
     expect(screen.queryByText(/0\.00/)).not.toBeInTheDocument()
+  })
+
+  it('renders the initial monthly baseline and states that previous-month comparison is unavailable', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: '月次レポート' }))
+    expect(await screen.findByRole('heading', { name: 'H1〜H7' })).toBeInTheDocument()
+    expect(screen.getByText(/初回ベースライン/)).toBeInTheDocument()
+    expect(screen.getByText(/前月比較不可/)).toBeInTheDocument()
+    expect(screen.getByText('初回・過去傾向')).toBeInTheDocument()
   })
 })

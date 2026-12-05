@@ -458,3 +458,28 @@
 - 公開URL `https://aqua2848.github.io/abundance-observatory/` に対するChromium Playwright run [47478261019](https://github.com/aqua2848/abundance-observatory/actions/runs/47478261019) success。1440/768/390pxで全画面遷移、Radar表示・filter、再読込、横幅、テーマ、コンソール/Network errorを検証。各幅のscroll widthはviewportと一致し、console/network errorは0。初期表示は約2.13秒/1.53秒/1.55秒。スクリーンショットArtifact [15915635684](https://github.com/aqua2848/abundance-observatory/actions/runs/47478261019/artifacts/15915635684)（15.4 MB、2026-12-12まで保持）。
 - ローカルcurlはDNS解決できなかったが、公開URLをbaseURLとするGitHub-hosted Playwrightが公開ページを実際に読み込み、全テスト成功。これを公開サイトの実環境確認とした。
 - Phase 7は未承認案として計画書にのみ記載。Phase 4の編集レビュー待ち条件、未承認マイルストーン状態は変更していない。
+
+## Phase 7 — 定期観測レポート・変化速度の観測（2026-12-05）
+
+### Phase 6の実環境確認
+
+- GitHub Actions read経由で既存実行を照合。`update-observations`相当の手動run 47394384593（job 145255895445）はMETR/MHLW/CPI取得、公式CPI CSV処理、正規化/schema/品質、snapshot検証に成功。差分なしでcommit/deployなし。ただしこれは現行のシグナル検知接続以前の実行で、定量更新からシグナル検知までの実環境E2E成功とはみなさない。
+- `update-wdi` run 47380147403（job 145205753746）はWDI/Gini取得、検証、snapshot成功。差分なし、commit/deployなし。runは現行detector前のため同様に検知E2Eは未確認。
+- 新規dispatchは接続ツールに実行機能がなく、cloneの`gh auth status`も認証無効。再認証を行わず保留。両workflowともGitHub Actions > 対象workflow > Run workflow > Branch `main` > Run workflowから手動実行し、成功後各stepに`Detect observation signals`を含むrunを確認する。
+- 既存runには実測変更がなく、変更データによるcommit→push→Pages反映経路は未検証。no-diffで不要commitをしない条件はログとworkflowコードで確認。workflow内のsignal処理はcollector failureをdata-qualityとして区別し、観測失敗データを上書きしない設計。
+
+### 実装・初回report
+
+- `pipeline.monthly_report`、report/temporal schema、追記型`data/reports/YYYY-MM.json` revision envelope、時間分類イベントを追加。初期2026-12 reportは`baseline`、`in_progress`、`pending_review`、19 signal ID参照、10領域coverage、H1-H7、ボトルネック/シナリオの特定不能、データ品質と次回確認項目を保持。前月比較は利用不可で、変化ゼロとは扱わない。
+- 既存19 signalは13件BASELINE、6件REVISION。長期LCOE低下は初回に見えた過去傾向であり、今月の低下ではない。評価日/モデル公開日/取得日など出典日時を分離し、イベント日や一般の公表日が不明な箇所はnull。加速・鈍化・反転を現データで判定していない。
+- 重要signalは通知レベル、証拠、鮮度、比較可能性、レビュー状態を優先して表示。未レビューsignalを評価根拠として採用せず、H1-H7状態を自動変更しない。技術・社会側の直接比較、前月比較はデータが合わないため行わず、観測課題として提示。
+- レポート画面、overview導線、月次workflow（毎月3日12:00 UTC、月初collectorの後、手動dry-run既定）、30分目標の月次レビュー手順/依頼templateを追加。Phase 4編集レビュー条件、pending milestone、ATI不可の状態は維持。
+- Fresh milestone digest artifactの領域/情報源/重要度別内訳は実行環境から取得できず、このレポートではformal record 1件の範囲しか監査できない。候補キュー全体の偏りは未確認。
+- データ検査で110件の観測レコードに`retrieved_at=2026-12-05T06:15:00Z`があり、作業環境の生成時刻（04:45Z前後）より未来だった。元データを改変せず品質警告としてレポートに明示し、この値をdata cutoffまたはNEW判定に使わない。今後の取得記録で原因を確認する必要がある。
+
+### 検証
+
+- 初回report生成dry-run: `report_2026-12_e34d2014ac2e817ac9c2`, baseline/in-progress、19 signal、10領域。適用時の書込みは同report envelopeと19件の初回分類イベント。再度同入力なら同report_idで重複しない。
+- Schema検証: `schemas/monthly-report.schema.json`および`schemas/temporal-classifications.schema.json`に対し初回payload valid。
+- 追加pytest/Ruff/frontend lint/typecheck/Vitest/build/Playwright、Actions/Pages確認は残り。repo `uv` cacheがread-onlyでuv lock取得不可だったため直接Python interpreterで生成dry-run/Schema smoke確認。GitHub-hosted CIをpush後に確認する。新規差分は未commit。
+- 期間ステータスの比較、過去report revision追記、fresh実データ差分によるPages反映、Actionsのscheduled run、monthly_final確定運用は未確認/未実装。ユーザー承認外のIssue・milestone操作はしていない。Phase 8未着手。

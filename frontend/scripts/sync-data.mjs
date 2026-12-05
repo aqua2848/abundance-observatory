@@ -1,4 +1,4 @@
-import { copyFile, mkdir } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -35,6 +35,10 @@ const signalDirectory = resolve(frontendDirectory, 'public/data/signals')
 const signalHistoryTarget = resolve(signalDirectory, 'history.json')
 const signalStatusTarget = resolve(signalDirectory, 'rule-status.json')
 const signalReviewsTarget = resolve(signalDirectory, 'reviews.json')
+const reportDirectory = resolve(repositoryDirectory, 'data/reports')
+const reportPublicDirectory = resolve(frontendDirectory, 'public/data/reports')
+const temporalSource = resolve(repositoryDirectory, 'data/signals/temporal-classifications.json')
+const temporalTarget = resolve(signalDirectory, 'temporal-classifications.json')
 
 await mkdir(dirname(observationTarget), { recursive: true })
 await mkdir(dirname(indicatorTarget), { recursive: true })
@@ -44,6 +48,7 @@ await mkdir(dirname(pricingTarget), { recursive: true })
 await mkdir(dirname(manualRegistryTarget), { recursive: true })
 await mkdir(dirname(assessmentTarget), { recursive: true })
 await mkdir(signalDirectory, { recursive: true })
+await mkdir(reportPublicDirectory, { recursive: true })
 await mkdir(resolve(frontendDirectory, 'public/data/observations'), { recursive: true })
 await copyFile(observationSource, observationTarget)
 await copyFile(indicatorSource, indicatorTarget)
@@ -58,4 +63,8 @@ await copyFile(scenariosSource, scenariosTarget)
 await copyFile(signalHistorySource, signalHistoryTarget)
 await copyFile(signalStatusSource, signalStatusTarget)
 await copyFile(signalReviewsSource, signalReviewsTarget)
+const reportFiles = (await readdir(reportDirectory)).filter((name) => /^\d{4}-\d{2}\.json$/.test(name)).sort()
+for (const name of reportFiles) await copyFile(resolve(reportDirectory, name), resolve(reportPublicDirectory, name))
+await writeFile(resolve(reportPublicDirectory, 'index.json'), `${JSON.stringify({ months: reportFiles.map((name) => name.slice(0, 7)) }, null, 2)}\n`)
+await copyFile(temporalSource, temporalTarget)
 await Promise.all(extraObservationSources.map((source, index) => copyFile(source, extraObservationTargets[index])))

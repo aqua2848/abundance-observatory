@@ -1,0 +1,75 @@
+from collections import Counter
+from copy import deepcopy
+
+from pipeline import monthly_report
+from pipeline.monthly_report import (
+    REPORT_SCHEMA,
+    TEMPORAL_SCHEMA,
+    append_classification_events,
+    build_report,
+    temporal_classifications,
+    validate,
+)
+from pipeline.signals import _read_json
+
+
+def test_initial_time_classes_separate_historical_and_revision_signals():
+    signals = _read_json(__import__("pathlib").Path("data/signals/history.json"))["signals"]
+    result = temporal_classifications(signals, "2026-12-05T00:00:00Z")
+    validate(TEMPORAL_SCHEMA, result)
+    counts = Counter(item["classification"] for item in result["events"])
+    assert counts == {"BASELINE": 13, "REVISION": 6}
+    assert all(item["event_date"] is None for item in result["events"])
+    assert all(item["detected_at"] != item.get("published_at") for item in result["events"])
+
+
+def test_december_report_is_baseline_and_comparison_unavailable(tmp_path, monkeypatch):
+    monkeypatch.setattr(monthly_report, "REPORT_DIR", tmp_path)
+    report = build_report("2026-12", "2026-12-05T00:00:00Z")
+    validate(REPORT_SCHEMA, report)
+    assert report["report_type"] == "baseline"
+    assert report["period_status"] == "in_progress"
+    assert report["comparison"]["available"] is False
+    assert report["comparison"]["observation_changes"] == []
+    assert len(report["coverage"]) == 10
+    assert all(item["previous_state"] is None for item in report["hypotheses"])
+
+
+def test_same_inputs_make_stable_report_identity():
+    a = build_report("2026-12", "2026-12-05T00:00:00Z")
+    b = build_report("2026-12", "2026-12-06T00:00:00Z")
+    assert a["report_id"] == b["report_id"]
+
+
+def test_future_recorded_retrieval_is_not_classified_as_new():
+    signals = _read_json(__import__("pathlib").Path("data/signals/history.json"))["signals"]
+    result = temporal_classifications(signals, "2026-12-05T04:45:00Z", "2026-12-04T00:00:00Z")
+    future_retrieval_events = [
+        item
+        for item in result["events"]
+        if any(
+            date["retrieved_at"] and date["retrieved_at"] > "2026-12-05T04:45:00Z"
+            for date in item["source_dates"]
+        )
+    ]
+    assert future_retrieval_events
+    assert all(item["classification"] != "NEW" for item in future_retrieval_events)
+
+
+def test_temporal_reclassification_appends_and_links_prior_event():
+    original = {
+        "event_id": "tc_initial",
+        "signal_id": "sig_123",
+        "classification": "BASELINE",
+    }
+    revised = {
+        "event_id": "tc_new",
+        "signal_id": "sig_123",
+        "classification": "NEW",
+        "supersedes_event_id": None,
+    }
+    history = {"events": [original]}
+    assert append_classification_events(history, [deepcopy(revised)])
+    assert history["events"][0] == original
+    assert history["events"][1]["supersedes_event_id"] == "tc_initial"
+    assert not append_classification_events(history, [deepcopy(revised)])

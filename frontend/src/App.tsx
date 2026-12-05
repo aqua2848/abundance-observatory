@@ -11,7 +11,8 @@ import {
 import { axisMeta, dashboardStats, demoTrend, domains, regions, roadmap, type AxisKey, type Region } from './data/demo'
 import { geometricAti } from './lib/scoring'
 
-type View = 'overview' | 'domains' | 'roadmap' | 'milestones' | 'hypotheses' | 'radar' | 'method'
+type View = 'overview' | 'domains' | 'roadmap' | 'milestones' | 'hypotheses' | 'radar' | 'reports' | 'method'
+type MonthlyReport = { report_id: string; target_month: string; report_type: string; period_status: string; review_status: string; executive_summary: string[]; important_signals: Array<{signal_id: string; temporal_class: string; title: string; notification_level: string; review_status: string}>; progress_by_axis: {technical: Array<{signal_id: string; title: string; temporal_class: string; review_status: string}>; economic: Array<{signal_id: string; title: string; temporal_class: string; review_status: string}>; social: Array<{signal_id: string; title: string; temporal_class: string; review_status: string}>}; hypotheses: Array<{hypothesis_id: string; current_state: string; previous_state: string | null; review_status: string}>; coverage: Array<{domain_id: string; measured_indicator_count: number; manual_indicator_count: number; automated_indicator_count: number; latest_observation_period: string | null}>; data_quality: {missing_or_late_data: string[]; caveats: string[]}; comparison: {available: boolean; reason: string; new_signals?: string[]; continued_signals?: string[]; observation_changes?: unknown[]; hypothesis_state_changes?: unknown[]; coverage_changes?: unknown[]; corrected_or_retracted_signals?: string[]} }
 type SignalRelation = 'supporting' | 'contradicting' | 'contextual' | 'undetermined'
 type RadarSignal = {
   signal_id: string; indicator_id: string; category: string; hypothesis_links: Array<{ hypothesis_id: string; relation: SignalRelation; rationale: string }>
@@ -88,6 +89,9 @@ function App() {
   const [scenarios, setScenarios] = useState<Scenario[]>([])
   const [radar, setRadar] = useState<RadarBundle>({ signals: [], evaluations: [], reviews: [] })
   const [radarState, setRadarState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [monthlyReport, setMonthlyReport] = useState<MonthlyReport | null>(null)
+  const [reportMonths, setReportMonths] = useState<string[]>([])
+  const [selectedReportMonth, setSelectedReportMonth] = useState<string>('')
   const [milestoneState, setMilestoneState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [observationState, setObservationState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [metrState, setMetrState] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -136,6 +140,21 @@ function App() {
     }).then((records) => {
       if (active) { setMilestones(records); setMilestoneState('ready') }
     }).catch(() => { if (active) setMilestoneState('error') })
+    fetch(`${import.meta.env.BASE_URL}data/reports/index.json`).then(async (response) => {
+      if (!response.ok) throw new Error('monthly report index unavailable')
+      return response.json() as Promise<{months: string[]}>
+    }).then(async (index) => {
+      if (!active) return
+      const months = index.months.sort()
+      setReportMonths(months)
+      const latest = months.at(-1)
+      if (!latest) return
+      setSelectedReportMonth(latest)
+      const response = await fetch(`${import.meta.env.BASE_URL}data/reports/${latest}.json`)
+      if (!response.ok) throw new Error('monthly report unavailable')
+      const payload = await response.json() as {revisions: MonthlyReport[]}
+      if (active) setMonthlyReport(payload.revisions.at(-1) ?? null)
+    }).catch(() => { if (active) setMonthlyReport(null) })
     Promise.all([
       fetch(`${import.meta.env.BASE_URL}data/hypotheses.json`),
       fetch(`${import.meta.env.BASE_URL}data/hypothesis_assessments.json`),
@@ -217,6 +236,7 @@ function App() {
           <NavButton active={view === 'milestones'} onClick={() => navigate('milestones')} icon={<Clock3 size={17} />}>マイルストーン</NavButton>
           <NavButton active={view === 'hypotheses'} onClick={() => navigate('hypotheses')} icon={<Activity size={17} />}>移行仮説</NavButton>
           <NavButton active={view === 'radar'} onClick={() => navigate('radar')} icon={<Search size={17} />}>Abundance Radar</NavButton>
+          <NavButton active={view === 'reports'} onClick={() => navigate('reports')} icon={<BookOpen size={17} />}>月次レポート</NavButton>
           <NavButton active={view === 'method'} onClick={() => navigate('method')} icon={<BookOpen size={17} />}>方法論・データ</NavButton>
         </nav>
         <div className="sidebar-divider" />
@@ -241,12 +261,21 @@ function App() {
         </header>
 
         <div className="page-content">
-          {view === 'overview' && <Overview region={region} ati={ati} bundle={observationBundle} dataState={observationState} metrState={metrState} laborState={laborState} lastUpdatedLabel={lastUpdatedLabel} radar={radar} radarState={radarState} onNavigate={navigate} onSelectDomain={setSelectedDomain} />}
+          {view === 'overview' && <Overview region={region} ati={ati} bundle={observationBundle} dataState={observationState} metrState={metrState} laborState={laborState} lastUpdatedLabel={lastUpdatedLabel} radar={radar} radarState={radarState} report={monthlyReport} onNavigate={navigate} onSelectDomain={setSelectedDomain} />}
           {view === 'domains' && <DomainsPage items={filteredDomains} query={query} setQuery={setQuery} onSelect={setSelectedDomain} />}
           {view === 'roadmap' && <RoadmapPage region={region} />}
           {view === 'milestones' && <MilestonesPage region={region} records={milestones} state={milestoneState} />}
           {view === 'hypotheses' && <HypothesesPage hypotheses={hypotheses} assessments={assessments} scenarios={scenarios} bundle={observationBundle} />}
           {view === 'radar' && <RadarPage radar={radar} state={radarState} />}
+          {view === 'reports' && <MonthlyReportPage report={monthlyReport} months={reportMonths} selectedMonth={selectedReportMonth} onSelectMonth={async (month) => {
+            setSelectedReportMonth(month)
+            try {
+              const response = await fetch(`${import.meta.env.BASE_URL}data/reports/${month}.json`)
+              if (!response.ok) throw new Error('report unavailable')
+              const payload = await response.json() as {revisions: MonthlyReport[]}
+              setMonthlyReport(payload.revisions.at(-1) ?? null)
+            } catch { setMonthlyReport(null) }
+          }} onNavigate={navigate} />}
           {view === 'method' && <MethodPage />}
           <footer className="page-footer"><span>ABUNDANCE OBSERVATORY <span className="footer-dot">·</span> 方法論 v0.2</span><span>データの正確さは、結論の確かさに先立つ。</span></footer>
         </div>
@@ -257,13 +286,13 @@ function App() {
   )
 }
 
-function viewTitle(view: View) { return ({ overview: 'ダッシュボード', domains: '観測領域', roadmap: '社会ロードマップ', milestones: 'マイルストーン', hypotheses: '移行仮説', radar: 'Abundance Radar', method: '方法論・データ' })[view] }
+function viewTitle(view: View) { return ({ overview: 'ダッシュボード', domains: '観測領域', roadmap: '社会ロードマップ', milestones: 'マイルストーン', hypotheses: '移行仮説', radar: 'Abundance Radar', reports: '月次観測レポート', method: '方法論・データ' })[view] }
 
 function NavButton({ active, onClick, icon, children }: { active: boolean; onClick: () => void; icon: React.ReactNode; children: React.ReactNode }) {
   return <button className={`nav-button ${active ? 'nav-active' : ''}`} onClick={onClick}>{icon}<span>{children}</span>{active && <span className="nav-active-bar" />}</button>
 }
 
-function Overview({ region, ati, bundle, dataState, metrState, laborState, lastUpdatedLabel, radar, radarState, onNavigate, onSelectDomain }: { region: Region; ati: number | null; bundle: ObservationBundle; dataState: 'loading' | 'ready' | 'error'; metrState: 'loading' | 'ready' | 'error'; laborState: 'loading' | 'ready' | 'error'; lastUpdatedLabel: string; radar: RadarBundle; radarState: 'loading' | 'ready' | 'error'; onNavigate: (view: View) => void; onSelectDomain: (id: string) => void }) {
+function Overview({ region, ati, bundle, dataState, metrState, laborState, lastUpdatedLabel, radar, radarState, report, onNavigate, onSelectDomain }: { region: Region; ati: number | null; bundle: ObservationBundle; dataState: 'loading' | 'ready' | 'error'; metrState: 'loading' | 'ready' | 'error'; laborState: 'loading' | 'ready' | 'error'; lastUpdatedLabel: string; radar: RadarBundle; radarState: 'loading' | 'ready' | 'error'; report: MonthlyReport | null; onNavigate: (view: View) => void; onSelectDomain: (id: string) => void }) {
   const regionLabel = regions.find((item) => item.id === region)?.label
   const indicatorCount = new Set(bundle.observations.map((item) => item.indicator_id)).size
   const stats = dashboardStats.map((stat, index) => index === 0
@@ -275,6 +304,7 @@ function Overview({ region, ati, bundle, dataState, metrState, laborState, lastU
       <div className="hero-graphic" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" /><div className="orbit-core"><span>AO</span></div><div className="orbit-point point-one" /><div className="orbit-point point-two" /><div className="orbit-point point-three" /><span className="graphic-label label-a">T / 技術</span><span className="graphic-label label-b">E / 経済</span><span className="graphic-label label-c">S / 社会</span></div>
     </section>
 
+    {report && <section className="report-preview"><div><span className="section-kicker">MONTHLY REPORT · {report.target_month}</span><h2>今月の観測をまとめて確認。</h2><p>{report.executive_summary[0]}</p></div><button className="outline-button" onClick={() => onNavigate('reports')}>レポートを開く</button></section>}
     <RadarPreview radar={radar} state={radarState} onOpen={() => onNavigate('radar')} />
 
     <section className="index-panel">
@@ -659,6 +689,23 @@ function HypothesesPage({ hypotheses, assessments, scenarios, bundle }: { hypoth
     <section className="section-block"><div className="section-heading"><div><div className="section-kicker">CONDITIONAL SCENARIOS</div><h2>条件付きの将来シナリオ。</h2><p>到達年・発生確率・将来値は設定していません。</p></div></div><div className="scenario-grid">{scenarios.map((scenario) => <article className="scenario-card" key={scenario.id}><span className="section-kicker">SCENARIO {scenario.id}</span><h3>{scenario.name}</h3><p>{scenario.premise}</p><h4>支持し得る観測</h4>{evidence(scenario.supporting_observations)}<h4>反する観測</h4>{evidence(scenario.contrary_observations)}<h4>注目指標</h4><p>{scenario.watch_indicators.join('、')}</p><small>不確実性: {scenario.uncertainty} · 最終見直し {scenario.last_reviewed}</small></article>)}</div></section>
     <section className="work-hours-panel"><div className="section-kicker">OUTCOME INDICATOR / H6</div><h2>基本生活維持に必要な労働時間</h2><div className="formula">月間最低生活basket費用 ÷ 手取り時給</div><strong>実測値は算出不可</strong><p>取得できているCPIは価格指数であり、最低生活費ではありません。同じモデル世帯について最低限の費用、税・社会保険後の労働所得、労働時間、給付を整合させた入力が不足しています。</p><div className="work-hours-columns"><span><b>取得済:</b> 一部CPI、賃金・労働時間統計</span><span><b>不足:</b> 最低生活basket、世帯条件に合う手取り所得・給付・時間</span><span><b>限界:</b> 労働時間減少だけでは生活維持を確認できない</span></div></section>
     <div className="note-panel"><BookOpen size={17} /><div><strong>方法論と評価履歴</strong><span>仮説評価の判定条件、証拠強度、鮮度、カバレッジ、ATIとの関係は方法論に記載しています。現在の月次記録はpending_reviewです。</span></div><a href="https://github.com/aqua2848/abundance-observatory/blob/main/docs/methodology.md#phase-5-hypothesis-evaluation" target="_blank" rel="noreferrer">方法論を見る ↗</a></div>
+  </>
+}
+
+function MonthlyReportPage({ report, months, selectedMonth, onSelectMonth, onNavigate }: { report: MonthlyReport | null; months: string[]; selectedMonth: string; onSelectMonth: (month: string) => void; onNavigate: (view: View) => void }) {
+  if (!report) return <><PageIntro kicker="MONTHLY OBSERVATION REPORT" title={<>観測レポート</>} description="構造化された月次観測の読み込み状態を確認します。" /><p className="report-empty">レポートデータを読み込めません。</p></>
+  const stateLabels: Record<string, string> = { progressing: '進展', early_signal: '初期兆候', mixed: '混在', insufficient_evidence: '観測不足', stagnant: '停滞', regressing: '逆行' }
+  const temporalLabels: Record<string, string> = { BASELINE: '初回・過去傾向', NEW: '新規観測', ACCELERATION: '加速', DECELERATION: '鈍化', REVERSAL: '反転', REVISION: 'データ訂正' }
+  return <><PageIntro kicker="MONTHLY OBSERVATION REPORT" title={<>観測の変化を、<br />根拠と一緒に読む。</>} description="決定的なテンプレートで生成された未レビューの月次レポートです。" />
+    <label className="report-month-select">対象年月<select aria-label="レポート対象年月" value={selectedMonth} onChange={(event) => onSelectMonth(event.target.value)}>{months.map((month) => <option key={month} value={month}>{month}</option>)}</select></label>
+    <div className="report-status"><strong>{report.target_month} · {report.report_type === 'baseline' ? '初回ベースライン' : report.report_type}</strong><span>期間状態: {report.period_status === 'in_progress' ? '月中・速報' : '月次確定'}</span><span>レビュー: {report.review_status === 'pending_review' ? '未レビュー' : 'レビュー済み'}</span><span>前月比較: {report.comparison.available ? '利用可能' : `比較不可 — ${report.comparison.reason}`}</span></div>
+    <section className="section-block"><div className="section-heading"><div><div className="section-kicker">EXECUTIVE SUMMARY</div><h2>今月の要点</h2></div></div><ul className="report-bullets">{report.executive_summary.map((item) => <li key={item}>{item}</li>)}</ul></section>
+    <section className="section-block"><div className="section-heading"><div><div className="section-kicker">MONTH-OVER-MONTH</div><h2>前月からの変化</h2><p>{report.comparison.reason}</p></div></div>{report.comparison.available ? <div className="report-status"><span>観測値の変更 {report.comparison.observation_changes?.length ?? 0}</span><span>新規シグナル {report.comparison.new_signals?.length ?? 0}</span><span>継続シグナル {report.comparison.continued_signals?.length ?? 0}</span><span>仮説状態の変更 {report.comparison.hypothesis_state_changes?.length ?? 0}</span><span>カバレッジ変更 {report.comparison.coverage_changes?.length ?? 0}</span><span>訂正・撤回 {report.comparison.corrected_or_retracted_signals?.length ?? 0}</span></div> : <p className="report-empty">比較対象がないため、変化ゼロとは扱いません。</p>}</section>
+    <section className="section-block"><div className="section-heading"><div><div className="section-kicker">IMPORTANT SIGNALS</div><h2>重要シグナル</h2><p>検知日は社会変化の発生日とは限りません。レビュー待ち情報を確定評価に使っていません。</p></div><button className="outline-button" onClick={() => onNavigate('radar')}>Radarへ</button></div><div className="report-list">{report.important_signals.map((signal) => <article key={signal.signal_id}><span>{temporalLabels[signal.temporal_class] ?? signal.temporal_class}</span><div><strong>{signal.title}</strong><small>{signal.notification_level} · {signal.review_status === 'pending_review' ? '未レビュー' : signal.review_status}</small></div></article>)}</div></section>
+    <section className="section-block"><div className="section-heading"><div><div className="section-kicker">TECHNOLOGY & SOCIAL RETURN</div><h2>技術側と社会側を分けて観測</h2><p>軸間の同時変化や因果関係は判定せず、同じ地域・期間・定義の比較可能性を確認します。</p></div></div><div className="report-axis-grid">{([['technical', '技術的進展'], ['economic', '経済的進展'], ['social', '社会的進展']] as const).map(([axis, title]) => <article key={axis}><strong>{title}</strong><span>{report.progress_by_axis[axis].length}件の関連シグナル</span><small>{report.progress_by_axis[axis].length ? report.progress_by_axis[axis].map((item) => `${item.temporal_class}: ${item.title}`).join(' · ') : '比較可能なシグナルなし'}</small></article>)}</div></section>
+    <section className="section-block"><div className="section-heading"><div><div className="section-kicker">HYPOTHESIS REVIEW</div><h2>H1〜H7</h2><p>個別シグナルは仮説状態を自動変更しません。</p></div><button className="outline-button" onClick={() => onNavigate('hypotheses')}>仮説評価へ</button></div><div className="report-hypotheses">{report.hypotheses.map((item) => <article key={item.hypothesis_id}><strong>{item.hypothesis_id}</strong><span>{stateLabels[item.current_state] ?? item.current_state}</span><small>{item.previous_state ? `前月: ${item.previous_state}` : '前月比較なし'} · {item.review_status === 'pending_review' ? '未レビュー' : item.review_status}</small></article>)}</div></section>
+    <section className="section-block"><div className="section-heading"><div><div className="section-kicker">OBSERVATION COVERAGE</div><h2>10領域のカバレッジ</h2><p>カバレッジは充足社会への進展度を示しません。</p></div></div><div className="report-coverage">{report.coverage.map((item) => <article key={item.domain_id}><strong>{item.domain_id}</strong><span>実測指標 {item.measured_indicator_count} · 自動 {item.automated_indicator_count} · 手動 {item.manual_indicator_count}</span><small>最新期間 {item.latest_observation_period ?? '未観測'}</small></article>)}</div></section>
+    <section className="section-block"><div className="section-heading"><div><div className="section-kicker">LIMITS & NEXT</div><h2>観測不足・次回注目</h2></div></div><p>{report.data_quality.caveats.join(' ')}</p><ul className="report-bullets">{report.data_quality.missing_or_late_data.map((item) => <li key={item}>未取得・遅延: {item}</li>)}</ul></section>
   </>
 }
 

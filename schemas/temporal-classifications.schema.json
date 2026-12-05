@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "events"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "events": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["event_id", "signal_id", "classification", "classification_status", "observation_period", "event_date", "source_dates", "detected_at", "classified_at", "rule_id", "rule_version", "review_status", "rationale", "supersedes_event_id"],
+      "properties": {
+        "event_id": {"type": "string"}, "signal_id": {"type": "string"},
+        "classification": {"enum": ["BASELINE", "NEW", "ACCELERATION", "DECELERATION", "REVERSAL", "REVISION"]},
+        "classification_status": {"enum": ["classified", "insufficient_data"]},
+        "observation_period": {"type": ["string", "null"]}, "event_date": {"type": ["string", "null"]},
+        "source_dates": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+          "required": ["observation_id", "observation_period", "published_at", "retrieved_at", "model_release_date", "evaluation_date"],
+          "properties": {"observation_id": {"type": "string"}, "observation_period": {"type": ["string", "null"]},
+            "published_at": {"type": ["string", "null"]}, "retrieved_at": {"type": ["string", "null"]},
+            "model_release_date": {"type": ["string", "null"]}, "evaluation_date": {"type": ["string", "null"]}}}},
+        "detected_at": {"type": "string", "format": "date-time"},
+        "classified_at": {"type": "string", "format": "date-time"}, "rule_id": {"type": "string"},
+        "rule_version": {"type": "string"}, "review_status": {"enum": ["pending_review", "reviewed"]},
+        "rationale": {"type": "string"}, "supersedes_event_id": {"type": ["string", "null"]}
+      }
+    }}
+  }
+}

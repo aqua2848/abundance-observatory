@@ -37,6 +37,18 @@ jobs:
       - run: uv run ruff check pipeline tests
       - run: uv run pytest
       - run: uv run python -m pipeline.signals --dry-run
+      - run: uv run python -m pipeline.monthly_report --month 2026-12
+      - run: uv run python -m pipeline.schema_check schemas/temporal-classifications.schema.json data/signals/temporal-classifications.json
+      - run: |
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          schema=json.loads(Path('schemas/monthly-report.schema.json').read_text())
+          for path in Path('data/reports').glob('*.json'):
+              for report in json.loads(path.read_text())['revisions']:
+                  Draft202012Validator(schema).validate(report)
+          PY
       - run: uv run python -m pipeline.schema_check schemas/signal-rules.schema.json config/signal_rules.json
       - run: uv run python -m pipeline.schema_check schemas/signal-history.schema.json data/signals/history.json
       - run: uv run python -m pipeline.schema_check schemas/signal-rule-status.schema.json data/signals/rule-status.json

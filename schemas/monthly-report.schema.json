@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["report_id", "target_month", "report_type", "period_status", "data_cutoff_at", "generated_at", "methodology_version", "review_status", "input_fingerprint", "snapshot_ids", "hypothesis_assessment_snapshot_ids", "signal_ids", "approved_milestone_ids", "supersedes_report_id", "revision_relation", "correction_history", "comparison", "executive_summary", "important_signals", "progress_by_axis", "hypotheses", "bottlenecks", "scenarios", "coverage", "observation_values", "milestone_bias", "data_quality", "next_observation_priorities", "references"],
+  "properties": {
+    "report_id": {"type": "string"}, "target_month": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$"},
+    "report_type": {"enum": ["baseline", "preliminary", "monthly_final"]}, "period_status": {"enum": ["in_progress", "complete"]},
+    "data_cutoff_at": {"type": "string"}, "generated_at": {"type": "string"}, "methodology_version": {"type": "string"},
+    "review_status": {"enum": ["pending_review", "reviewed"]}, "input_fingerprint": {"type": "string"},
+    "snapshot_ids": {"type": "array", "items": {"type": "string"}}, "hypothesis_assessment_snapshot_ids": {"type": "array", "items": {"type": "string"}},
+    "signal_ids": {"type": "array", "items": {"type": "string"}}, "approved_milestone_ids": {"type": "array", "items": {"type": "string"}},
+    "supersedes_report_id": {"type": ["string", "null"]}, "revision_relation": {"enum": ["original", "update", "correction"]}, "correction_history": {"type": "array"},
+    "comparison": {"type": "object"}, "executive_summary": {"type": "array", "items": {"type": "string"}},
+    "important_signals": {"type": "array"}, "progress_by_axis": {"type": "object"}, "hypotheses": {"type": "array"},
+    "observation_values": {"type": "array", "items": {"type": "object"}},
+    "bottlenecks": {"type": "object"}, "scenarios": {"type": "object"}, "coverage": {"type": "array"}, "milestone_bias": {"type": "object"},
+    "data_quality": {"type": "object"}, "next_observation_priorities": {"type": "array"}, "references": {"type": "object"}
+  }
+}

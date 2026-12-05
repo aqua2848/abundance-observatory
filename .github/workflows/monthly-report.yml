@@ -1,0 +1,87 @@
+name: Generate monthly observation report
+
+on:
+  schedule:
+    # Run after the monthly observation collectors; prepare the previous month.
+    - cron: '0 12 3 * *'
+  workflow_dispatch:
+    inputs:
+      target_month:
+        description: 'Report month (YYYY-MM); blank selects the previous month'
+        required: false
+        type: string
+      dry_run:
+        description: 'Validate and preview without committing'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly-observation-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.7'
+          python-version: '3.12'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --extra dev
+      - name: Resolve report month
+        id: month
+        shell: bash
+        env:
+          INPUT_MONTH: ${{ inputs.target_month }}
+        run: |
+          if [[ -n "$INPUT_MONTH" ]]; then month="$INPUT_MONTH"; else month="$(date -u -d '1 month ago' +%Y-%m)"; fi
+          [[ "$month" =~ ^[0-9]{4}-(0[1-9]|1[0-2])$ ]]
+          echo "value=$month" >> "$GITHUB_OUTPUT"
+      - name: Generate deterministic report preview
+        env:
+          REPORT_MONTH: ${{ steps.month.outputs.value }}
+        run: uv run python -m pipeline.monthly_report --month "$REPORT_MONTH"
+      - name: Persist report history
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        env:
+          REPORT_MONTH: ${{ steps.month.outputs.value }}
+        run: uv run python -m pipeline.monthly_report --month "$REPORT_MONTH" --apply
+      - name: Validate report and temporal history
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        run: |
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          report_schema=json.loads(Path('schemas/monthly-report.schema.json').read_text())
+          temporal_schema=json.loads(Path('schemas/temporal-classifications.schema.json').read_text())
+          for month_file in Path('data/reports').glob('*.json'):
+              envelope=json.loads(month_file.read_text())
+              for revision in envelope['revisions']: Draft202012Validator(report_schema).validate(revision)
+          Draft202012Validator(temporal_schema).validate(json.loads(Path('data/signals/temporal-classifications.json').read_text()))
+          PY
+      - name: Commit report history
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/reports data/signals/temporal-classifications.json
+          if git diff --cached --quiet; then echo 'No report changes; no commit or deploy.'; exit 0; fi
+          git commit -m 'Generate monthly observation report'
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"

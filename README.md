@@ -6,6 +6,8 @@
 
 Abundance Radarでは、比較可能な観測値から生成した個別シグナルをレビュー待ちで表示します。シグナルは仮説全体の評価を自動変更しません。検知範囲と限界は画面と[`docs/methodology.md`](docs/methodology.md)に記録しています。
 
+月次レポートは「月次レポート」画面から確認できます。初回の2026-12は月中baselineであり、前月比較はできません。シグナルの検知日とイベント日を分離し、未レビュー情報を正式評価として扱いません。詳しくは[`docs/monthly-review-guide.md`](docs/monthly-review-guide.md)を参照してください。
+
 ## 開発環境
 
 - Node.js 24 LTSを推奨（Vite 8が必要とするNode.js 20.19+ / 22.12+を満たす）
@@ -34,6 +36,7 @@ uv sync --extra dev
 uv run ruff check pipeline tests
 uv run pytest
 uv run python -m pipeline.signals --dry-run
+uv run python -m pipeline.monthly_report --month 2026-12
 uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/mvp.json
 uv run python -m pipeline.cli data/observations/world_bank.json
 uv run python -m pipeline.schema_check schemas/observation.schema.json data/observations/world_bank.json
@@ -64,6 +67,7 @@ Viteの`base`は`/abundance-observatory/`です。`main`へのpushまたはdeplo
 - 欠損値は補完せず、未観測として扱います。算出根拠がないため、現在ATIは「算出不可」です。
 - World Bank値を更新する場合は`uv run python -m pipeline.collectors.world_bank`を実行します。取得失敗時は既存の観測履歴を保持します。
 - `data/snapshots/`には月ごとの方法論版・設定ハッシュ・観測ID・鮮度・算出不可理由を追記します。同じ入力の再計算は重複追加しません。
+- `data/reports/YYYY-MM.json`は月次レポートのrevision履歴、`data/signals/temporal-classifications.json`はsignal時間分類イベントを保持します。初期レポートは未レビューで、初回/過去傾向と訂正を識別します。
 - `data/milestones/records.json`には日付、地域、領域、方向、成熟度、根拠URL、出典種別、検証状況、編集レビュー状態、Stageとの関連、訂正・撤回関係を記録します。一次資料であることと人手レビュー済みであることは別に表示し、マイルストーンは指数へ加点しません。
 - `.github/workflows/update-wdi.yml`は毎月1日または手動でWDI取得と月次snapshotを行い、検証に成功した差分だけをdefault branchへcommitします。取得失敗では既存データを保持し、データ差分がある場合のみPages deployを起動します。
 - 設計・指標の制約・次フェーズは[`docs/implementation-plan.md`](docs/implementation-plan.md)と[`docs/progress.md`](docs/progress.md)を参照してください。
