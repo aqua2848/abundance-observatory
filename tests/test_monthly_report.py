@@ -45,11 +45,15 @@ def test_closed_month_with_prior_report_is_monthly_final(tmp_path, monkeypatch):
     monkeypatch.setattr(monthly_report, "REPORT_DIR", tmp_path)
     (tmp_path / "2026-12.json").write_text(
         '{"revisions":[{"report_id":"prior","methodology_version":"monthly-report-1.0.0",'
-        '"observation_values":[],"signal_ids":[],"hypotheses":[],"coverage":[]}]}'
+        '"observation_values":[],"signal_ids":[],"hypotheses":[],"coverage":[{"domain_id":"intelligence",'
+        '"last_retrieved_at":"2026-12-01T00:00:00Z"}]}]}'
     )
     report = build_report("2027-01", "2027-02-03T12:00:00Z")
     assert report["report_type"] == "monthly_final"
     assert report["period_status"] == "complete"
+    assert report["comparison"]["available"] is True
+    assert report["comparison"]["freshness_changes"]
+    assert report["comparison"]["collector_status_changes"][0]["status"] == "unavailable"
 
 
 def test_future_recorded_retrieval_is_not_classified_as_new():

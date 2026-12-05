@@ -485,5 +485,6 @@
 - Pages deploy run [47481843940](https://github.com/aqua2848/abundance-observatory/actions/runs/47481843940) success。公開URLに対する最終Playwright run [47481904759](https://github.com/aqua2848/abundance-observatory/actions/runs/47481904759) success。1440/768/390pxの3件pass、scroll widthは各viewportと同値、chart 2件、console error/failed requestは0。初期表示は1,628ms/1,513ms/1,396ms。Screenshots artifact [15916691632](https://github.com/aqua2848/abundance-observatory/actions/runs/47481904759/artifacts/15916691632) 15.5 MB、7日保持。
 - 公開後の実データ差分によるcommit・再deployは未検証（既存collector runは差分なし）。Phase 6の現行signal検知込みcollector E2Eも未確認。Actions再実行が必要な場合はGitHub Actionsで`update-observations`と`update-wdi`を手動実行する。
 - 月次workflowは未scheduled実行。毎月3日12:00 UTC（21:00 JST）に前月分を作成。暦月終了後の次回月次レポートは`monthly_final`（未レビュー・欠損あり得ることは別表示）、対象月中の速報は`preliminary`。初回2026-12 baselineは月中状態を維持。
+- 前月レポートがある場合は観測値revision/値、signal追加・継続、評価状態、領域カバレッジ、最終取得時刻の差を比較する。Actionsのcollector成功/失敗履歴は未連携のため比較欄で未取得と明記する。
 - 2026-12のレポートは`data/reports/2026-12.json`、時間分類履歴は`data/signals/temporal-classifications.json`。Issue作成、正式milestone承認、ATI算出、Phase 8着手はなし。Phase 4編集レビュー条件は変更していない。
 - Python仮説評価/シグナル履歴はすべて未レビュー。月30分のレビュー目標は手順化したが、実所要時間はまだ測定していない。Fresh candidate Artifactの領域/情報源別偏りは未取得。

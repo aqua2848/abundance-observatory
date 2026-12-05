@@ -489,6 +489,23 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
             != item.get("last_retrieved_at")
         ]
         comparison["collector_status_changes"] = [
+            {
+                "status": "unavailable",
+                "reason": "GitHub Actionsのcollector実行履歴がレポート生成入力に未接続。",
+            }
+        ]
+        comparison["freshness_changes"] = [
+            {
+                "domain_id": item["domain_id"],
+                "from": prior_coverage[item["domain_id"]].get("last_retrieved_at"),
+                "to": item.get("last_retrieved_at"),
+            }
+            for item in coverage
+            if item["domain_id"] in prior_coverage
+            and prior_coverage[item["domain_id"]].get("last_retrieved_at")
+            != item.get("last_retrieved_at")
+        ]
+        comparison["collector_status_changes"] = [
             {"status": "unavailable", "reason": "Actions実行履歴はレポート生成入力に未接続。"}
         ]
     report_type = (
