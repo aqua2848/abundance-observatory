@@ -3,16 +3,6 @@
   "policy": "Schedule is an operational review reminder, not evidence that an upstream source published a new value. Keep prior observations unchanged on failure.",
   "indicators": [
     {
-      "indicator_id": "metr_time_horizon",
-      "last_checked": "2026-12-04",
-      "next_check_due": "2026-12-11",
-      "review_cadence": "weekly",
-      "status": "manual",
-      "procedure": "Compare official METR data repository and methodology pages; preserve TH versions as separate series.",
-      "estimated_minutes": 15,
-      "source_url": "https://metr.org/time-horizons/"
-    },
-    {
       "indicator_id": "ai_inference_token_price",
       "last_checked": "2026-12-04",
       "next_check_due": "2027-01-04",

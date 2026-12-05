@@ -148,7 +148,7 @@
       ],
       "source_id": "metr",
       "source_organization": "METR",
-      "update_cadence": "Official benchmark data update; monitored weekly",
+      "update_cadence": "Monthly GitHub Actions collector; official benchmark release timing is irregular",
       "freshness_limit_years": null,
       "signal_role": "leading",
       "signal_role_reason": "特定タスク群で測ったAI能力の先行変化であり、実社会の労働代替を直接示さない。",
@@ -159,7 +159,7 @@
         "attribution": "METR, Time Horizons, https://metr.org/time-horizons/",
         "third_party_terms_review": "公式ページ記載のCC BY 4.0を確認。各更新時も再確認する."
       },
-      "update_mode": "manual",
+      "update_mode": "automated",
       "hypothesis_links": [
         {
           "hypothesis_id": "H1",

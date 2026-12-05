@@ -192,6 +192,7 @@ def _make_signal(
     supersedes: str | None = None,
     observation_ids: list[str] | None = None,
     event_references: list[str] | None = None,
+    identity_event_references: list[str] | None = None,
 ) -> dict:
     change = observed - baseline if observed is not None and baseline is not None else None
     change_rate = (
@@ -208,7 +209,11 @@ def _make_signal(
         "rule_version": rule["version"],
         "indicator_id": indicator_id,
         "observations": sorted(observation_ids if observation_ids is not None else references),
-        "events": sorted(event_references or []),
+        "events": sorted(
+            identity_event_references
+            if identity_event_references is not None
+            else event_references or []
+        ),
         "period_to": period_to,
         "observed": observed,
         "baseline": baseline,
@@ -884,6 +889,7 @@ def detect_signals(
                     if workflow_run_id
                     else f"collector:{collector}:{as_of.isoformat()}"
                 ],
+                identity_event_references=[f"collector-failure:{collector}:{as_of.isoformat()}"],
                 title=f"collector取得失敗: {collector}",
                 summary="collectorが失敗しました。既存の観測履歴は保持されています。",
                 evidence=[f"workflow collector outcome={outcome}"],
@@ -898,8 +904,8 @@ def detect_signals(
         rule["rule_id"],
         None,
         "evaluated",
-        f"{len(collector_status)} collector outcome(s) were supplied.",
-        len(collector_status),
+        "Collector outcomes were evaluated; run-specific outcomes are stored as signals.",
+        0,
     )
 
     rule = _rule(rules, "manual-review-overdue")

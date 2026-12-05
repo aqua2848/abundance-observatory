@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: update-wdi-observations
+  group: abundance-observatory-main-writes
   cancel-in-progress: false
 
 jobs:

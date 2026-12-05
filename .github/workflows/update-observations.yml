@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: update-technology-labour-observations
+  group: abundance-observatory-main-writes
   cancel-in-progress: false
 
 jobs:

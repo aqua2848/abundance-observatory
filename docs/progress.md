@@ -497,3 +497,46 @@
 - 月終了後の確定版遷移修正commit `8fd25d0b9f42e16dc4638bd8f2dfb8bbbb6cf5a5`をpush。CI run [47483062715](https://github.com/aqua2848/abundance-observatory/actions/runs/47483062715)、Pages deploy [47483062721](https://github.com/aqua2848/abundance-observatory/actions/runs/47483062721)、公開ブラウザーrun [47483109222](https://github.com/aqua2848/abundance-observatory/actions/runs/47483109222)はすべてsuccess。3画面幅のスクリーンショットArtifact [15917216956](https://github.com/aqua2848/abundance-observatory/actions/runs/47483109222/artifacts/15917216956)（約14.8 MiB、7日保持）。
 - 最終進捗記録commit `4b3a21f1d36ff9876ab6dbb6596c97d2a45dd1a6`でもCI [47483231904](https://github.com/aqua2848/abundance-observatory/actions/runs/47483231904)、Pages deploy [47483231853](https://github.com/aqua2848/abundance-observatory/actions/runs/47483231853)、公開Playwright [47483295101](https://github.com/aqua2848/abundance-observatory/actions/runs/47483295101)がsuccess。月次JSONの表示・各画面幅での横はみ出しなしを再確認した。
 - 最終監査で既存時間分類履歴の19 signal中5件に、future-dated取得時刻を含みながら過去の実行が`NEW`と記録した履歴を確認。原イベントは削除せず保持し、現在の取得日時・締切条件に照らした`BASELINE`訂正イベント5件を`supersedes_event_id`付きで追記した。現在の最新状態は19 signal中13 BASELINE/6 REVISION、履歴総数29（訂正前イベントを含む）。同一クラスへ戻る分類訂正でも一意IDでappendできるよう修正。月次生成テストが本番の時間分類ファイルへ書かないようTEMPORAL_PATHも隔離した。全72テスト、Ruff成功。
+
+## Phase 7.1 — 最終受入検証・運用移行（2026-12-05）
+
+### 実環境E2E監査
+
+- `update-observations` run [47484147887](https://github.com/aqua2848/abundance-observatory/actions/runs/47484147887)、対象SHA `14b276f9557b1a13f6a7ba0a96652595b9b22769`、success。METR/厚労省/総務省CSV取得、正規化、Schema/品質検査、snapshot検証、signal検知が実行された。データ差分なし、新規signal 0。ただし`rule-status.json`にcollector入力件数が記録され、不要commit `cb1069f`とdeploy dispatchが発生した。
+- `update-wdi` run [47484203807](https://github.com/aqua2848/abundance-observatory/actions/runs/47484203807)、対象SHA `cb1069f...`、success。WDI 9件とGini 1件を取得、revision追加なし、snapshot検証とsignal検知成功、新規signal 0。IPv4 APIはHTTP 200、IPv6はrunner経路なし。観測差分はなく、collector outcome件数の変更だけを含むcommit `dbfe054`が作られた。Pages deploy run [47484226548](https://github.com/aqua2848/abundance-observatory/actions/runs/47484226548)はsuccess。
+- `monthly-report` run [47484293571](https://github.com/aqua2848/abundance-observatory/actions/runs/47484293571)、対象SHA `dbfe054...`、success。dry-runで対象は前月`2026-11`、19 signals/10領域のpreview。保存・永続Schema検証・commit/deployはdry-run仕様でskipされ、新規reportは作成されていない。
+- no-diff runでも`rule-status.json`に2件/3件と入力workflowごとの個数を保存する実装が不要変更の原因。失敗signalはrun IDをsignal IDのハッシュに含めるため、同一日の再実行でも重複作成される問題も確認した。
+
+### 最小修正
+
+- collector statusの評価要約をworkflow構成に依存しない固定値にした。個別失敗signalは実run IDを根拠として保持し、同一collector・同一日でsignal identityを安定化して重複防止。
+- 更新系3 workflow（WDI、technology/labour、monthly report）のconcurrency groupを共有化し、mainへの同時pushを避ける。
+- 期間終了済みのレポートを`monthly_final`として分類。初期対象月2026-12のみ月中の初回`baseline`を維持。
+- 月次集計でMETR評価方式・成功確率・tasks/scaffold・モデルreleaseを別系列として保持。revisionをまとめた最新METRは112件（旧集計では1件にcollapse）。`latest_model_release_date`を専用表示し、通常の観測期間へ偽装しない。AI価格5レコードも各モデル・価格条件を区別してレポートに含める。
+- カタログ上のMETRはmonthly Actions collectorにより自動対象とし、手動期限台帳から除外。自動14/手動12へ更新。
+- future `retrieved_at`をcoverageの最新取得日時に使わない。既存の110 CPI日時は裏付けのある訂正日時が不明なため、履歴を保持したまま未解決の品質問題として扱う。
+
+### 集計・履歴監査
+
+- Phase 4.8 commit `a6ef43e`のJSON観測行数をgit履歴から再集計し、259=224 METR+35その他を確認。Phase 7 reportの141は140通常series-key（うち`not_collected`のreal-wage placeholderを含む）+METR 1行であり、保存record総数とは違う。またMETRを1行にcollapseしていた。現mainの保存行370、通常series latest 140、METR latest 112、合計252。値が有効な最新観測は通常139+METR112=251。価格台帳5件は観測JSON行には含めず別集計。
+- `intelligence`はMETRと5件のAI価格記録、`science`と`production`は指標定義自体なし。労働統計の`real_wage_index`はperiod=`unknown`・`not_collected`のplaceholderが1件あり、実質賃金前年同月比は2026-09。METrの最新model release dateは2026-04-07で、別の観測期間がないため空期間は欠損ではなくデータ形式上の違い。
+- 最新milestone Artifactはrun [47379942084](https://github.com/aqua2848/abundance-observatory/actions/runs/47379942084)、Artifact ID `15863723001`、2027-03-04期限。run logでpending 40、新規40、unknown 40、source errors 0、Issue job skippedを確認。Artifact本体はzipとして返り、現在の接続では読めず、領域/情報源/レビュー別内訳や差分は確認不能。90日保存期限と72/62件の既知履歴欠損は継続リスク。
+
+### ローカルGit監査
+
+- 作業は隔離clone `/tmp/abundance-phase6`（GitHub main `dbfe054`、監査開始時clean）で継続し、共有checkoutは変更しない。
+- 共有checkout `/home/aqua/work/abundance-observatory`はbranch `main`、HEAD `41be1d949ad80db978ae76ec4df3ff35263f93af`。GitHub mainに対して40 commit behind/0 ahead。stagedなし、23 tracked modified、18 untracked paths。Phase 4.6〜4.8の作業ファイルが含まれるため破棄・一括commitしない。
+
+### 検証・未完了確認
+
+- Python/Ruff: `ruff check pipeline tests` passed、pytest 76 passed。synthetic changeのschema/snapshot/signal/一時bare remote push経路をtmp環境で1件pass。signal dry-runは実測入力から19候補を生成し、永続化しない。2026-11 report previewは`monthly_final`、changed=false。2026-12は月中baseline。
+- observation schemaを全JSONごとに適切なschema（METRは専用schema）で検証、snapshot 9件を検証。最初の試行でMETRへ汎用schemaを適用したCLIは失敗したが、専用schemaで成功。データ問題ではない。
+- Frontend lint/typecheckはlocal Node 18でpass。VitestはNode 18にない`node:util.styleText`を必要として起動失敗、Vite 8/Vitest 5の要求runtime未達。Node 24はGitHub Actionsで検証予定。Actionsでブラウザーを再実行し1440/768/390の表示を確認する。
+- Pages上の本番観測データに差分がなかった。変更観測値からsnapshot/signal/commit/deployへ至る実データの公開経路は未検証。今回、合成値を本番観測データへ追加していない。隔離統合テストを行い、本番経路とは区別して結果を記録する。
+
+### 運用基準・次の手順
+
+- [`operations-baseline.md`](operations-baseline.md)にcommit、record/series数、10領域coverage、signals、仮説、月次report、candidate、既知日時問題、未検証経路を保存。
+- [`operator-guide.md`](operator-guide.md)に月次collector、レポート、週次候補workflowのUTC/JST時刻、前月締切と`monthly_final`の意味、手動実行方法、既知の運用注意を追加。
+- 変更差分の統合テスト、全CI、Pages公開、Playwrightの順で完了後にcommit/pushする。commit/pushはユーザー承認済みだが、確認されていないローカル変更は含めない。
+- Phase 8には着手しない。運用開始可否はActionsとPagesの修正後runを確認してから判定する。

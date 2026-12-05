@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: monthly-observation-report
+  group: abundance-observatory-main-writes
   cancel-in-progress: false
 
 jobs:

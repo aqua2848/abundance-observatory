@@ -163,7 +163,9 @@ def _all_observations() -> list[dict]:
                 if "indicator_id" in row:
                     rows.append(row)
                 elif path.name == "metr_time_horizons.json" and row.get("observation_id"):
-                    rows.append({**row, "indicator_id": "metr_time_horizon"})
+                    rows.append(
+                        {**row, "indicator_id": "metr_time_horizon", "region": "benchmark_tasks"}
+                    )
     return rows
 
 
@@ -172,14 +174,21 @@ def _previous_month(month: str) -> str:
     return f"{year - 1:04d}-12" if number == 1 else f"{year:04d}-{number - 1:02d}"
 
 
-def _latest_observation_map(rows: list[dict]) -> dict[tuple[str, str, str], dict]:
-    latest: dict[tuple[str, str, str], dict] = {}
-    for row in rows:
-        key = (
-            row.get("indicator_id", ""),
-            row.get("region", ""),
-            row.get("observation_period", ""),
+def _observation_key(row: dict) -> tuple:
+    if row.get("indicator_id") == "metr_time_horizon":
+        return (
+            "metr_time_horizon", row.get("region", "benchmark_tasks"),
+            row.get("benchmark_version"), row.get("success_probability"),
+            row.get("tasks_version"), tuple(row.get("scaffolds") or []),
+            row.get("model_alias"), row.get("model_release_date"),
         )
+    return (row.get("indicator_id", ""), row.get("region", ""), row.get("observation_period", ""))
+
+
+def _latest_observation_map(rows: list[dict]) -> dict[tuple, dict]:
+    latest: dict[tuple, dict] = {}
+    for row in rows:
+        key = _observation_key(row)
         prior = latest.get(key)
         rank = (row.get("revision", 1), row.get("retrieved_at") or "")
         if prior is None or rank > (prior.get("revision", 1), prior.get("retrieved_at") or ""):
@@ -192,21 +201,13 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
     generated_at = generated_at or datetime.now(UTC).isoformat().replace("+00:00", "Z")
     current_month = generated_at[:7]
     month_file = REPORT_DIR / f"{month}.json"
-    has_prior_report = month_file.exists() and bool(read(month_file).get("revisions"))
-    has_earlier_report = (
-        any(path.stem < month for path in REPORT_DIR.glob("*.json"))
-        if REPORT_DIR.exists()
-        else False
-    )
-    is_first_baseline = not has_prior_report and not has_earlier_report
     period_complete = month < current_month
     report_policy = read(ROOT / "config/monthly_report.json")["report_policy"]
     candidate_report_type = (
-        "baseline"
-        if is_first_baseline
-        or (month == report_policy["initial_month"] and not period_complete)
-        else "monthly_final"
+        "monthly_final"
         if period_complete
+        else "baseline"
+        if month == report_policy["initial_month"]
         else "preliminary"
     )
     signals = read(ROOT / "data/signals/history.json")["signals"]
@@ -236,17 +237,32 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
     observed_ids: set[str] = set()
     periods: dict[str, set[str]] = {}
     retrieved: dict[str, str] = {}
+    latest_model_release: dict[str, str] = {}
     for row in observations:
         iid = row.get("indicator_id")
         if not iid:
             continue
-        observed_ids.add(iid)
+        observed_value = (
+            row.get("horizon_hours")
+            if iid == "metr_time_horizon"
+            else row.get("value")
+        )
+        is_observed = row.get("status", "observed") == "observed" and observed_value is not None
+        if is_observed:
+            observed_ids.add(iid)
         period = str(row.get("observation_period", ""))
-        if period:
+        if period and is_observed:
             latest[iid] = max(latest.get(iid, ""), period)
             periods.setdefault(iid, set()).add(period)
-        if row.get("retrieved_at"):
+        if is_observed and row.get("retrieved_at") and row["retrieved_at"] <= generated_at:
             retrieved[iid] = max(retrieved.get(iid, ""), row["retrieved_at"])
+        release = row.get("model_release_date")
+        if release:
+            latest_model_release[iid] = max(latest_model_release.get(iid, ""), release)
+    prices = read(ROOT / "config/inference_prices.json")
+    price_records = prices.get("records", []) if isinstance(prices, dict) else prices
+    if price_records:
+        observed_ids.add("ai_inference_token_price")
     domains = [
         "intelligence",
         "science",
@@ -273,6 +289,14 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
                 "manual_indicator_count": sum(item["update_mode"] == "manual" for item in observed),
                 "latest_observation_period": max(
                     (latest[item["id"]] for item in observed if item["id"] in latest),
+                    default=None,
+                ),
+                "latest_model_release_date": max(
+                    (
+                        latest_model_release[item["id"]]
+                        for item in observed
+                        if item["id"] in latest_model_release
+                    ),
                     default=None,
                 ),
                 "last_retrieved_at": max(
@@ -325,6 +349,7 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
             ],
             key=lambda item: json.dumps(item, sort_keys=True),
         ),
+        "inference_prices": price_records,
     }
     fingerprint = hashlib.sha256(
         json.dumps(fingerprint_payload, sort_keys=True).encode()
@@ -416,6 +441,8 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
     }
     observation_values = [
         {
+            "comparison_key": json.dumps(key, ensure_ascii=False, separators=(",", ":")),
+            "observation_id": row.get("observation_id"),
             "indicator_id": row.get("indicator_id"),
             "region": row.get("region"),
             "observation_period": row.get("observation_period"),
@@ -424,9 +451,45 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
             "revision": row.get("revision"),
             "retrieved_at": row.get("retrieved_at"),
             "published_at": row.get("published_at"),
+            "model_alias": row.get("model_alias"),
+            "model_release_date": row.get("model_release_date"),
+            "evaluation_date": row.get("evaluation_date"),
+            "benchmark_version": row.get("benchmark_version"),
+            "success_probability": row.get("success_probability"),
+            "tasks_version": row.get("tasks_version"),
+            "scaffolds": row.get("scaffolds"),
         }
-        for _, row in sorted(latest_observations.items())
+        for key, row in sorted(latest_observations.items())
     ]
+    observation_values.extend(
+        {
+            "comparison_key": json.dumps(
+                (
+                    "ai_inference_token_price",
+                    row.get("provider"),
+                    row.get("model_version"),
+                    row.get("pricing_tier"),
+                ),
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ),
+            "indicator_id": "ai_inference_token_price",
+            "region": "GLOBAL",
+            "observation_period": row.get("checked_at"),
+            "value": None,
+            "unit": "USD per million tokens",
+            "revision": hashlib.sha256(json.dumps(row, sort_keys=True).encode()).hexdigest()[:16],
+            "retrieved_at": row.get("checked_at"),
+            "published_at": row.get("price_applies_from"),
+            "provider": row.get("provider"),
+            "model_version": row.get("model_version"),
+            "input_usd_per_million_tokens": row.get("input_usd_per_million_tokens"),
+            "output_usd_per_million_tokens": row.get("output_usd_per_million_tokens"),
+            "cached_input_usd_per_million_tokens": row.get("cached_input_usd_per_million_tokens"),
+            "pricing_tier": row.get("pricing_tier"),
+        }
+        for row in price_records
+    )
     prior_report = None
     prior_path = REPORT_DIR / f"{_previous_month(month)}.json"
     if prior_path.exists():
@@ -454,14 +517,20 @@ def build_report(month: str, generated_at: str | None = None) -> dict:
     }
     if comparison_available and prior_report:
         prior_values = {
-            (item["indicator_id"], item["region"], item["observation_period"]): item
+            item.get(
+                "comparison_key",
+                json.dumps(
+                    (item.get("indicator_id"), item.get("region"), item.get("observation_period")),
+                    separators=(",", ":"),
+                ),
+            ): item
             for item in prior_report["observation_values"]
+            if item.get("indicator_id") != "metr_time_horizon" or item.get("comparison_key")
         }
         comparison["observation_changes"] = [
-            {"key": list(key), "from": prior_values[key], "to": item}
+            {"key": key, "from": prior_values[key], "to": item}
             for item in observation_values
-            if (key := (item["indicator_id"], item["region"], item["observation_period"]))
-            in prior_values
+            if (key := item["comparison_key"]) in prior_values
             and (item["value"], item["revision"])
             != (prior_values[key]["value"], prior_values[key]["revision"])
         ]

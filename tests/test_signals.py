@@ -81,9 +81,29 @@ def test_failed_collector_is_data_quality_only_and_idempotent():
     assert failed["hypothesis_links"] == []
     assert failed["observation_ids"] == []
     assert failed["event_references"] == ["workflow_run:12345"]
+    second_run = dict(inputs, workflow_run_id="67890")
+    again, _ = signals.detect_signals(**second_run)
+    second_failure = next(item for item in again if item["rule_id"] == "collector-fetch-failure")
+    assert second_failure["signal_id"] == failed["signal_id"]
     history = {"signals": []}
     assert len(signals.append_new_signals(history, first)) == len(first)
     assert signals.append_new_signals(history, first) == []
+
+
+def test_collector_status_coverage_does_not_change_on_successful_subset():
+    inputs = _inputs()
+    inputs["collector_status"] = {
+        "metr": "success",
+        "japan_cpi": "success",
+        "japan_labor": "success",
+    }
+    _, three = signals.detect_signals(**inputs)
+    inputs["collector_status"] = {"world_bank": "success", "gini": "success"}
+    _, two = signals.detect_signals(**inputs)
+    def evaluation(rows):
+        return next(row for row in rows if row["rule_id"] == "collector-fetch-failure")
+
+    assert evaluation(three) == evaluation(two)
 
 
 def test_run_dry_run_has_no_filesystem_side_effects(tmp_path, monkeypatch):
