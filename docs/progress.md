@@ -580,4 +580,4 @@
 ### 文書更新と検証
 
 - README、運用ベースライン、operator guideにv1.0の状態、最終run、正式clone、残課題、次回予定を反映。Phase 8や新規機能には着手していない。
-- 文書差分を確認後、GitHub Actions CI/Pagesと公開URLを確認する。ローカルNodeが要件外のため、Nodeを必要とするローカル品質コマンドは実行せず、該当するGitHub-hosted CI結果を基準にする。
+- 文書commit `0b901dffb816728728ed8cb3456c8d7563252936`のCI run [47489122282](https://github.com/aqua2848/abundance-observatory/actions/runs/47489122282)、Pages deploy run [47489122416](https://github.com/aqua2848/abundance-observatory/actions/runs/47489122416)、実サイトのPlaywright run [47489175931](https://github.com/aqua2848/abundance-observatory/actions/runs/47489175931)はいずれもsuccess。browser workflowはNode 24、依存install、Chromium、E2E、Artifact保存まで成功した。ローカル環境ではNode 18のためNode品質コマンドを実行せず、GitHub-hosted CIを確認した。
