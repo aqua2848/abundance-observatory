@@ -1,5 +1,17 @@
 # 作業進捗
 
+## 2026-12-06 — Phase 8C-3R-1 方法論改善
+
+- **状態:** 方法論・Schema・validator改善を実施中。JANA/ユーザーレビュー待ち。8C-3R-2以降は未着手。
+- 時間的適格性、資料取得状態、claim内容確認、仮説別評価採用可否を分離する任意フィールドを追加。直接性、仮説別根拠方向、採用可否を相互に独立させる。
+- H1〜H7評価ルーブリック、H1/H2対称基準、技術的先行シグナルと9つの独立した波及観点の扱いを文書化。
+- 旧Schemaデータの読み取りを維持し、欠落フィールドを確認済み/usableと推定しない。新方法論版のみsemantic checksを適用。
+- 対象は既存5時点runの非公開・未レビュー再評価。live data、collector、workflow、dashboardは変更しない。
+- 仮説再評価は、2010/2015/2020/2025年のH1–H7を全て`insufficient_evidence`維持。2022年はH1の限定されたCopilot課題研究を根拠に`early_signal`、H2–H7は`insufficient_evidence`維持。2022 revision 2のH3 `mixed`は、異なるシステム境界の資料を合わせていたため`insufficient_evidence`へ再評価。これは方法論上の判定で、歴史的状況の変化ではない。
+- 5時点・35仮説評価を新しい隔離runへ追記。採用可能根拠は2022 H1の1リンクのみ。旧revisionと本番historical/liveデータは変更なし。run `20261206T093505Z-assessment`を`/home/aqua/data/abundance-observatory/historical/phase-8c3r1/`に保存し、packet/store/report・冪等性・SHA-256を再検証。未レビューを維持。
+- 検証: Ruff成功、pytest 127件成功、既存観測/Milestone/snapshot schema、signals dry-run、monthly report dry-run、snapshotを`/tmp`出力で確認。live観測SHA-256一致、`git diff --check`成功。frontend依存は存在せず、Node 18のためfrontend checksは未実行。UI変更なし。
+- 次の作業は8C-3R-2以降の個別承認後に限る。
+
 ## 2026-12-06 — Maintenance 01完了・Phase 8C-1再取得パイロット
 
 ### 作業環境とネットワーク

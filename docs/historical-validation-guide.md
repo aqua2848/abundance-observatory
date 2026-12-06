@@ -61,3 +61,8 @@ uv run python -m pipeline.historical validate-store /tmp/historical-review-store
 ## 6. 既知制約
 
 8B CLIは一つのJSON store fileをatomic更新します。大規模な多件store、複数writer、review UI、レビューeventの書込コマンド、source URLの取得、公開連携は未実装。Historical report Schemaは用意していますが、過去report生成や本番公開はPhase 8C以降です。日時・claimの独立検証には人間のsource reviewが必要です。
+# 評価採用validatorの追加確認（Phase 8C-3R-1）
+
+新methodology version `historical-assessment-2.0` のreportでは、評価リンクにadmissibilityを要求し、packet上の仮説別linkと一致することを確認する。usableは、PITならtemporal eligibility=eligible、claim locatorが`claim_supported_at_locator`、source-versionの取得状態と`retrieval_validation=content_validated`、directnessがcontextual以外、relationがsupporting/contradictingを要する。mixedはusableな支持と反証を両方要する。progressing/early_signal/regressingにも最低限の方向整合を検査する。
+
+旧methodology versionは旧構造を引き続き検証できる。ただし新基準の採用可否は別途未判定である。validatorは記事本文や主張の真偽、科学的再現、因果、承認を判定しない。旧レコードに新フィールドがない場合、検証済みまたはusableと解釈してはいけない。

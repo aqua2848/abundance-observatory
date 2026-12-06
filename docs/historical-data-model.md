@@ -32,6 +32,8 @@ Evidenceの任意field `hypothesis_evidence_links` は、各仮説との関係�
 
 各日付値は`{value, precision, timezone, evidence}`を持ち、精度を`datetime/date/month/year/unknown`で表現します。存在しない時刻を補完しません。実際の取得時刻と再構成時刻はUTCのtimezone-aware timestampです。
 
+Phase 8C-3R-1では任意の後方互換フィールドとしてsource-versionの`acquisition_status`と`retrieval_validation`、evidenceの`content_review_status`/`content_review_method`、仮説リンクの`relation`/`admissibility`/`admissibility_reason`を追加。各段階の欠損はunknown/unassessedであり、usableを推定しません。運用判断は[証拠採用方針](historical-evidence-admissibility.md)を参照してください。
+
 ## 3. 観測モード
 
 - `contemporaneous`: 当時作成された観測記録。

@@ -143,3 +143,15 @@ Phase 8B onward starts only after separate user approval. 8B requires isolated s
 - WDI、METR再配布条件、IRENA全PDF/正確なlocator、MHLW個別ファイルの再配布条件に未確認事項が残る。詳細を推測で埋めず、8C-2受入前にレビューする。
 
 Phase 8C-1は実資料取得・変換・validator・隔離store取込を実行したため、技術パイロットとして完了。ただし対象資料の人間レビューと再利用条件確認は未完了であり、8C-2へ自動移行しない。8C-2はこの報告確認後、別途承認を要する。
+
+## 14. Phase 8C-3R-1 評価方法の改善
+
+現行の評価規則と後方互換拡張は以下で定義する。
+
+- [`historical-evidence-admissibility.md`](historical-evidence-admissibility.md): cutoff適格性、取得状態、claim内容確認、仮説別採用可否を分離。
+- [`historical-hypothesis-assessment-rubric.md`](historical-hypothesis-assessment-rubric.md): H1–H7の6状態、mixed/early_signalの条件、H1/H2対称基準。
+- [`historical-leading-signals.md`](historical-leading-signals.md): 9観点を非因果・非数値スコアとして記録。
+
+Evidence packetではsource versionに任意の`acquisition_status`/`retrieval_validation`、claimに任意の`content_review_status`/`content_review_method`を追加。`hypothesis_evidence_links`は任意の仮説別`relation`、`admissibility`、`admissibility_reason`を保持できる。reportのhypothesis evidence linkも採用状態を引き継げる。旧packet/reportは従来どおり構造検証可能で、新方法論フィールドの欠落を確認済み・usableと推定しない。`historical-assessment-2` method versionではPIT eligibility、checked locator、directional usable evidence、およびmixedの相反方向をsemantic validatorが検査する。これは内容の真偽を証明しない。
+
+PITと`retrospective_revised`を別modeとして保つ。後者では後年の初回確報・改訂値を当時の知識と混同せず利用できるが、取得値とvintageを明示する。8C-3R-2で共通指標を選定し、8C-3R-3で取得、8C-3R-4でPITと改訂済み系列を分けて再評価する。本作業では大規模な資料調査・改訂系列取得を行わない。

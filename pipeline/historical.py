@@ -271,6 +271,32 @@ def evaluate_packet(packet: dict[str, Any]) -> list[dict[str, str]]:
                     f"HYPOTHESIS_EVIDENCE_LINK_MISMATCH: {item['evidence_id']} "
                     f"does not declare {link['hypothesis_id']} in related_hypotheses"
                 )
+            admissibility = link.get("admissibility")
+            link_relation = link.get("relation", item["evidence_relation"])
+            if admissibility == "usable":
+                source_version = versions.get(item["source_version_id"], {})
+                if link["directness"] == "contextual":
+                    errors.append(f"CONTEXTUAL_EVIDENCE_NOT_USABLE: {item['evidence_id']}")
+                if item.get("content_review_status") != "claim_supported_at_locator":
+                    errors.append(f"UNCONFIRMED_CLAIM_NOT_USABLE: {item['evidence_id']}")
+                if source_version.get("acquisition_status") in {
+                    None,
+                    "partial_retrieval",
+                    "retrieval_failed",
+                    "not_retrieved",
+                }:
+                    errors.append(f"SOURCE_NOT_RETRIEVED_NOT_USABLE: {item['evidence_id']}")
+                if source_version.get("retrieval_validation") != "content_validated":
+                    errors.append(f"SOURCE_CONTENT_NOT_VALIDATED_NOT_USABLE: {item['evidence_id']}")
+                if (
+                    item["observation_mode"] in {"contemporaneous", "point_in_time_reconstruction"}
+                    and result[0] != "eligible"
+                ):
+                    errors.append(f"PIT_EVIDENCE_NOT_USABLE: {item['evidence_id']}")
+                if link_relation not in {"supporting", "contradicting"}:
+                    errors.append(f"NON_DIRECTIONAL_EVIDENCE_NOT_USABLE: {item['evidence_id']}")
+            if admissibility == "context_only" and link_relation in {"supporting", "contradicting"}:
+                errors.append(f"CONTEXT_ONLY_DIRECTION_CONFLICT: {item['evidence_id']}")
         for ref in item.get("counterevidence_ids", []):
             check_ref(item["evidence_id"], ref, all_evidence, "counterevidence")
 
@@ -648,6 +674,11 @@ def validate_report(report: Any, store: Any) -> list[str]:
         for packet in packets
         for item in packet.get("milestone_candidates", [])
     }
+    known_source_versions = {
+        item["source_version_id"]: item
+        for packet in packets
+        for item in packet.get("source_versions", [])
+    }
     pit_mode = report["observation_mode"] in {"contemporaneous", "point_in_time_reconstruction"}
     allowed_modes = {report["observation_mode"]}
     for evidence_id in report["eligible_evidence_ids"]:
@@ -684,6 +715,7 @@ def validate_report(report: Any, store: Any) -> list[str]:
         elif pit_mode and item["temporal_eligibility"] != "eligible":
             errors.append(f"PIT_REPORT_INELIGIBLE_MILESTONE: {milestone_id}")
     for assessment in report["hypothesis_assessments"]:
+        strict_assessment = report["methodology_version"].startswith("historical-assessment-2")
         assessment_evidence_ids = set(assessment["evidence_ids"])
         for evidence_id in assessment["evidence_ids"]:
             item = known_evidence.get(evidence_id)
@@ -727,13 +759,60 @@ def validate_report(report: Any, store: Any) -> list[str]:
                     f"ASSESSMENT_HYPOTHESIS_LINK_MISSING: "
                     f"{assessment['hypothesis_id']}:{evidence_id}"
                 )
-            elif (
-                link["directness"] != packet_link["directness"]
-                or link["relation"] != item["evidence_relation"]
-            ):
+            elif link["directness"] != packet_link["directness"] or link[
+                "relation"
+            ] != packet_link.get("relation", item["evidence_relation"]):
                 errors.append(
                     f"ASSESSMENT_EVIDENCE_LINK_MISMATCH: "
                     f"{assessment['hypothesis_id']}:{evidence_id}"
+                )
+            if strict_assessment:
+                admissibility = link.get("admissibility")
+                assessment_ref = f"{assessment['hypothesis_id']}:{evidence_id}"
+                if admissibility is None:
+                    errors.append(f"ASSESSMENT_ADMISSIBILITY_MISSING: {assessment_ref}")
+                elif admissibility != packet_link.get("admissibility"):
+                    errors.append(f"ASSESSMENT_ADMISSIBILITY_MISMATCH: {assessment_ref}")
+                elif admissibility == "usable":
+                    if packet_link["directness"] == "contextual":
+                        errors.append(f"CONTEXTUAL_EVIDENCE_NOT_USABLE: {assessment_ref}")
+                    if item.get("content_review_status") != "claim_supported_at_locator":
+                        errors.append(f"UNCONFIRMED_CLAIM_NOT_USABLE: {assessment_ref}")
+                    acquisition = known_source_versions.get(item["source_version_id"], {}).get(
+                        "acquisition_status"
+                    )
+                    if acquisition in {
+                        None,
+                        "partial_retrieval",
+                        "retrieval_failed",
+                        "not_retrieved",
+                    }:
+                        errors.append(f"SOURCE_NOT_RETRIEVED_NOT_USABLE: {assessment_ref}")
+                    if known_source_versions.get(item["source_version_id"], {}).get(
+                        "retrieval_validation"
+                    ) != "content_validated":
+                        errors.append(f"SOURCE_CONTENT_NOT_VALIDATED_NOT_USABLE: {assessment_ref}")
+                    if pit_mode and item["temporal_eligibility"] != "eligible":
+                        errors.append(f"PIT_EVIDENCE_NOT_USABLE: {assessment_ref}")
+                    if link["relation"] not in {"supporting", "contradicting"}:
+                        errors.append(f"NON_DIRECTIONAL_EVIDENCE_NOT_USABLE: {assessment_ref}")
+        if strict_assessment:
+            linked = [
+                link
+                for link in assessment.get("evidence_links", [])
+                if link.get("admissibility") == "usable"
+            ]
+            supporting = any(link["relation"] == "supporting" for link in linked)
+            contradicting = any(link["relation"] == "contradicting" for link in linked)
+            if assessment["state"] == "mixed" and not (supporting and contradicting):
+                errors.append(
+                    f"MIXED_REQUIRES_USABLE_COUNTERDIRECTIONS: {assessment['hypothesis_id']}"
+                )
+            if assessment["state"] in {"progressing", "early_signal"} and not supporting:
+                errors.append(f"PROGRESSION_REQUIRES_USABLE_SUPPORT: {assessment['hypothesis_id']}")
+            if assessment["state"] == "regressing" and not contradicting:
+                errors.append(
+                    f"REGRESSION_REQUIRES_USABLE_CONTRADICTION: {assessment['hypothesis_id']}"
                 )
     return errors
 

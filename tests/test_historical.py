@@ -141,6 +141,158 @@ def test_hypothesis_directness_is_separate_from_relation_and_strength() -> None:
     assert status(evaluate_packet(p), "evidence", "synthetic-evidence-1")[0] == "eligible"
 
 
+def test_usable_claim_requires_content_confirmation_and_pit_eligibility() -> None:
+    p = packet()
+    evidence = p["evidence"][0]
+    p["source_versions"][0]["acquisition_status"] = "original_source_retrieved"
+    p["source_versions"][0]["retrieval_validation"] = "content_validated"
+    evidence["hypothesis_evidence_links"] = [
+        {
+            "hypothesis_id": "H1",
+            "directness": "indirect",
+            "relation": "supporting",
+            "rationale": "Narrow capability signal.",
+            "admissibility": "usable",
+            "admissibility_reason": "Directly relevant limited task evidence.",
+        }
+    ]
+    results = evaluate_packet(p)
+    assert any(
+        row["status"] == "error" and "UNCONFIRMED_CLAIM_NOT_USABLE" in row["reason_code"]
+        for row in results
+    )
+    evidence["content_review_status"] = "claim_supported_at_locator"
+    evidence["content_review_method"] = "llm_assisted"
+    assert not any(row["status"] == "error" for row in evaluate_packet(p))
+    p["source_versions"][0]["retrieval_validation"] = "challenge_or_error"
+    assert any(
+        row["status"] == "error"
+        and "SOURCE_CONTENT_NOT_VALIDATED_NOT_USABLE" in row["reason_code"]
+        for row in evaluate_packet(p)
+    )
+    p["source_versions"][0]["retrieval_validation"] = "content_validated"
+    evidence["temporal_eligibility"] = "uncertain"
+    evidence["available_at"] = {"value": None, "precision": "unknown"}
+    p["source_versions"][0]["available_at"] = {"value": None, "precision": "unknown"}
+    assert any(
+        row["status"] == "error" and "PIT_EVIDENCE_NOT_USABLE" in row["reason_code"]
+        for row in evaluate_packet(p)
+    )
+
+
+def test_contextual_directness_cannot_be_admitted_as_usable() -> None:
+    p = packet()
+    p["evidence"][0]["hypothesis_evidence_links"] = [
+        {
+            "hypothesis_id": "H1",
+            "directness": "contextual",
+            "rationale": "Background only.",
+            "admissibility": "usable",
+            "admissibility_reason": "Synthetic invalid combination.",
+        }
+    ]
+    p["evidence"][0]["content_review_status"] = "claim_supported_at_locator"
+    assert any(
+        row["status"] == "error" and "CONTEXTUAL_EVIDENCE_NOT_USABLE" in row["reason_code"]
+        for row in evaluate_packet(p)
+    )
+
+
+def test_failed_or_missing_source_acquisition_cannot_be_usable() -> None:
+    p = packet()
+    p["evidence"][0]["content_review_status"] = "claim_supported_at_locator"
+    p["evidence"][0]["hypothesis_evidence_links"] = [
+        {
+            "hypothesis_id": "H1",
+            "directness": "indirect",
+            "relation": "supporting",
+            "rationale": "Synthetic checked claim.",
+            "admissibility": "usable",
+            "admissibility_reason": "Synthetic only.",
+        }
+    ]
+    p["source_versions"][0]["acquisition_status"] = "retrieval_failed"
+    assert any(
+        row["status"] == "error" and "SOURCE_NOT_RETRIEVED_NOT_USABLE" in row["reason_code"]
+        for row in evaluate_packet(p)
+    )
+
+
+def test_legacy_packet_without_admissibility_remains_structurally_valid() -> None:
+    p = packet()
+    assert _schema_errors(p) == []
+    assert not p["evidence"][0].get("hypothesis_evidence_links")
+
+
+def test_mixed_requires_usable_support_and_contradiction_in_new_methodology(tmp_path: Path) -> None:
+    p = packet()
+    evidence = p["evidence"][0]
+    p["source_versions"][0]["acquisition_status"] = "original_source_retrieved"
+    p["source_versions"][0]["retrieval_validation"] = "content_validated"
+    evidence["related_hypotheses"] = ["H1"]
+    evidence["hypothesis_evidence_links"] = [
+        {
+            "hypothesis_id": "H1",
+            "directness": "direct",
+            "relation": "supporting",
+            "rationale": "Synthetic direct measure.",
+            "admissibility": "usable",
+            "admissibility_reason": "Synthetic content check.",
+        }
+    ]
+    evidence["content_review_status"] = "claim_supported_at_locator"
+    evidence["content_review_method"] = "human"
+    import_packet(p, str(tmp_path / "store"), dry_run=False)
+    store = json.loads((tmp_path / "store/store.json").read_text(encoding="utf-8"))
+    report = {
+        "report_id": "synthetic-report-mixed",
+        "as_of_date": p["target_as_of_date"],
+        "period_start": p["search_period"]["start"],
+        "period_end": p["search_period"]["end"],
+        "reconstructed_at": "2026-12-06T00:00:00Z",
+        "observation_mode": "point_in_time_reconstruction",
+        "methodology_version": "historical-assessment-2.0",
+        "eligible_evidence_ids": [evidence["evidence_id"]],
+        "excluded_evidence_ids": [],
+        "historical_observation_ids": [],
+        "historical_milestone_ids": [],
+        "hypothesis_assessments": [
+            {
+                "hypothesis_id": "H1",
+                "state": "mixed",
+                "evidence_ids": [evidence["evidence_id"]],
+                "evidence_links": [
+                    {
+                        "evidence_id": evidence["evidence_id"],
+                        "directness": "direct",
+                        "relation": "supporting",
+                        "admissibility": "usable",
+                        "admissibility_reason": "test",
+                        "rationale": "Synthetic only.",
+                    }
+                ],
+                "review_status": "unreviewed",
+                "methodology_version": "historical-assessment-2.0",
+            }
+        ],
+        "coverage": {},
+        "source_coverage": {},
+        "limitations": [],
+        "review_status": "unreviewed",
+        "revision": 1,
+        "supersedes_id": None,
+        "correction_history": [],
+        "notes": None,
+    }
+    assert any(
+        "MIXED_REQUIRES_USABLE_COUNTERDIRECTIONS" in e for e in validate_report(report, store)
+    )
+    report["hypothesis_assessments"][0]["state"] = "early_signal"
+    assert validate_report(report, store) == []
+    report["hypothesis_assessments"][0]["evidence_links"][0]["admissibility"] = "context_only"
+    assert any("PROGRESSION_REQUIRES_USABLE_SUPPORT" in e for e in validate_report(report, store))
+
+
 def test_hypothesis_directness_link_must_match_declared_hypothesis() -> None:
     p = packet()
     p["evidence"][0]["hypothesis_evidence_links"] = [
