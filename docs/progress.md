@@ -807,3 +807,30 @@
 - 必要労働時間は計算せず、家計バスケット、地域・世帯特性、税・保険・給付、非労働所得、同一母集団の手取り時給が不足。モデル世帯未確定を維持。
 - 検証: direct `.venv/bin/pytest -q` 127 passed、`.venv/bin/ruff check pipeline tests scripts/validate_historical_indicator_catalog.py` passed。catalog checkerは60 rows（既存26・新規34）とrole enumを確認。live observation（mvp 0、WDI 9、Japan labor 7）、milestone 1、snapshot 10件のschema検証とsnapshot checkに成功。signals dry-run成功、2026-12 monthly report dry-runは`changed:false`。既存live observation 9ファイルの取得前後SHA256一致、選択済みPhase 8C-2/3R1/3R2/3の既存manifest SHA256検証、Historical packet/store・冪等性・`git diff --check`に成功。`uv run`はuv cache lockのread-only filesystemにより起動失敗したため、既存`.venv`の直接実行で代替。UI変更なしのためブラウザーテストは対象外。
 - 次段階8C-3R-4（PITと改訂統計の再評価）は未着手。JANA/userの8C-3R-3指標・データ取得レビューおよび別承認待ち。
+# 2026-12-06 — Phase 8C-3R-3C AI・ロボット・エネルギー技術観測（未レビュー）
+
+### 調査結果
+
+- 開始時HEADは`eace691fc29b737bfd65bd00ee776002321c32a5`で`origin/main`と一致し、worktreeはclean。既存live観測値、定期workflow、公開UI、仮説評価は変更していない。
+- 新しい非公開run `/home/aqua/data/abundance-observatory/historical/phase-8c3r3c/20261206T115419Z/`に3 packet（2022 PIT、2025 PIT、2026 retrospective evaluation）、隔離store、raw、取得・生成スクリプト、WDI再構築物、レビュー用集約物、ログ、SHA256SUMSを保存。全レコードは`unreviewed`。
+- 2022年のGitHub Copilot公式告知は個人向け月額USD 10・年額USD 100を明記。2023年3月のGPT-4公式告知はprompt USD 0.03/1,000 tokens、completion USD 0.06/1,000 tokensを明記。別商品・別課金単位の価格点であり、品質調整・業務完了費用・生産性系列へは接続していない。
+- IFR 2025公式HTML発表は2024年の産業用ロボット年間設置を約542,000台と報告。丸めた年間flowとして保存し、stock・密度・人間の労働削減とは区別。IFR詳細統計の有料製品は取得せず、4MB上限を超えるExecutive Summary PDFの応答は部分取得として採用しなかった。
+- IRENA 2024年報告の公式summary PDF（2,593,567 bytes、PDF signature、SHA-256確認）を取得。既存liveの8観測（2010/2024の太陽光・陸上風力・洋上風力LCOEおよび蓄電費用）を元IDのままレビューindexへ再参照し、packet/storeへ二重登録していない。LCOEは新設発電案件のglobal weighted averageで小売料金ではない。通貨基準年はUSD 2024。蓄電費用の技術・システム境界および2010値の推定方法を要レビューとする。
+- 既存METR TH1.0 132行・TH1.1 92行（revision行を含む）は既存ID参照に留め、評価日nullのためPIT能力値には使わず`retrospective_evaluation`として扱った。TH1.0/1.1は接続していない。METR Q4 2026 HTMLとlinked JSONは別source versionとして保存。公式記事はTH2を36 tasks/12 familiesと説明し、JSONは250 task-score rows中81行がTH2 labelだがmodel IDを持たないため、モデル別time-horizon値へ変換していない。
+- Phase 8C-2のCopilot限定課題研究（95人、単一JavaScript HTTP server課題）は旧Evidence IDを参照し、重複登録していない。職種全体の労働削減へ外挿しない。
+- 新規定量観測5件（Copilot価格2、GPT-4 input/output価格2、IFR設置flow1）と既存record参照を合わせたJANA indexは240行。ここに既存METR 224点、IRENA 8点、METI生産1点、Copilot研究1件、METRデータ構造メモ1件を含み、重複登録しない。H1〜H7は再評価していない。
+
+### WDI再現性・検証
+
+- WDI raw 16ファイルのみを使う新規offline rebuild scriptで256行を再構築。indicator series、地域、年、値/nullが既存packetと256/256一致し、null 37件を保持。API rawの`unit`は空欄で、単位/source version/modeは既存packet metadataを再利用したことを明示。
+- 旧WDI index 256行は保持し、private R2 index 256行を新規作成。個々の観測の`publication_date`はunknown、API `lastupdated=2026-11-11`はdataset vintage metadataとして別列に記録。`lastupdated`を統計の公表日とみなさない。
+- 新規3 packetはすべてSchema/eligibility/dry-run/import/store検証に成功。eligibleは2022/2025 PIT記録、METR 2026評価は`RETROSPECTIVE_BENCHMARK`でPIT不適格。全3件の再取込は`no_change`, writes 0でstore hash不変。
+- Phase 8C-3Bの既存5 packetを新しい隔離storeに各1回取込後、再取込は5/5 `no_change`, writes 0。隔離store検証成功、前後SHA256一致。
+- 過去runの48 SHA256SUMS、計1,106ファイルを再検証し全件成功。live observation JSONの取得前・取得後SHA256一致。今回のprivate runは最終SHA256SUMSを作成。
+- Ruff成功、pytest 127件成功、一般Observation/MVP/WDI/日本労働Schema、METR専用Schema（224件）、milestone（1件）、snapshot（10件）、signals dry-run成功。月次report dry-runは`changed:false`。`.venv`を直接使用（uv cacheはread-only制約）。Node 18かつ`frontend/node_modules`なしのためfrontend/browserは実行せず、依存導入も行っていない。
+
+### 制約・次の承認待ち
+
+- 新規source retrieval manifestの再実行時に最初のIRENA response timestamp metadataが上書きされた。原PDFは保持し、同じhashの別コピーを再取得して開始・完了時刻/Content-Type/hashを保存。元の成功responseの正確な取得時刻は復元していない。mtimeは取得時刻として使わない。
+- IFRの詳細stock/density、IFR exact unit values、ロボット作業当たり費用/労働投入、同条件AI model capability、品質調整済みタスク価格、IRENA全版seriesは取得不足。METR TH2はモデル別seriesとして取得不能。source termsがunknownの資料は非公開のままにする。
+- 公開方法論・既存データを変えず、進捗記録と汎用検証記述のみを更新。private source bodies, packet, store, reportはGit対象外。Phase 8C-3R-3Dと仮説再評価は未着手、JANA・ユーザーのレビュー/承認待ち。
