@@ -731,7 +731,7 @@
 - 2010-12-31、2015-12-31、2020-12-31、2025-12-31の4時点を独立した`point_in_time_reconstruction` runとして生成。2022-12-31 revision 2は別runのまま維持し、統合・年代間比較は行っていない。
 - 選択した最終runはそれぞれ`2010/20261206T080540.228678Z`、`2015/20261206T080256.259089Z`、`2020/20261206T080319.554558Z`、`2025/20261206T080856.816615Z`。非公開領域`/home/aqua/data/abundance-observatory/historical/phase-8c3/`にpacket、隔離store、JSON/Markdown report、evidence index、取得manifest、raw取得物、ログ、SHA256SUMSを保存。全recordは`unreviewed`で、本番store・公開サイトには取り込んでいない。
 - 4時点合計でsource 23件、evidence 26件（eligible 24、uncertain 1、ineligible 1）、定量レコード11件、milestone candidate 7件。直接HTTP取得は23 URL中19成功。これは限定検索の取得状況であり、進展度・領域カバレッジの十分性を表さない。
-- 2010のILO Social Security Reportは正確な公表日を確認できなかったため、暫定的に付けていた日付を訂正した別runで`uncertain`とした。旧runは保持し、選択runから除外。2025年JILPT速報値も公式ページを再確認し、実質賃金のデフレーター別値（除帰属家賃CPI -0.7%、総合CPI -0.4%、契約現金給与を除帰属家賃CPIで実質化 -0.8%）へ訂正した独立runを作成。誤記を含む旧runは保持し、選択runから除外。
+- 2010のILO Social Security Reportは正確な公表日を確認できなかったため、暫定的に付けていた日付を訂正した別runで`uncertain`とした。旧runは保持し、選択runから除外。2025年JILPT速報値も公式ページを再確認し、実質賃金のデフレーター区分を原資料に合わせた独立runを作成。具体的な未レビュー値は非公開review packet内に限定し、誤記を含む旧runは保持して選択runから除外。
 - 最終選択run内に未レビューreport revision 2を追記し、波及9段階をEvidence IDと観測範囲に結び付けた。初期Markdownの単純な領域ベース割当は実証のない段階を限定的証拠と読ませるため、旧版を残してsupersedeした。各report-r2はHistorical CLIのreport/store参照検証に成功。
 - 2015 IRENA PDFはHTTP 502、2025 IRENA PDFは12 MiB上限で取得を停止、OECD 2025ページはHTTP 403。これらの根拠は取得・内容確認上の制約を保持し、ダウンロード済み原資料と同等に扱わない。2015 IFR 2015年導入数は2016年公表のためPIT不適格として除外。
 - 10正式領域は全て対象としたが、各runで実証できた領域は限定的。知的労働・エネルギーの間接的兆候を除き、H1〜H7は主に`insufficient_evidence`。2022 revision 2の評価を転用せず、正式live評価も変更していない。基本生活維持労働時間は整合した家計basket・税給付後所得・同一母集団の労働時間がないため算出不可。
