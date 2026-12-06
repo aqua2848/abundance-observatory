@@ -581,3 +581,27 @@
 
 - README、運用ベースライン、operator guideにv1.0の状態、最終run、正式clone、残課題、次回予定を反映。Phase 8や新規機能には着手していない。
 - 文書commit `0b901dffb816728728ed8cb3456c8d7563252936`のCI run [47489122282](https://github.com/aqua2848/abundance-observatory/actions/runs/47489122282)、Pages deploy run [47489122416](https://github.com/aqua2848/abundance-observatory/actions/runs/47489122416)、実サイトのPlaywright run [47489175931](https://github.com/aqua2848/abundance-observatory/actions/runs/47489175931)はいずれもsuccess。browser workflowはNode 24、依存install、Chromium、E2E、Artifact保存まで成功した。ローカル環境ではNode 18のためNode品質コマンドを実行せず、GitHub-hosted CIを確認した。
+
+## 2026-12-06 — Phase 8A Historical Backfill 方法論・情報源調査
+
+### 範囲と既存運用
+
+- Phase 8Aのみ実施。正式作業clone `/home/aqua/work/abundance-observatory-main` は開始時点で`HEAD == origin/main == f4dd2f3cce1152320573b356abe8d2e31ffe4c83`、clean。旧共有checkoutは読み取り専用のままとし、変更していない。
+- 既存26指標、10観測領域、T/E/S、H1〜H7、観測・revision/snapshot・signal・仮説評価・月次reportと方法論を監査。過去データ用namespace/schema、as-of eligibility、観測モードは未実装。現行観測・snapshot・reportは変更せず、collector、workflow、公開dataも変更していない。
+- 実装案は現行v1.0のdata pathから分離し、過去情報を既存のリアルタイム系列/ATIへ混在させない方針。Phase 8B以降は未着手であり、本記録後も別途承認が必要。
+
+### 調査成果と制約
+
+- `docs/historical-backfill-methodology.md`、`docs/historical-source-audit.md`、`docs/historical-backfill-pilot-evidence.md`、`docs/historical-backfill-plan.md`を作成。過去基準日と出来事日・統計対象期間・初回公表・版公開・利用可能・今回取得・再構成日時を分離し、PIT、改訂済み過去分析、後年評価を別modeとする案を記録した。
+- 既存26 indicatorごとの過去範囲・頻度・改訂/vintage・配布条件・比較性・分類を棚卸し。WDI、Giniなど現行APIが返す長期系列は過去vintageと同一ではなく主にC。METRの後年benchmarkはD。CPI/MHLWの当時公表資料が固定できるpointはPIT候補だが、現行接続系列やbenchmark改訂値を当時既知値に代用しない。AI価格、IFRロボット詳細などは過去版/条件の確証に制約がある。
+- 公式sourceの少量ライブ取得をローカルから試行したが、World Bank API、ILOSTAT、METR GitHubいずれもHTTP前にローカル実行環境のDNS名前解決で失敗。これは上流サービス障害ではない。接続済みの情報調査で公式HTML/PDF・規約ページを限定閲覧したが、raw API/CSVの直接取得、ファイルbyte確認、再配布用fixture作成はしていない。公開データをrepositoryへコピーしていない。
+- 5基準日（2010/2015/2020/2022/2025年末）について技術、経済・社会、制約/反証を含む公式資料候補を限定調査。PIT確定資料として登録せず、各候補のpublication granularity、版固定、当時の利用可能性の未確認点を記録した。正式milestone、historical observation、仮説評価は作成していない。
+- 当時資料のデジタル保存状況、英語/大規模機関の偏り、生存者バイアス、後年のLLM内部知識、source editionの欠落を主要リスクとして整理。JANA等からの入力はclaimごとにsource/version/date、counterevidence、mode、eligibility根拠等を含む構造化evidence packetが必要との案。
+- 2010年までの遡及は一部macro/statistical/energy領域なら可能性があるが、全26指標の当時vintageや全領域の同密度再現は現実的でない。5時点pilotは手法/レビュー工数を検証する価値がある。39時点はreport shellsとしては可能でも、証拠密度の均一性や等間隔seriesを意味せず、pilot評価後に対象範囲を再判断する。
+- 基本生活維持労働時間の過去算出は、家計basket・世帯構成・地域・税/給付後所得・実労働時間の母集団と期間を揃えられる証拠が未確認のため、算出不可を維持する。
+
+### 検証・判断
+
+- 調査資料は設計文書のみ。v1.0の定期運用、data、workflow、Pagesを変更しない。5時点のサンプルは方法論確認用であり、公式評価ではない。
+- 文書の最終差分と`git diff --check`を確認後、承認範囲内で文書のみcommit/pushし、既存CI結果を確認する。ローカルNode 18の環境変更やGitHub CLI認証再設定は行わない。
+- **Phase 8A判定:** 方法論・調査・計画の成果を提示。5時点のPIT適格性を確定したものではない。Phase 8Bへは自動移行せず、ユーザー承認待ち。

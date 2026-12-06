@@ -1,0 +1,114 @@
+# Historical Backfill 実装計画案（Phase 8A成果）
+
+**状態:** 提案。Phase 8B〜8Gは未承認・未着手。  
+**目的:** v1.0の定期collector、観測・signal・hypothesis・monthly reportを壊さず、履歴再構成を隔離・再現・レビュー可能にする。
+
+## 1. 設計原則と保存分離
+
+- 既存`data/observations/`, `data/snapshots/`, `data/signals/`, `data/hypothesis_assessments/`, `data/reports/YYYY-MM.json`は変更・上書きしない。
+- 新しいnamespace案: `data/historical/observations/`, `data/historical/milestones/`, `data/historical/reports/YYYY-MM-DD.json`, `data/historical/snapshots/`; `schemas/historical-*.schema.json`; `config/historical-sources.json`。現行のindicator IDを再利用しても、recordは別namespace/schema/modeを必須化。
+- Historical pipelineは初期はローカル/CI validation + artifact、レビュー済みの明示的公開後にのみPagesへ同期。自動collectorや定期workflowの権限・cronをPhase 8Bで変更しない。
+- `point_in_time_reconstruction`, `retrospective_revised`, `retrospective_evaluation`, `contemporaneous`は必須enum。mode omission、unknown temporal eligibility、未レビューをUIで隠さない。
+- `as_of_date`のほか `cutoff_timezone`, `as_of_cutoff_at`を記録。各source dateはprecision (`timestamp|date|month|year|unknown`)を保持。retrieved timeはUTC、never rewritten.
+- PITと改訂seriesが同じ対象指標/期間でも別record。edition/revisionごとにimmutable ID/hashを付与する。
+
+## 2. データモデル案
+
+### Historical observation
+
+既存Observation schemaを参照しつつ別schemaとして、最低限:
+
+`historical_observation_id`, `indicator_id`, `region`, `observation_period`, `value`, `unit`, `definition_version`, `as_of_date`, `as_of_cutoff_at`, `cutoff_timezone`, `first_published_at`, `source_version_published_at`, `available_at`, `date_precision`, `retrieved_at`, `reconstructed_at`, `observation_mode`, `vintage`, `source_id`, `source_url`, `archived_url`, `source_version`, `source_content_hash`, `methodology_version`, `verification_status`, `review_status`, `evidence_strength`, `comparability_status`, `temporal_eligibility`, `uncertainty`, `limitations`, `revision`, `correction_history`, `notes`.
+
+`value`はnull可、ゼロ代用禁止。訂正はappend-only event。As-of dateと観測対象period endを別フィールドにする。
+
+### Historical milestone
+
+既存milestone recordを拡張する場合も別schema/namespace。`event_date`, `first_published_at`, `available_at`, `as_of_date`, `reconstructed_at`, `title`, `independent_summary`, `region`, `domain`, `related_hypotheses`, `evidence_relation`, `maturity`, `contemporaneous_importance`, `retrospective_importance`, `evidence_strength`, `source_references[]`, `observation_mode`, `temporal_eligibility`, `counterevidence`, `limitations`, `review_status`, `revision`, `correction_history`を持つ。当時importanceはPIT evidenceのみ、retrospective importanceは分離。
+
+### Historical report/snapshot
+
+既存`MonthlyReport`を変更しない。`historical_report_id`, `as_of_date`, `period_start/end`, `reconstructed_at`, `report_type`, `observation_mode`, `methodology_version`, `observation_snapshot_id`, `eligible_observation_ids`, `eligible_milestone_ids`, `excluded_evidence_ids`と除外理由、hypothesis assessment status/reasons、domain coverage、source coverage、search log、data quality, limitations, review state, revision/correction historyを保存。PIT/retrospective mode混載はreport validatorで禁止または明確な別section referenceに限定。
+
+## 3. 時間的適格性・検証ルール
+
+1. `available_at <= as_of_cutoff_at`かつdate precision・version evidenceがあり、source hash/citationがある時だけPIT eligible。
+2. `first_published_at > cutoff`、またはsource versionがcutoff後ならPITからexclude。観測対象年が古いことは例外にしない。
+3. 公表日不明は`unverified_date`、境界日でdate-onlyは`ambiguous_cutoff`へ隔離。
+4. 現在取得された旧統計はretrieved dateを今日として受け入れるがmode=C/Dとvintageを強制。現行値のPIT昇格は禁止。
+5. 後年benchmark evaluationはモデルのrelease dateとevaluation/publication dateを別にし、mode=D。
+6. 後日更新されたページ本文は過去版を確認できなければ不適格。
+7. まとめ記事/LLM要約にcutoff後情報がある場合、source単位のclaim linkがない要約をPITから除外。
+8. `annualized rate`や速度を計算する前に期間長、母集団、定義、unit/base、改訂、季節性、最低観測点をvalidate。
+9. 欠損/不適格を0や停滞とみなさない。report coverageと調査不能理由を出す。
+10. 検査の全判定とレビュー者/日時を履歴保存。Rule versionをrecord。
+
+## 4. 過去reportの標準構成
+
+1) as-of/cutoff/timezone/reconstructed date/mode/version  2) Executive summary（確認済みfactsのみ）  3) cutoff内の新規イベント  4) cutoffまでの累積状態  5) 技術・経済・社会の別section  6) 停滞/反証/負の影響  7) H1–H7の未レビュー評価またはinsufficient  8) 10領域coverageと未観測理由  9) source coverage/search log/bias  10) bottleneck candidates/evidence/counterevidence  11) 当時の情報だけで条件付けたscenario（後年結果を一切参照しない）  12) quant series valuesとvintage  13) milestonesとcontemporaneous/retrospective importanceの分離  14) excluded-after-cutoff evidence  15) data quality/comparability  16) references/review status.
+
+初期Report typeは`historical_draft` / `historical_reviewed`等を現行`baseline|preliminary|monthly_final`と区別する。
+
+## 5. 長期分析
+
+- Raw seriesはnative frequencyを保持。異なる間隔のレポート39件を等間隔のdata pointとして扱わない。
+- Annualized rate計算はperiod durationから行い、単純にevent count ÷ report countを用いない。
+- 年次/半年/四半期/月次の比較では、共通重複期間にresampleするか、対象期間ごとのexposure/coverageを表示。補間はしない。
+- acceleration/deceleration/change-pointには同一definition/vintage、最低観測数、sensitivity analysis、multiple testing注意が必要。閾値は別methodology version。
+- technology-to-social-returnは段階別日付と別指標のタイムラグとして記述し、因果証明としない。異地域・期間・母集団seriesを並列表示して直接差分を取らない。
+- H1–H7 trendは同一methodology/evidence thresholdで比較可の時だけ。coverage増は観測方法の変化として分離。
+- 必要生活労働時間はモデル世帯/生活basket/可処分労働所得/時間の母集団整合なしに算出しない。現時点では歴史series算出不可が第一仮説。
+
+## 6. Phase 8B〜8G計画と受入条件
+
+工数は概算person-daysで、データ取得・レビュー時間は別。8C以降の工数はpilotで更新する。
+
+| phase | scope / dependency | deliverables | acceptance gate | rough effort / risk |
+|---|---|---|---|---|
+| 8B Data model/validator | 今回methodology承認後 | historical schemas, isolated storage, eligibility validator, source/version manifest, unit tests, no-production-mutation proof | date leakage cases、mode separation、append-only revisions、existing CI/collector unchanged、no draft data in Pages | 4–7日。risk: schema/legacy mix-up; namespace separation |
+| 8C Five-date pilot | 8B accepted | 5 as-of evidence packs/reports; stratified indicator subset; dated source archive links; both supporting and negative evidence | each fact linked to eligible source version; unknown dates excluded; independent human review; no formal milestones/hypotheses | 5–10日＋research; 2010 vintage gaps, source acquisition burden |
+| 8D Quality evaluation | 8C | leakage audit, source/domain/region/language coverage, reviewer agreement, exclusion/error log, methodology v0.2 proposal | blind reviewer can reproduce eligibility; all post-cutoff/uncertain cases fail closed; lessons documented | 3–6日; retrospective selection bias and low inter-reviewer agreement |
+| 8E Expand to 39 periods | 8D accepted and explicit approval | period matrix, prioritized feasible series, eligible/retrospective records separated, coverage gaps | no lost candidates; repeatable QC; 39 report shells only if evidence sufficient; no interpolation | 8–20+日 software/data, qualitative research additional; completeness may be infeasible |
+| 8F Long-series analysis/UI | 8E selected dataset accepted | Historical Observatory route, mode/vintage filters, comparisons, trend limits, references and coverage chart | browser breakpoints; no mixing with realtime; no unreviewed official assessment; explain irregular sampling | 5–9日; UI false comparability risk |
+| 8G Operations/acceptance | 8F | source refresh/update policy, reviewed release workflow, docs/operator guide, acceptance report | v1.0 schedules unchanged; repeatability, provenance, restoration/no-loss, review approval; close gate | 3–5日; ongoing manual research costs |
+
+### Phase dependency diagram
+
+```mermaid
+flowchart LR
+  A[8A approved method/source audit] --> B[8B isolated schema + validator]
+  B --> C[8C five-date pilot]
+  C --> D[8D quality/leakage review]
+  D --> E[8E expand to 39 periods]
+  E --> F[8F Historical Observatory UI]
+  F --> G[8G operations and acceptance]
+```
+
+## 7. 39時点構成の妥当性
+
+算術上は10 + 6 + 12 + 11 = 39時点で範囲をカバーする。ただし期間間隔が不等で、2026年は11月まで、対象資料の公表遅延も異なる。39個を等間隔のtrend samplesとみなすのは不適切。2010–19 annual、2020–22 semiannual、2023–25 quarterly、2026 monthlyというreport shellsは運用上あり得るが、evidence densityのない時点を空想で埋めるのではなく`insufficient evidence`にする。
+
+推奨: 8Cでまず5つの候補日の小さな共通指標subset（CPI/労働/WDI/energy costsのうちvintage根拠が取れるもの）と2–3領域の資料調査を試す。8Dで再現性・review時間・source availabilityを測り、39件をそのまま拡張するか、期間数/深さを調整するかを改めて判断する。9点/39点への減数は今回決定しない。
+
+## 8. Phase 8F dashboard案
+
+`Historical Observatory`を別routeに追加。Headerで`PIT reconstruction` / `retrospective revised` / `retrospective evaluation`を常時区別。対象日選択・period coverage・signal/episode chronology・H1–H7の未レビュー推移・T/E/S descriptive panels・10-domain coverage・source version/first publication/availability/retrieval dates・excluded future evidence・change/revision logを提供。
+
+実時間dashboardとのdataset/APIを分離。DEMO dataもhistorical recordへ混入しない。未レビューhistorical assessmentはdraft/badge付き、公式仮説評価やATIへつながらない。時間軸でreport intervalsが不均一なことを視覚化し、期間別report event countを速度の代用にしない。
+
+## 9. Review運用
+
+自動収集候補からsource/version evidence packetを生成し、eligibility validatorで初期判定。Codex/JANAがresearch assistantとして候補検索・矛盾・引用元対応を支援する場合も、人が各factのsource page/version/dateを確定する。承認PRまたは明示的review event後にのみ`historical_reviewed`表示。Issue作成・未承認milestone登録はPhase 8A/次phase scope外。記事本文をarchiveしない。
+
+## 10. Phase 8Aで未確定の判断
+
+- cutoff timezone default（推奨: report-scope timezoneを必須、globalはUTC）
+- どの定量指標を8Cの最小共通subsetとするか
+- IRENA/IFR source reuseをどこまで転載可能とするか
+- point-in-time dated documentsを恒久source archiveとしてどう参照するか（link/hash metadata vs. external archive）
+- research packetsにLLM/JANA outputを含める際の保存/attribution policy
+- 39報の調査人時・review staffingの現実的範囲
+
+## 11. 受入条件一覧
+
+Phase 8B onward starts only after separate user approval. 8B requires isolated schemas and leakage validator, zero mutation of live observations/reports/workflows, append-only history, mode/vintage distinction, plus tests for future-published values, revised values, date-only ambiguity, later AI benchmark, revised web page, archived version, separate retrieval date, malformed source and no-data-loss. 8C must keep draft results out of official milestone/hypothesis/ATI outputs. Each later phase has the gates in the table above and requires separate review before the next phase.
