@@ -732,6 +732,7 @@
 - 選択した最終runはそれぞれ`2010/20261206T080540.228678Z`、`2015/20261206T080256.259089Z`、`2020/20261206T080319.554558Z`、`2025/20261206T080856.816615Z`。非公開領域`/home/aqua/data/abundance-observatory/historical/phase-8c3/`にpacket、隔離store、JSON/Markdown report、evidence index、取得manifest、raw取得物、ログ、SHA256SUMSを保存。全recordは`unreviewed`で、本番store・公開サイトには取り込んでいない。
 - 4時点合計でsource 23件、evidence 26件（eligible 24、uncertain 1、ineligible 1）、定量レコード11件、milestone candidate 7件。直接HTTP取得は23 URL中19成功。これは限定検索の取得状況であり、進展度・領域カバレッジの十分性を表さない。
 - 2010のILO Social Security Reportは正確な公表日を確認できなかったため、暫定的に付けていた日付を訂正した別runで`uncertain`とした。旧runは保持し、選択runから除外。2025年JILPT速報値も公式ページを再確認し、実質賃金のデフレーター別値（除帰属家賃CPI -0.7%、総合CPI -0.4%、契約現金給与を除帰属家賃CPIで実質化 -0.8%）へ訂正した独立runを作成。誤記を含む旧runは保持し、選択runから除外。
+- 最終選択run内に未レビューreport revision 2を追記し、波及9段階をEvidence IDと観測範囲に結び付けた。初期Markdownの単純な領域ベース割当は実証のない段階を限定的証拠と読ませるため、旧版を残してsupersedeした。各report-r2はHistorical CLIのreport/store参照検証に成功。
 - 2015 IRENA PDFはHTTP 502、2025 IRENA PDFは12 MiB上限で取得を停止、OECD 2025ページはHTTP 403。これらの根拠は取得・内容確認上の制約を保持し、ダウンロード済み原資料と同等に扱わない。2015 IFR 2015年導入数は2016年公表のためPIT不適格として除外。
 - 10正式領域は全て対象としたが、各runで実証できた領域は限定的。知的労働・エネルギーの間接的兆候を除き、H1〜H7は主に`insufficient_evidence`。2022 revision 2の評価を転用せず、正式live評価も変更していない。基本生活維持労働時間は整合した家計basket・税給付後所得・同一母集団の労働時間がないため算出不可。
 
@@ -740,5 +741,5 @@
 - 4選択runすべてでpacket / eligibility / isolated store / report Schema検証、同一packet再取込no-op、run SHA256SUMS検証を確認。2022-12-31 revision 2のpacket/store/reportも引き続きvalid。live観測・collector・workflow・公開画面への書込みなし。
 - Ruff、122 pytest、live observation schema、milestone schema、snapshot schemaの検証に成功。`uv run`はsandboxから`~/.cache/uv`へ一時書込みできず失敗したため、既存`.venv`の直接実行へ切替。Frontend testはrepo rootにpackage.jsonがなく実行不能、`frontend/node_modules`もなく依存導入は行っていない。コード/UI変更なしのためPages deployなし。Node 18を確認したが変更なし。
 - 失敗した試行runは8件を非公開領域に保持。正常完了run以外を選択報告に含めない。正確な検索クエリの機械記録と検索範囲は不十分で、英語・国際機関・公開webページに偏りがある。eligibleは時間的適格性だけを示し、主張の正確性を承認しない。
-- JANA用集約物：`jana-review-phase-8c3.md`、`phase-8c3-evidence-index.csv`（43行、仮説link単位）、`phase-8c3-run-summary.json`。全て同じ非公開historical領域に保存し、集約ファイルSHA256SUMSを作成。Phase 8C-3のraw資料・packet・reportを公開Gitへ登録していない。
+- JANA用集約物：`jana-review-phase-8c3.md`（各時点の波及9段階を追加）、`phase-8c3-evidence-index.csv`（43行、仮説link単位）、`phase-8c3-run-summary.json`（report revision 2を選択）。全て同じ非公開historical領域に保存し、集約ファイルSHA256SUMSを作成。Phase 8C-3のraw資料・packet・reportを公開Gitへ登録していない。
 - Phase 8C-3に伴うliveコード・データ・workflowの変更なし。公開用の進捗記録のみを更新。Phase 8C-4は未着手。JANA・ユーザーのレビュー待ち。
