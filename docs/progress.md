@@ -720,6 +720,6 @@
 ### 検証・未完了
 
 - 既存packet・新revisionのSchema検証、Historical CLI packet/store/report検証、冪等性、Ruff、**122 pytest**が成功。再検証時のimportは`no_change`, `writes=0`。PIT適格性とレビュー状態の差分なし。
-- コード/schema/方法論/test/progress変更はあり。live観測データ、公開画面、collector、定期workflow、本番historical storeは変更していない。CI/pushは本Phase完了時に実施予定。公開historical結果は登録・公開しない。
+- コード/schema/方法論/test/progress変更はあり。live観測データ、公開画面、collector、定期workflow、本番historical storeは変更していない。commit `79528aeff19525a8d0b953cf5ceb952d9c545db2`をpushし、CI run [47624148033](https://github.com/aqua2848/abundance-observatory/actions/runs/47624148033)のpipeline/frontend両job成功、Pages run [47624147990](https://github.com/aqua2848/abundance-observatory/actions/runs/47624147990)のbuild/deploy成功を確認。Pages runには既存`upload-artifact`のNode.js 20非推奨警告あり。公開historical結果は登録・公開しない。
 - ChatGPT当時版は確定できない。IRENA本体PDFは直接取得できず、公式publication entryとPDF検索可能箇所に依存。H1・H3も広い社会仮説の成立を意味しない。全結果はJANA/人間レビュー待ち。
 - **Phase 8C-3には着手しない。レビューと別途承認待ち。**
