@@ -2,11 +2,17 @@
 
 ## 正式な作業環境
 
-リポジトリの正式なローカル作業cloneは`/home/aqua/work/abundance-observatory-main`です。remoteは`https://github.com/aqua2848/abundance-observatory.git`、branchは`main`です。旧共有checkout`/home/aqua/work/abundance-observatory`には未コミット変更が残っているため、そのまま保持し、同期・移行・削除をしないでください。作業前に正式cloneで`git status`を確認し、`git pull --ff-only`で同期します。
+唯一の正式なローカル作業cloneは`/home/aqua/work/abundance-observatory`です。remoteは`https://github.com/aqua2848/abundance-observatory.git`、branchは`main`です。以前のcloneは`/home/aqua/backups/abundance-observatory-legacy-20261206/abundance-observatory`へ退避し、変更・履歴を保持しています。作業前に正式cloneで`git status`を確認し、必要なら`git pull --ff-only`で同期します。退避cloneを編集・統合・削除しないでください。
 
 ローカル確認にはNode.js 24 LTS、Python 3.12+、uvが必要です。確認時のローカルNodeは18.19.1で要件外でした。Nodeの変更は行っていません。Actions runnerではNode 24を使用しています。ローカルNode変更やGitHub CLI認証の再設定が必要な場合は、ユーザーの承認後に行います。GitHub CLIの保存認証は現時点で無効です。
 
 この手順書は通常確認を月30分程度に収めることを目標にする。ここでいう通常確認はダッシュボード、Actionsの結果、週次digestの確認を指す。手動指標の公式値が更新され、調査・記録が必要になった月は追加作業が発生する。現状は手動指標が12項目あり、すべての情報源を毎月詳しく確認する運用は30分を超えるため、期限台帳に従って対象を絞る。
+
+## 非公開の調査成果物
+
+歴史的バックフィルの原資料、HTTPヘッダー、Evidence packet、検証store、生成スクリプト、検証ログは、公開リポジトリとは別の`~/data/abundance-observatory/`に保管する。資料の公開可否と、再検証用にローカル保存する必要性は別々に判断する。再配布条件が未確認または限定的な資料はGitへ追加しない。
+
+Phase 8C-1の再実行成果物は`~/data/abundance-observatory/historical/phase-8c1/20261206T061228Z/`に保存した。セッション終了前に通常WSL2ターミナルからファイルが見えること、ディレクトリ権限が`700`であること、`SHA256SUMS`が通ることを確認する。再取得は元成果物の復元ではなく、新しい資料版・取得時刻として記録する。
 
 ## 1. ダッシュボード
 

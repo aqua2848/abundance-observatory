@@ -50,3 +50,27 @@ Codex sandbox内のDNS解決は失敗したが、承認された拡張実行で�
 調査した公式情報源7件、うち本文・ファイル取得または内容確認6件、API取得失敗1件。資料版7件、PIT候補の当時版claim 8件、後年改訂claim 3件、後年評価claim 1件。packetにはsource 7、source version 7、evidence 13、定量レコード12。数値は作業量であって進展スコアではない。
 
 実取得を含む作業時間は概算約2〜3時間。版の公表日と統計定義の確認、根拠箇所の照合に人手が必要だった。HTTP取得・hash・schema検証・eligibility判定・store冪等性は自動化できる。claimの正確さ、版が当時利用可能だったこと、比較可能性、利用条件の最終判断は人間レビューを要する。これを39時点へ単純外挿しない。
+
+## Maintenance 01 再実行記録（2026-12-06）
+
+前回の一時保存先が通常WSL2・承認付きCodex実行の双方で見つからず、前回のpacket/storeそのものは復元できなかった。以下は**新しい取得・検証run**であり、前回の生成物の復元ではない。通常WSL2から参照できる非公開領域`~/data/abundance-observatory/historical/phase-8c1/20261206T061228Z/`に保存し、原資料・HTTP header・生成スクリプト・packet・store・ログ・manifestを分離した。directoryは700、各ファイルは600で、公開Gitには含めない。
+
+| 資料 | 今回の取得結果 | 時点・利用モード | SHA-256先頭 |
+|---|---|---|---|
+| CPI 2022年11月PDF | HTTP 200、334,980 B。前回記録hashと一致 | 2022-12-23公表、PIT候補 | `7ac033b1…48a90bc` |
+| CPI 2022年12月PDF | HTTP 200、357,847 B | 2023-01-20公表、2022-12-31 cutoff後 | `a3875bee…daf618b4` |
+| CPI 2025基準長期時系列CSV（e-Stat table 000040482945） | HTTP 200、2,160,972 B。前回hashと一致。CP932でstrict decode可、BOMなし。HTTP charset表示はUTF-8だったため、headerと実デコード結果の不一致も記録 | e-Statは2026-11-20更新。2022-11 92.8、2022-12 93.0（2025=100）。`retrospective_revised`のみ | `008a01c5…0b919ca17b` |
+| CPI 2025年1月以降CSV | HTTP 200、173,489 B | 現行月次系列。2022年の値を含む長期系列ではない | `8246d99a…407a0327` |
+| MHLW 2022年10月速報PDF | HTTP 200、1,307,646 B。前回hashと一致 | 2022-12-06公表、PIT候補 | `56cb118e…97f6ac50` |
+| MHLW 2022年確報年報PDF | HTTP 200、1,127,012 B。前回hashと一致 | 2023-02-24公表、PIT cutoff後 | `afb36f04…40bcecb` |
+| METR TH1.0 YAML | HTTP 200、14,328 B。前回hashと一致 | davinci_002、GPT-2、GPT-3.5-turbo-instruct等の公開日は記録されるが評価日は記載なし。後年評価として別系列 | `f15fd2f1…525df66` |
+| World Bank Gini API | DNS/TLS後に読取timeout（30秒と45秒）、有効なGini JSONなし | Gini数値を作成・登録せず | — |
+| World Bank APIの接続確認 | HTTP 200、306 BのJSON。schema形状は有効だが返された最新行は2025、value=null | API接続確認のみ。観測値としては登録せず | run manifestに記録 |
+| World Bank 2022年life expectancy要求 | DNS/TLS後HTTP 502、54,076 BのCloudflare interstitial。World Bank JSONではない | 取得失敗として隔離 | run manifestに記録 |
+| IRENA 2021費用報告PDF | HEAD HTTP 200、Content-Length 45,673,553 B。5 MB取得上限を超えるため本文取得を中止。公式landing pageはHTTP 403 | 本文・LCOE値は今回再確認せず、観測値を追加しない | headerのみ保全 |
+
+CPI・MHLW PDFの値は、今回ダウンロードしたバイト列が前回記録のhashと一致したため、前回の抽出記録から引き継いだ。ローカルにPDFテキスト抽出器がなく、**今回PDF本文を再抽出した結果ではない**。したがって独立した再検証ではない。CPI当時版は103.9（2020=100）、前年比+3.8%、生鮮食品を除く総合の前年比+3.7%。MHLW速報は実質賃金前年比-2.6%、総実労働137.2h、所定内126.8h、所定外10.4h。すべて未レビューである。
+
+2025基準の遡及・接続指数は2020基準の当時値と水準を直接比較しない。総務省は接続指数の変化率を接続後の指数から再計算せず、各基準の公表変化率を用いると説明している（[2025年基準改定](https://www.stat.go.jp/data/cpi/2025/sokyu.html)、[e-Stat長期時系列CSV](https://www.e-stat.go.jp/stat-search/file-download?fileKind=1&statInfId=000040482945)）。統計局の利用案内は出典表示を伴う公的データ利用を案内する（[利用案内](https://www.stat.go.jp/info/riyou.html)）。MHLW個別PDFとMETR YAMLの再配布条件は確定していないため、本文・生データは公開しない。World Bank APIから有効なGiniレコードを得られていないため、データ利用条件の評価対象となる観測値はない。
+
+新packetはsources 6 / source versions 6 / evidence 9 / quantitative observations 15 / milestone candidates 0。取得した事実、解釈、cutoff後資料、改訂統計、後年評価を分離した。前回のsources 7 / versions 7 / evidence 13 / observations 12とは調査対象と構成が異なり、今回分を前回成果物の復元・同一再生成とはみなさない。

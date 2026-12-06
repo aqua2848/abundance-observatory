@@ -1,6 +1,6 @@
 # Historical Backfill 実装計画案（Phase 8A成果）
 
-**状態:** Phase 8B実装・CI検証完了。8C〜8Gは未承認・未着手。
+**状態:** Phase 8B実装・CI検証完了。Phase 8C-1は初回runとMaintenance 01再実行を完了。Phase 8C-2以降は個別承認待ち。
 **目的:** v1.0の定期collector、観測・signal・hypothesis・monthly reportを壊さず、履歴再構成を隔離・再現・レビュー可能にする。
 
 ## 1. 設計原則と保存分離
@@ -136,6 +136,9 @@ Phase 8B onward starts only after separate user approval. 8B requires isolated s
 - World Bank Gini APIはHTTP 502 interstitialでJSON取得に失敗。値を記録せず、取得不能を保持。
 - 実資料packetはsources 7 / versions 7 / evidence 13 / quantitative observations 12。validatorはeligible 16 / ineligible 9 / uncertain 0（evidenceと観測値の合計）を再計算。全て未レビュー。
 - packet/storeは`/tmp/abundance-historical-8c1/`にのみ保存。本番historical store、realtime観測、workflowには変更なし。明示的な一時storeへimport後validate-store成功。同じpacket再importは`no_change`, writes 0。既存realtime observationsのSHA-256一覧は前後一致。
+- 一時領域の成果物は後続セッションで所在を確認できなかった。Maintenance 01で資料を再取得し、別runとして`~/data/abundance-observatory/historical/phase-8c1/20261206T061228Z/`へ永続化した。今回のpacket/storeは初回runの復元・同一再生成ではない。旧hashは、再取得できた複数の原資料が偶然同一bytesだった範囲のみ比較可能。
+- 再実行packetはsources 6 / versions 6 / evidence 9 / quantitative observations 15。eligibilityはeligible 9 / ineligible 15 / uncertain 0。World Bank Giniは取得できず、IRENAの45.7 MB PDFは上限により本文取得を中止。MHLW/CPI PDFの抽出値は前回hashと一致した資料に限り前回の抽出ノートから引用し、fresh PDF extractionとは扱わない。
+- `SHA256SUMS`、source-copy hash check、schema/eligibility、隔離store no-op再取込、realtime observation不変性を確認。未レビュー状態を維持し、正式評価・ATI・公開データには接続していない。
 - 2025基準接続CPIの取得時点は2026-11-20更新のCSV。2022年11月の当時値103.9（2020=100）と現行接続値92.8（2025=100）は単純比較できない。後年の接続指数を当時公表値や改訂差と扱わない。
 - WDI、METR再配布条件、IRENA全PDF/正確なlocator、MHLW個別ファイルの再配布条件に未確認事項が残る。詳細を推測で埋めず、8C-2受入前にレビューする。
 

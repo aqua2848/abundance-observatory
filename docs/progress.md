@@ -1,5 +1,35 @@
 # 作業進捗
 
+## 2026-12-06 — Maintenance 01完了・Phase 8C-1再取得パイロット
+
+### 作業環境とネットワーク
+
+- 正式cloneは`/home/aqua/work/abundance-observatory`。HEADと`origin/main`は`aca64c127c16eff79d760422a358ce72fc8d390d`で一致、origin URLは`https://github.com/aqua2848/abundance-observatory.git`、作業ツリーは検証開始時clean。旧パス`abundance-observatory-main`は不在。
+- 旧cloneは`~/backups/abundance-observatory-legacy-20261206/abundance-observatory`に保全。HEAD `41be1d949ad80db978ae76ec4df3ff35263f93af`、tracked変更23、untracked 18、mainのみ、stashなし、origin/mainより53 commit behind。旧cloneには変更を加えていない。
+- 通常sandboxでPyPI/GitHub/World BankのDNSが解決し、PyPI/GitHubはHTTPS HTTP 200。World Bank APIもHTTP 200・正しいJSON envelopeを返す要求を確認。ただし最新行は2025年でvalue=null。ネットワーク設定変更なし。Gini APIはTLS後read timeout、別要求はHTTP 502 Cloudflare interstitialとなり、API障害とsandbox DNS問題は区別して記録。
+
+### Python環境・回帰確認
+
+- Python 3.12.3、uv 0.13.7。`uv sync`の初回は既定cacheがread-onlyで失敗したため、`UV_CACHE_DIR=/tmp/abundance-uv-cache uv sync --locked --extra dev`で既存`uv.lock`から環境を再構築。lockfile hash不変。旧cloneの`.venv`は流用せず、Node.jsや認証設定は変更していない。
+- Ruff成功、pytest 118 passed。signals dry-run、2026-12 monthly report dry-run、mvp/WDI observation schema、existing CLI、milestone schema、snapshot generation/check、Historical `validate-packet`/`check-eligibility`/`import-packet --dry-run`が成功。snapshotは既存記録を検出して追加なし。
+- `data/observations/`の9ファイルは検証前後のSHA-256が一致。realtime observation、snapshot、collector、定期workflowは変更していない。
+
+### Phase 8C-1実資料の新規取得run
+
+- 前回`/tmp/abundance-historical-8c1/`の実資料・packet・storeは後続セッションから所在確認できず、完全復元できなかった。今回の成果は新しい取得runであり、前回packet/storeの復元ではない。
+- 今回取得したCPI Nov/Dec PDF、MHLW Oct速報・年報PDF、METR YAMLのうち、複数のファイルhashは前回記録と一致。CPI 2025基準長期seriesをe-Statから再取得し、2022-11 92.8、2022-12 93.0（2025=100）を確認。これは後年改訂seriesとして分離。
+- CPI/MHLW PDFはfresh text extractionできず、byte-identicalなファイルに限り前回の抽出値を再利用した。独立した再抽出・内容レビューとは報告しない。MHLW速報・CPIは未レビュー。
+- METR TH1.0 YAMLから2022年以前公開3モデルのp50/p80値を後年評価として隔離。評価日時不明、PIT不適格。World Bank Gini値は取得できず、IRENA 45.7 MB PDFはサイズ上限により本文未取得。
+- Packet `phase8c1-rerun-20261206t061228z`: source 6 / source version 6 / evidence 9 / quantitative observation 15 / milestone 0。Validatorはeligible 9 / ineligible 15 / uncertain 0。すべてunreviewed。明示した非公開storeに初回import 1、validate-store成功、再取込`no_change`, writes 0。追加の再取込前後store hashも一致。
+- 原資料・HTTP headers・generator scripts・packet・store・validation logs・manifestを`~/data/abundance-observatory/historical/phase-8c1/20261206T061228Z/`へ保管。ディレクトリ700、ファイル600、`SHA256SUMS`全件検証済み。公開Gitへの原資料・packet・storeの追加なし。
+
+### 運用・承認ゲート
+
+- 正式clone運用パスへ`docs/operator-guide.md`を更新し、AGENTS.mdへ一時成果物の永続化・公開可否分離・hash確認ルールを追加。
+- 更新した調査・検証文書は初回runと再実行runを別々に記録。Phase 8C-1再実行のhash一致は原資料単位に限り、packet/storeの同一性を主張しない。
+- Phase 8C-2には着手していない。H1〜H7、ATI、承認済みマイルストーン、公開データに変更なし。
+- GitHub push/CI/Pages確認は文書変更commit後に実施する。
+
 ## 2026-12-06 — Phase 8C-1 Historical backfill実資料パイロット
 
 ### 範囲

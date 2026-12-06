@@ -19,6 +19,27 @@
 
 全記録の`review_status`は`unreviewed`。H1〜H7の正式評価、milestone登録、ATI算出、公開画面反映は行っていない。World Bank API失敗はpacketの`unavailable_sources`へ記録。
 
+## Maintenance 01 再実行の検証結果（2026-12-06）
+
+前回 `/tmp/abundance-historical-8c1/` に保存したpacket/store等は後続セッションから確認できず、今回のrunを一意なID `20261206T061228Z` で新規生成した。保存先は非公開領域`~/data/abundance-observatory/historical/phase-8c1/20261206T061228Z/`。本番historical namespace、realtime observations、正式仮説評価、ATI、公開ページは対象にしていない。
+
+| 検証 | 今回の結果 |
+|---|---|
+| validate-packet | PASS。source 6 / version 6 / evidence 9 / quantitative observation 15 / milestone candidate 0 |
+| check-eligibility | PASS。evidenceと定量観測の合計24件: eligible 9 / ineligible 15 / uncertain 0（evidence: eligible 2, ineligible 7。observation: eligible 7, ineligible 8） |
+| import-packet --dry-run | PASS。書込みなし。fingerprint `42bba4ed…9807f63` |
+| 明示した非公開storeへの取込 | PASS。初回 `imported`, writes 1 |
+| validate-store | PASS、errors 0 |
+| 同一packet再取込 | PASS。`no_change`, writes 0。追加確認でもstoreのSHA-256前後一致 |
+| packet review state | 全record `unreviewed` |
+| 本番historical/liveデータ | 取込・変更なし |
+| live observations SHA-256 | 9ファイルすべて事前取得hashと一致 |
+| lockfile / snapshot | `uv.lock` hash不変。snapshot生成は既存2026-12 snapshotを検出し追加なし |
+
+今回のpacketは前回と構成が異なる。METRは2022年以前に公開された3モデルのp50/p80を`retrospective_evaluation`として6レコード記録したが、評価日がデータにないため、当時の能力やPIT根拠として扱わない。current linked CPIは2022-11/12を2025=100で記録し、前回の当時版・改訂版分離を再現できた。World Bank Giniは数値を取得できず、別の有効JSON応答もvalue=nullだった。IRENA本文は5 MB取得上限超過で未取得。曖昧・不確かな日時を作らず、取得失敗と未観測をそのまま保持した。
+
+成果物内に原資料・HTTP headers・packet・store・generator scripts・validation logs・inventoryを保存し、`SHA256SUMS`でrun内ファイルの完全性を検証した。資料の公開可否と非公開の再検証用保存を分け、原資料はGitへ追加しない。
+
 ## 実資料に対する期待判定との照合
 
 | ケース | 実資料 | 人間の期待 | Validator | 判定 |
