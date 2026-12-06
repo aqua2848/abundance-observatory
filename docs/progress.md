@@ -631,5 +631,6 @@
 ### 状態・未完了
 
 - 合成fixtureで一時directoryへのimport/no-op/store validationを確認。実際のhistorical dataは取り込んでいない。レビューeventの記録Schemaはあるが、review承認を書き込むCLI/UIは用意していない。assessment/report生成・UI・public deployment連携も未実装。
-- ローカル検証は完了。CI/Pages結果はcommit/push後に追記する。実取得テストを完了扱いしない。
+- 初回push `ac76b3aa80fc55e992c532e57b1c53176b3c232b`のCI run [47607168299](https://github.com/aqua2848/abundance-observatory/actions/runs/47607168299)ではRuffとfrontend jobは成功したが、pytest 2件が失敗した。テストがローカル絶対パス`/home/aqua/...`を固定し、GitHub runner上のcheckout pathと異なったため。実装のROOT基準path guardに合わせ、テストを現在のrepo rootからパス生成するよう修正した。Pages run [47607168301](https://github.com/aqua2848/abundance-observatory/actions/runs/47607168301)のbuild/deploy自体は成功した。
+- path test修正後のローカル検証はRuff成功、118 tests成功。修正commitのCI/Pages確認はこれから実施。実取得テストを完了扱いしない。
 - **Phase 8BはCI成功後に報告。Phase 8C以降は未着手で、別途ユーザー承認が必要。**

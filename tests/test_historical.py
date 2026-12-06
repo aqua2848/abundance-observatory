@@ -329,8 +329,8 @@ def test_t25_invalid_packet_cannot_partially_import(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "path",
     [
-        "/home/aqua/work/abundance-observatory-main/data/observations",
-        "/home/aqua/work/abundance-observatory-main/data",
+        str(Path(__file__).parents[1] / "data/observations"),
+        str(Path(__file__).parents[1] / "data"),
         "/tmp/safe/../escape",
     ],
 )
