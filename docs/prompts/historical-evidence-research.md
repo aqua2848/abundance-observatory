@@ -1,5 +1,7 @@
 # JANA向け Historical Evidence Research Prompt
 
+2022-12-31を対象とする完成版の調査指示と受領手順は[`docs/historical-jana-handoff.md`](../historical-jana-handoff.md)を参照。以下は対象日を置換して使う一般テンプレート。
+
 > 調査時点: **[YYYY-MM-DD]** / timezone: **[IANA timezone]**
 > 検索期間: **[start–end]**
 > 対象地域: **[regions]**

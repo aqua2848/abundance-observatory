@@ -126,3 +126,17 @@ Phase 8B onward starts only after separate user approval. 8B requires isolated s
 - [x] Phase 8C実取得可能性に必要なネットワーク状態の追加確認（ローカルDNS制約と既存runner実績を区別）
 
 チェック完了後も8Cは別承認が必要。公式データ実測の本番取込やHistorical UIは含まない。
+
+## 13. Phase 8C-1実資料パイロット
+
+2026-12-06にユーザー承認の範囲で8C-1のみ実施。完全な2022年末レポート・8C-2以降には着手していない。詳細は[`historical-pilot-acquisition-results.md`](historical-pilot-acquisition-results.md)、[`historical-pilot-validation-results.md`](historical-pilot-validation-results.md)、JANA手順は[`historical-jana-handoff.md`](historical-jana-handoff.md)。
+
+- 2022-11 CPI（2020=100、12/23公表）、MHLW 2022-10速報（12/06公表）、IRENA 2021費用レポート（2022年7月版）をPIT候補として別個に記録。
+- 2022-12 CPI（2023-01-20公表）はPITから除外。MHLW 2022年確報（2023-02-24）、現在取得した2025基準CPI接続系列は`retrospective_revised`、METR TH1.0の2022年モデルに関する現行測定は`retrospective_evaluation`として分離。
+- World Bank Gini APIはHTTP 502 interstitialでJSON取得に失敗。値を記録せず、取得不能を保持。
+- 実資料packetはsources 7 / versions 7 / evidence 13 / quantitative observations 12。validatorはeligible 16 / ineligible 9 / uncertain 0（evidenceと観測値の合計）を再計算。全て未レビュー。
+- packet/storeは`/tmp/abundance-historical-8c1/`にのみ保存。本番historical store、realtime観測、workflowには変更なし。明示的な一時storeへimport後validate-store成功。同じpacket再importは`no_change`, writes 0。既存realtime observationsのSHA-256一覧は前後一致。
+- 2025基準接続CPIの取得時点は2026-11-20更新のCSV。2022年11月の当時値103.9（2020=100）と現行接続値92.8（2025=100）は単純比較できない。後年の接続指数を当時公表値や改訂差と扱わない。
+- WDI、METR再配布条件、IRENA全PDF/正確なlocator、MHLW個別ファイルの再配布条件に未確認事項が残る。詳細を推測で埋めず、8C-2受入前にレビューする。
+
+Phase 8C-1は実資料取得・変換・validator・隔離store取込を実行したため、技術パイロットとして完了。ただし対象資料の人間レビューと再利用条件確認は未完了であり、8C-2へ自動移行しない。8C-2はこの報告確認後、別途承認を要する。

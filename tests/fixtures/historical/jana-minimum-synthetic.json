@@ -1,0 +1,328 @@
+{
+  "packet_id": "synthetic-jana-demo-2020",
+  "schema_version": "1.0",
+  "target_as_of_date": "2020-12-31",
+  "cutoff_timezone": "Asia/Tokyo",
+  "search_period": {
+    "start": "2020-01-01",
+    "end": "2020-12-31"
+  },
+  "target_regions": [
+    "World",
+    "JP"
+  ],
+  "target_domains": [
+    "intellectual-labor",
+    "energy"
+  ],
+  "search_strategy": "SYNTHETIC ONLY: example packet demonstrates structure, not a real source or historical finding.",
+  "search_queries": [
+    "SYNTHETIC ONLY test"
+  ],
+  "searched_sources": [
+    "https://example.org/synthetic"
+  ],
+  "unavailable_sources": [
+    {
+      "source": "https://example.invalid/never-accessed",
+      "reason": "Synthetic example: source not searched or accessed."
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "synthetic-source",
+      "publisher": "Synthetic Test Publisher",
+      "title": "SYNTHETIC ONLY — no real publication",
+      "source_type": "dataset",
+      "canonical_url": "https://example.org/synthetic",
+      "archived_url": null,
+      "license": "synthetic fixture only",
+      "redistribution_status": "metadata_only",
+      "attribution": "Synthetic fixture",
+      "verification_status": "reported",
+      "review_status": "unreviewed",
+      "limitations": [
+        "Not real-world data"
+      ]
+    },
+    {
+      "source_id": "synthetic-postcut-source",
+      "publisher": "Synthetic fixture",
+      "title": "SYNTHETIC ONLY post-cutoff source",
+      "source_type": "other",
+      "canonical_url": "https://example.org/postcut",
+      "archived_url": null,
+      "license": "synthetic test only",
+      "redistribution_status": "metadata_only",
+      "attribution": "Synthetic fixture",
+      "verification_status": "reported",
+      "review_status": "unreviewed",
+      "limitations": [
+        "Not a real source."
+      ]
+    }
+  ],
+  "source_versions": [
+    {
+      "source_version_id": "synthetic-source-v1",
+      "source_id": "synthetic-source",
+      "document_version": "synthetic version",
+      "first_published_at": {
+        "value": "2020-02-01",
+        "precision": "date",
+        "timezone": null,
+        "evidence": "fixture"
+      },
+      "version_published_at": {
+        "value": "2020-02-01",
+        "precision": "date",
+        "timezone": null,
+        "evidence": "fixture"
+      },
+      "available_at": {
+        "value": "2020-02-01",
+        "precision": "date",
+        "timezone": null,
+        "evidence": "fixture"
+      },
+      "date_precision": "date",
+      "timezone": null,
+      "retrieved_at": "2026-12-06T05:00:00Z",
+      "archive_captured_at": null,
+      "availability_evidence": "Synthetic fixture only",
+      "availability_evidence_type": "other",
+      "content_hash": null,
+      "verification_status": "reported",
+      "review_status": "unreviewed",
+      "license": "synthetic test only",
+      "redistribution_status": "metadata_only",
+      "attribution": "Synthetic fixture",
+      "limitations": [
+        "Not a real source"
+      ]
+    },
+    {
+      "source_version_id": "synthetic-postcut-v1",
+      "source_id": "synthetic-postcut-source",
+      "document_version": "synthetic v1",
+      "first_published_at": {
+        "value": "2021-01-15",
+        "precision": "date",
+        "timezone": null,
+        "evidence": "Synthetic fixture"
+      },
+      "version_published_at": {
+        "value": "2021-01-15",
+        "precision": "date",
+        "timezone": null,
+        "evidence": "Synthetic fixture"
+      },
+      "available_at": {
+        "value": "2021-01-15",
+        "precision": "date",
+        "timezone": null,
+        "evidence": "Synthetic fixture"
+      },
+      "date_precision": "date",
+      "timezone": null,
+      "retrieved_at": "2026-12-06T05:00:00Z",
+      "archive_captured_at": null,
+      "availability_evidence": "Synthetic fixture only",
+      "availability_evidence_type": "other",
+      "content_hash": null,
+      "verification_status": "reported",
+      "review_status": "unreviewed",
+      "license": "synthetic test only",
+      "redistribution_status": "metadata_only",
+      "attribution": "Synthetic fixture",
+      "limitations": [
+        "Not a real source."
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "synthetic-evidence-1",
+      "source_version_id": "synthetic-source-v1",
+      "claim": "SYNTHETIC ONLY: a fictional example claim used solely to demonstrate a packet.",
+      "evidence_locator": "Synthetic fixture, row 1",
+      "event_date": {
+        "value": "2020-02",
+        "precision": "month",
+        "timezone": null,
+        "evidence": "fixture"
+      },
+      "observation_period": "2020",
+      "available_at": {
+        "value": "2020-02-01",
+        "precision": "date",
+        "timezone": null,
+        "evidence": "fixture"
+      },
+      "as_of_date": "2020-12-31",
+      "observation_mode": "point_in_time_reconstruction",
+      "region": "JP",
+      "domain": "intellectual-labor",
+      "related_hypotheses": [
+        "H1"
+      ],
+      "evidence_relation": "contextual",
+      "evidence_strength": "unknown",
+      "maturity": "unknown",
+      "temporal_eligibility": "eligible",
+      "temporal_eligibility_reason": "computed in tests",
+      "comparability_status": "unknown",
+      "verification_status": "reported",
+      "review_status": "unreviewed",
+      "limitations": [
+        "Synthetic test data"
+      ],
+      "uncertainty": [],
+      "counterevidence_ids": [],
+      "retrieved_at": "2026-12-06T05:00:00Z",
+      "reconstructed_at": "2026-12-06T05:00:00Z"
+    },
+    {
+      "evidence_id": "synthetic-postcut-evidence",
+      "source_version_id": "synthetic-postcut-v1",
+      "claim": "SYNTHETIC ONLY: fictional document first published after cutoff.",
+      "evidence_locator": "Synthetic fixture, item 1",
+      "event_date": {
+        "value": "2020-12",
+        "precision": "month",
+        "timezone": null,
+        "evidence": "Synthetic fixture"
+      },
+      "observation_period": "2020-12",
+      "available_at": {
+        "value": "2021-01-15",
+        "precision": "date",
+        "timezone": null,
+        "evidence": "Synthetic fixture"
+      },
+      "as_of_date": "2020-12-31",
+      "observation_mode": "point_in_time_reconstruction",
+      "region": "JP",
+      "domain": "energy",
+      "related_hypotheses": [
+        "H3"
+      ],
+      "evidence_relation": "undetermined",
+      "evidence_strength": "unknown",
+      "maturity": "unknown",
+      "temporal_eligibility": "ineligible",
+      "temporal_eligibility_reason": "PUBLICATION_AFTER_CUTOFF",
+      "comparability_status": "unknown",
+      "verification_status": "reported",
+      "review_status": "unreviewed",
+      "limitations": [
+        "Synthetic only."
+      ],
+      "uncertainty": [],
+      "counterevidence_ids": [],
+      "retrieved_at": "2026-12-06T05:00:00Z",
+      "reconstructed_at": "2026-12-06T05:00:00Z"
+    }
+  ],
+  "quantitative_observations": [
+    {
+      "historical_observation_id": "synthetic-observation-1",
+      "indicator_id": "synthetic_indicator_only",
+      "region": "JP",
+      "observation_period": "2020",
+      "value": 0,
+      "unit": "synthetic units",
+      "series_definition": "Synthetic test value; zero is not missing.",
+      "series_version": "synthetic-1",
+      "base_year": null,
+      "vintage": "synthetic",
+      "source_version_id": "synthetic-source-v1",
+      "evidence_ids": [
+        "synthetic-evidence-1"
+      ],
+      "as_of_date": "2020-12-31",
+      "observation_mode": "point_in_time_reconstruction",
+      "available_at": {
+        "value": "2020-02-01",
+        "precision": "date",
+        "timezone": null,
+        "evidence": "fixture"
+      },
+      "retrieved_at": "2026-12-06T05:00:00Z",
+      "reconstructed_at": "2026-12-06T05:00:00Z",
+      "methodology_version": "synthetic-0.0",
+      "temporal_eligibility": "eligible",
+      "temporal_eligibility_reason": "computed in tests",
+      "comparability_status": "unknown",
+      "verification_status": "reported",
+      "review_status": "unreviewed",
+      "revision": 1,
+      "supersedes_id": null,
+      "limitations": [
+        "Synthetic zero is deliberately distinct from null"
+      ]
+    }
+  ],
+  "milestone_candidates": [
+    {
+      "milestone_id": "synthetic-milestone-1",
+      "event_date": {
+        "value": "2020-03",
+        "precision": "month",
+        "timezone": null,
+        "evidence": "Synthetic fixture only"
+      },
+      "first_published_at": {
+        "value": "2020-02-01",
+        "precision": "date",
+        "timezone": null,
+        "evidence": "Synthetic fixture only"
+      },
+      "available_at": {
+        "value": "2020-02-01",
+        "precision": "date",
+        "timezone": null,
+        "evidence": "Synthetic fixture only"
+      },
+      "as_of_date": "2020-12-31",
+      "reconstructed_at": "2026-12-06T05:00:00Z",
+      "title": "SYNTHETIC ONLY — fictional milestone candidate",
+      "summary": "No real-world claim. Demonstrates candidate fields only.",
+      "region": "JP",
+      "domain": "energy",
+      "related_hypotheses": [
+        "H3"
+      ],
+      "evidence_ids": [
+        "synthetic-evidence-1"
+      ],
+      "evidence_relation": "undetermined",
+      "maturity": "unknown",
+      "contemporaneous_importance": "unknown",
+      "retrospective_importance": "unknown",
+      "evidence_strength": "unknown",
+      "observation_mode": "point_in_time_reconstruction",
+      "temporal_eligibility": "eligible",
+      "review_status": "unreviewed",
+      "limitations": [
+        "Synthetic example only; not a real milestone."
+      ]
+    }
+  ],
+  "counterevidence": [],
+  "excluded_evidence": [
+    {
+      "evidence_id": "synthetic-postcut-evidence",
+      "reason_code": "PUBLICATION_AFTER_CUTOFF",
+      "reason": "Synthetic example: first available after as-of cutoff."
+    }
+  ],
+  "limitations": [
+    "SYNTHETIC ONLY. This packet includes no real source, observation, or milestone."
+  ],
+  "generated_at": "2026-12-06T05:00:00Z",
+  "generator_type": "llm_assisted",
+  "generator_name": "synthetic example",
+  "review_status": "unreviewed",
+  "notes": "SYNTHETIC ONLY. Validator/schema demonstration. Never import as real historical evidence."
+}

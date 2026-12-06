@@ -1,5 +1,42 @@
 # 作業進捗
 
+## 2026-12-06 — Phase 8C-1 Historical backfill実資料パイロット
+
+### 範囲
+
+- 8C-1のみ実施。観測基準日は2022-12-31、定性調査範囲は2022-01-01〜2022-12-31。8C-2の完全レポート、残り時点、Historical UI、本番historical store登録は行っていない。
+- 開始時の正式cloneは`main == origin/main == 34e41b2f53852eaccedf3ca95016183cdc2cadeb`、clean。旧共有checkoutは変更なし。
+
+### 実取得・判定
+
+- sandbox内DNSは失敗。承認された拡張実行ではstat.go.jp/e-stat.go.jp、mhlw.go.jp、METRから取得でき、IRENAの公式Web報告内容を確認。WSL全体のDNS障害とは判定していない。World Bank APIはTLS後HTTP 502 challenge HTMLを返し、JSON取得失敗。
+- 当時版候補: CPI 2022-11（2022-12-23公表）、MHLW 2022-10速報（2022-12-06公表）、IRENA 2021費用報告（2022年7月）。cutoff後: CPI 2022-12（2023-01-20公表）、MHLW 2022 annual confirmed（2023-02-24公表）。現在の2025基準CPI接続系列は2026-11-20版、後年改訂モード。METR TH1.0は2022年公開モデルに関する後年評価だが評価日なし・再利用条件不明のためPIT外。
+- CPI当時版は総合103.9、前年比+3.8%、生鮮食品除く103.8/+3.7%、生鮮食品・エネルギー除く102.0/+2.8%（2020=100）。2025基準の現在接続値は2022-11 92.8、2022-12 93.0（2025=100）。基準差による数値水準を改訂や価格変化として比較しない。
+- MHLW 2022-10速報: 実質賃金前年比-2.6%、総実労働137.2h、所定内126.8h、所定外10.4h。5人以上事業所・全産業・就業形態計。速報は確報と別vintage。
+- IRENA公式集計はglobal utility-scale solar PV weighted-average LCOE 0.048 real 2021 USD/kWhを報告。45.7MB PDFはサイズ上限でダウンロードせず、公式Web内容を確認。ページlocatorと再利用条件は人手で再確認が必要。
+
+### Packet・隔離取込
+
+- 正式Schema packet: sources 7 / versions 7 / evidence 13 / quantitative observations 12。validator判定はeligible 16 / ineligible 9 / uncertain 0（evidenceとquantitative observation合計）。対象claimと観測はすべて未レビュー、正式milestone 0。
+- `validate-packet`, `check-eligibility`, `import-packet --dry-run`, 明示された`/tmp/abundance-historical-8c1/store`へのimport、`validate-store`が成功。同一packet再取込は`no_change`, writes 0。store再取込前後byte比較一致。
+- `data/observations/`全ファイルのSHA-256を前後比較し一致。本番historical namespace・定期workflow・公開データは変更なし。実資料packetとstoreはtmpのみでGit登録しない。
+- JANA用の完成版promptとJSONサンプルを作成。fixtureは`tests/fixtures/historical/jana-minimum-synthetic.json`でvalidator成功、合成であることを明記。
+
+### 残課題・次フェーズゲート
+
+- 公式資料の日付・内容・利用条件の人間レビューを完了していない。特にIRENA PDFのlocator、METR assetの再配布、MHLW/CPIの個別ファイル条件、WDI API取得を継続確認。
+- validatorは日時・参照整合を判定するが、claimの真実性や独立検証を保証しない。
+- 8C-1技術的な取得・変換・検証・隔離取込は完了。2022年末の完全な観測レポートを作成するPhase 8C-2は、別途ユーザー承認待ち。H1〜H7、ATI、既存観測値は変更なし。
+
+### 成果物・検証
+
+- 新規: `docs/historical-pilot-acquisition-results.md`, `docs/historical-pilot-validation-results.md`, `docs/historical-jana-handoff.md`, `tests/fixtures/historical/jana-minimum-synthetic.json`。
+- 更新: `docs/historical-backfill-plan.md`, `docs/prompts/historical-evidence-research.md`, `docs/progress.md`。
+- READMEのPython検証: `uv sync --extra dev`成功、Ruff成功（cacheを/tmpへ指定）、pytest 118件成功、signals dry-run・monthly report dry-run・観測JSON Schema・CLI・milestone schema・隔離snapshot・snapshot schema検証は成功。既存snapshotは変更なし。
+- 合成JANA fixtureの正式packet validatorも成功。隔離実資料storeのvalidate-store成功。
+- Frontendローカル確認は未完了。正式cloneに`frontend/node_modules`がなく、Node 24は利用可能だがeslint/tsc/vitestが導入されていない。`npm install`等の環境変更は行っていない。GitHub CIで確認する。
+- `git diff --check`成功。CI/Pages・commit/pushは引き続き実行する。
+
 ## 2026-11-30 — Phase 0: 設計・実装計画
 
 ### 完了
