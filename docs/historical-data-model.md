@@ -20,11 +20,15 @@ Storeは`packets`, `reports`, `import_events`, `review_events`を保持する。
 |---|---|---|
 | source | `source_id`, publisher/title/type, canonical/archive URL, terms | 発行元・資料の識別。source種別とverificationを分離。URLはmetadataのみで自動取得しない。 |
 | source version | `source_version_id`, document version, publication/version/available dates + precision, archive capture, retrieval, hash, license/reuse | 同じcanonical URLの異なる版を分ける。archive capture/hashは内容同一性・保存の補助で、当時の公表/利用可能性の証明ではない。 |
-| evidence | `evidence_id`, source version, claim, locator, mode/as-of, relation/strength/maturity, temporal status, review | 出典が支える最小claim。観測所の解釈やH1-H7との関係は別field。1資料から複数claim可。 |
+| evidence | `evidence_id`, source version, claim, locator, mode/as-of, relation/strength/maturity, temporal status, review | 出典が支える最小claim。`evidence_relation`は支持/反証/背景/不明、`evidence_strength`は確からしさ、`maturity`は成果の実装段階を表し、別概念。1資料から複数claim可。 |
 | quantitative observation | indicator/region/period/value/unit, series definition/version/base/vintage, source/evidence refs, mode/as-of/revision | `value: null`は欠測、`0`は実測ゼロ。異なるmode/vintage/seriesは別record。訂正は新ID・`supersedes_id`で追加。 |
 | milestone candidate | event/publication/availability dates, contemporaneous and retrospective importance, maturity, evidence | 当時重要性と後年重要性を分離。未レビュー候補は正式milestoneではない。 |
 | report | as-of/period/mode, evidence/observation/milestone refs, H1-H7 assessments, coverage, review, revision | 適格根拠へ追跡可能。PIT reportはeligibleで同modeの根拠だけを参照する。現行MonthlyReportとは別Schema。 |
 | review event | record, reviewer, decision, time, rationale, refs, method version | accept/reject/correction/retractをappend-onlyで記録する設計。過去イベントを編集せず追記。 |
+
+### 仮説との根拠の直接性（schema 1.0後方互換拡張）
+
+Evidenceの任意field `hypothesis_evidence_links` は、各仮説との関係について`hypothesis_id`、`directness`、`rationale`を記録します。`directness`は`direct`（仮説の対象を直接観測）、`indirect`（関連する一部分・先行要因を観測）、`contextual`（周辺条件）です。仮説ごとに異なる直接性を指定できます。既存の`evidence_relation`（支持/反証等の方向）、`evidence_strength`（確からしさ）、`maturity`（成果の実装段階）とは独立です。directnessリンクを使うpacketでは、`related_hypotheses`の各IDについて一つずつ重複なく指定します。reportの各仮説評価は任意の`evidence_links`でこの直接性と方向を引き継ぎ、validatorがpacketとの一致を検査します。古いpacket/reportにはfield追加を要求しません。
 
 各日付値は`{value, precision, timezone, evidence}`を持ち、精度を`datetime/date/month/year/unknown`で表現します。存在しない時刻を補完しません。実際の取得時刻と再構成時刻はUTCのtimezone-aware timestampです。
 

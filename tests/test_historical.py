@@ -125,6 +125,104 @@ def test_temporal_eligibility_is_independent_of_claim_verification_status() -> N
     assert status(evaluate_packet(p), "evidence", "synthetic-evidence-1")[0] == "eligible"
 
 
+def test_hypothesis_directness_is_separate_from_relation_and_strength() -> None:
+    p = packet()
+    item = p["evidence"][0]
+    item["hypothesis_evidence_links"] = [
+        {
+            "hypothesis_id": "H1",
+            "directness": "indirect",
+            "rationale": "Synthetic task signal, not a system-wide labor supply measure.",
+        }
+    ]
+    assert item["evidence_relation"] == "contextual"
+    assert item["evidence_strength"] == "unknown"
+    assert _schema_errors(p) == []
+    assert status(evaluate_packet(p), "evidence", "synthetic-evidence-1")[0] == "eligible"
+
+
+def test_hypothesis_directness_link_must_match_declared_hypothesis() -> None:
+    p = packet()
+    p["evidence"][0]["hypothesis_evidence_links"] = [
+        {"hypothesis_id": "H2", "directness": "direct", "rationale": "Synthetic only."}
+    ]
+    results = evaluate_packet(p)
+    assert any(
+        row["status"] == "error" and "HYPOTHESIS_EVIDENCE_LINK_MISMATCH" in row["reason_code"]
+        for row in results
+    )
+
+
+def test_hypothesis_directness_links_cover_each_declared_hypothesis() -> None:
+    p = packet()
+    p["evidence"][0]["related_hypotheses"] = ["H1", "H2"]
+    p["evidence"][0]["hypothesis_evidence_links"] = [
+        {"hypothesis_id": "H1", "directness": "indirect", "rationale": "Synthetic only."}
+    ]
+    results = evaluate_packet(p)
+    assert any(
+        row["status"] == "error"
+        and "HYPOTHESIS_EVIDENCE_LINK_COVERAGE_MISMATCH" in row["reason_code"]
+        for row in results
+    )
+
+
+def test_report_evidence_link_must_match_packet_directness(tmp_path: Path) -> None:
+    p = packet()
+    evidence = p["evidence"][0]
+    evidence["hypothesis_evidence_links"] = [
+        {
+            "hypothesis_id": "H1",
+            "directness": "indirect",
+            "rationale": "Synthetic narrow task evidence.",
+        }
+    ]
+    import_packet(p, str(tmp_path / "store"), dry_run=False)
+    store = json.loads((tmp_path / "store/store.json").read_text(encoding="utf-8"))
+    report = {
+        "report_id": "synthetic-report-directness",
+        "as_of_date": p["target_as_of_date"],
+        "period_start": p["search_period"]["start"],
+        "period_end": p["search_period"]["end"],
+        "reconstructed_at": "2026-12-06T00:00:00Z",
+        "observation_mode": "point_in_time_reconstruction",
+        "methodology_version": "synthetic-test",
+        "eligible_evidence_ids": [evidence["evidence_id"]],
+        "excluded_evidence_ids": [],
+        "historical_observation_ids": [],
+        "historical_milestone_ids": [],
+        "hypothesis_assessments": [
+            {
+                "hypothesis_id": "H1",
+                "state": "insufficient_evidence",
+                "evidence_ids": [evidence["evidence_id"]],
+                "evidence_links": [
+                    {
+                        "evidence_id": evidence["evidence_id"],
+                        "directness": "indirect",
+                        "relation": "contextual",
+                        "rationale": "Synthetic only.",
+                    }
+                ],
+                "rationale": "Synthetic only.",
+                "review_status": "unreviewed",
+                "methodology_version": "synthetic-test",
+            }
+        ],
+        "coverage": {},
+        "source_coverage": {},
+        "limitations": [],
+        "review_status": "unreviewed",
+        "revision": 1,
+        "supersedes_id": None,
+        "correction_history": [],
+        "notes": None,
+    }
+    assert validate_report(report, store) == []
+    report["hypothesis_assessments"][0]["evidence_links"][0]["directness"] = "direct"
+    assert any("ASSESSMENT_EVIDENCE_LINK_MISMATCH" in e for e in validate_report(report, store))
+
+
 def test_t15_vintages_and_t16_modes_remain_distinct() -> None:
     p = packet()
     second = copy.deepcopy(p["quantitative_observations"][0])

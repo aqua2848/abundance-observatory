@@ -259,6 +259,18 @@ def evaluate_packet(packet: dict[str, Any]) -> list[dict[str, str]]:
                 f"ELIGIBILITY_LABEL_MISMATCH: evidence {item['evidence_id']} label must be "
                 f"recomputed as {result[0]}"
             )
+        hypothesis_links = item.get("hypothesis_evidence_links", [])
+        linked_hypotheses = [link["hypothesis_id"] for link in hypothesis_links]
+        if len(linked_hypotheses) != len(set(linked_hypotheses)):
+            errors.append(f"DUPLICATE_HYPOTHESIS_EVIDENCE_LINK: {item['evidence_id']}")
+        if hypothesis_links and set(linked_hypotheses) != set(item["related_hypotheses"]):
+            errors.append(f"HYPOTHESIS_EVIDENCE_LINK_COVERAGE_MISMATCH: {item['evidence_id']}")
+        for link in hypothesis_links:
+            if link["hypothesis_id"] not in item["related_hypotheses"]:
+                errors.append(
+                    f"HYPOTHESIS_EVIDENCE_LINK_MISMATCH: {item['evidence_id']} "
+                    f"does not declare {link['hypothesis_id']} in related_hypotheses"
+                )
         for ref in item.get("counterevidence_ids", []):
             check_ref(item["evidence_id"], ref, all_evidence, "counterevidence")
 
@@ -672,6 +684,7 @@ def validate_report(report: Any, store: Any) -> list[str]:
         elif pit_mode and item["temporal_eligibility"] != "eligible":
             errors.append(f"PIT_REPORT_INELIGIBLE_MILESTONE: {milestone_id}")
     for assessment in report["hypothesis_assessments"]:
+        assessment_evidence_ids = set(assessment["evidence_ids"])
         for evidence_id in assessment["evidence_ids"]:
             item = known_evidence.get(evidence_id)
             if item is None:
@@ -683,6 +696,45 @@ def validate_report(report: Any, store: Any) -> list[str]:
                 errors.append(f"REPORT_MODE_OR_DATE_MISMATCH: {evidence_id}")
             elif pit_mode and item["temporal_eligibility"] != "eligible":
                 errors.append(f"PIT_ASSESSMENT_INELIGIBLE_EVIDENCE: {assessment['hypothesis_id']}")
+        seen_link_ids: set[str] = set()
+        for link in assessment.get("evidence_links", []):
+            evidence_id = link["evidence_id"]
+            item = known_evidence.get(evidence_id)
+            if evidence_id in seen_link_ids:
+                errors.append(
+                    f"DUPLICATE_ASSESSMENT_EVIDENCE_LINK: "
+                    f"{assessment['hypothesis_id']}:{evidence_id}"
+                )
+            seen_link_ids.add(evidence_id)
+            if evidence_id not in assessment_evidence_ids:
+                errors.append(
+                    f"ASSESSMENT_EVIDENCE_LINK_NOT_IN_ASSESSMENT: "
+                    f"{assessment['hypothesis_id']}:{evidence_id}"
+                )
+            if item is None:
+                errors.append(f"REPORT_MISSING_EVIDENCE: {evidence_id}")
+                continue
+            packet_link = next(
+                (
+                    candidate
+                    for candidate in item.get("hypothesis_evidence_links", [])
+                    if candidate["hypothesis_id"] == assessment["hypothesis_id"]
+                ),
+                None,
+            )
+            if packet_link is None:
+                errors.append(
+                    f"ASSESSMENT_HYPOTHESIS_LINK_MISSING: "
+                    f"{assessment['hypothesis_id']}:{evidence_id}"
+                )
+            elif (
+                link["directness"] != packet_link["directness"]
+                or link["relation"] != item["evidence_relation"]
+            ):
+                errors.append(
+                    f"ASSESSMENT_EVIDENCE_LINK_MISMATCH: "
+                    f"{assessment['hypothesis_id']}:{evidence_id}"
+                )
     return errors
 
 

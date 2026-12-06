@@ -705,3 +705,21 @@
 - path test修正commit `3ace003b04beaf985b19dd96cdcb623706ba9e76`ではCI run [47607282645](https://github.com/aqua2848/abundance-observatory/actions/runs/47607282645)のpipeline/frontend両job成功（Ruff、118 pytest、既存signals/monthly/schema/snapshot検査、Node 24 lint/typecheck/Vitest/build）。Pages run [47607282592](https://github.com/aqua2848/abundance-observatory/actions/runs/47607282592)のbuild/deploy成功。続くPlaywright公開サイトrun [47607342374](https://github.com/aqua2848/abundance-observatory/actions/runs/47607342374)も成功し、Artifact `public-site-browser-screenshots`（7日保持）を保存した。初回runner固有テスト不一致はrepo-root基準のfixture pathで解消。ブラウザー確認は公開site E2E workflowであり、Phase 8BにUI変更はない。
 - CIで`pipeline.snapshot`がrunnerの一時checkout上で成功した。ローカルの本番dataにはsnapshot追記していない。実データによるhistorical取得・取込は行っていない。
 - **Phase 8Bは完了。Phase 8C以降は未着手で、別途ユーザー承認が必要。**
+
+## 2026-12-06 — Phase 8C-2R JANAレビュー反映（非公開historical revision）
+
+### 変更と判断
+
+- JANAのWARNINGを受け、`evidence_relation`（支持/反証/背景）、`evidence_strength`（確からしさ）、`maturity`（個別成果の実装成熟度）と、仮説別の根拠直接性（`direct`/`indirect`/`contextual`）を別属性として整理。Evidence packet schemaに任意・後方互換の`hypothesis_evidence_links`を追加し、report assessmentに任意の根拠link/理由を追加した。旧packet/reportの必須項目は変えていない。
+- Historical CLIはdirectnessリンクの仮説参照・一意性・宣言済み仮説のcoverageを確認し、reportのevidence linkがpacketのdirectnessとrelationに一致するか検証する。単なる`mixed`を避け、同一仮説に対する比較可能で意味のある対立根拠がない場合は`insufficient_evidence`を優先する。
+- Historical methodologyへ技術実現性、実用化、普及、労働投入、単位供給費用、生活者負担、成果分配、必要労働時間、雇用と保障の結びつきの9観点を追記。順序・因果・スコアを意味せず、欠測を前段から推論しない。
+- 2022年レポートの新しい未レビューrevisionではH1 `early_signal`（Copilotの限定実験のみ）、H2 `insufficient_evidence`、H3 `mixed`（LCOE費用側と市場危機の別尺度。直接比較不可）、H4/H5/H6/H7 `insufficient_evidence`。H4は技術能力・食料・貿易・医療を総供給の同一指標として合算せず、H5は臨時給付/雇用を生産性益の広範分配根拠としない。既存live仮説評価は不変。
+- ChatGPT現行ページに後年の編集表示があり、2022年版を固定できないためuncertainを維持。Copilot研究の95人・単一JavaScript HTTP server課題・78%対70%完了・55%短縮と発行主体を明記し、maturityをresearchへ下げverificationをreportedとした。AlphaFoldの200m超は予測構造数と明記。IFR設置数/稼働stockを区別。NIFは標的2.05 MJ→核融合3.15 MJで、施設全体電力や商用発電ではないと明記。IRENAは2021実質USD/kWh・世界加重平均新規案件・page 15を確認したがPDF本体の直接取得は引き続き未確認。ILOの2022年前半対象・高所得52か国集計の差分を分離。保存済み当時PDFからCPI/MHLW/LFS値を再抽出した。
+- PIT適格性は変更していない。12月CPI、MHLW年確報、UNIDO Q3のcutoff後公表値は引き続き除外。全recordは`unreviewed`。旧packet/report/storeとraw資料は保持し、新run `phase-8c2r/20261206T073100Z`へappend-onlyで保存している。
+
+### 検証・未完了
+
+- 既存packet・新revisionのSchema検証、Historical CLI packet/store/report検証、冪等性、Ruff、**122 pytest**が成功。再検証時のimportは`no_change`, `writes=0`。PIT適格性とレビュー状態の差分なし。
+- コード/schema/方法論/test/progress変更はあり。live観測データ、公開画面、collector、定期workflow、本番historical storeは変更していない。CI/pushは本Phase完了時に実施予定。公開historical結果は登録・公開しない。
+- ChatGPT当時版は確定できない。IRENA本体PDFは直接取得できず、公式publication entryとPDF検索可能箇所に依存。H1・H3も広い社会仮説の成立を意味しない。全結果はJANA/人間レビュー待ち。
+- **Phase 8C-3には着手しない。レビューと別途承認待ち。**
