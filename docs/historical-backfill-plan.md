@@ -1,6 +1,6 @@
 # Historical Backfill 実装計画案（Phase 8A成果）
 
-**状態:** 提案。Phase 8B〜8Gは未承認・未着手。  
+**状態:** Phase 8B実装・ローカル検証完了、GitHub CI確認待ち。8C〜8Gは未承認・未着手。
 **目的:** v1.0の定期collector、観測・signal・hypothesis・monthly reportを壊さず、履歴再構成を隔離・再現・レビュー可能にする。
 
 ## 1. 設計原則と保存分離
@@ -112,3 +112,17 @@ flowchart LR
 ## 11. 受入条件一覧
 
 Phase 8B onward starts only after separate user approval. 8B requires isolated schemas and leakage validator, zero mutation of live observations/reports/workflows, append-only history, mode/vintage distinction, plus tests for future-published values, revised values, date-only ambiguity, later AI benchmark, revised web page, archived version, separate retrieval date, malformed source and no-data-loss. 8C must keep draft results out of official milestone/hypothesis/ATI outputs. Each later phase has the gates in the table above and requires separate review before the next phase.
+
+## 12. Phase 8B実装の受入チェック
+
+- [x] historical namespaceの独立SchemaとJSON packet/store/report/review-event形式
+- [x] source version・claim/evidence・定量観測・milestone candidateのID/参照/mode/review保持
+- [x] timezone-aware cutoffに基づくeligible/ineligible/uncertainとmachine reason code
+- [x] 後年改訂・評価は保存可能だがPIT report根拠から排除
+- [x] JANA packetのschema/semantic validation、明示path import、dry-run/no-op/collision/atomic write
+- [x] 合成fixtureとT01–T30相当の境界検査
+- [x] v1.0 collector・定期workflow・既存dataは無変更
+- [ ] GitHub Actions CIの合格確認
+- [x] Phase 8C実取得可能性に必要なネットワーク状態の追加確認（ローカルDNS制約と既存runner実績を区別）
+
+チェック完了後も8Cは別承認が必要。公式データ実測の本番取込やHistorical UIは含まない。

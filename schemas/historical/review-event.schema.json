@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/review-event.schema.json",
+  "title": "Append-only Historical Review Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "record_type", "record_id", "decision", "reviewer", "reviewed_at", "rationale", "evidence_ids", "methodology_version"],
+  "properties": {
+    "event_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "record_type": {"enum": ["source", "source_version", "evidence", "observation", "milestone", "assessment", "report"]},
+    "record_id": {"type": "string", "minLength": 1},
+    "decision": {"enum": ["accept", "reject", "request_correction", "retract"]},
+    "reviewer": {"type": "string", "minLength": 1, "maxLength": 200},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 5000},
+    "evidence_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "methodology_version": {"type": "string", "minLength": 1}
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/report.schema.json",
+  "title": "Historical Reconstruction Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["report_id", "as_of_date", "period_start", "period_end", "reconstructed_at", "observation_mode", "methodology_version", "eligible_evidence_ids", "excluded_evidence_ids", "historical_observation_ids", "historical_milestone_ids", "hypothesis_assessments", "coverage", "source_coverage", "limitations", "review_status", "revision", "correction_history"],
+  "properties": {
+    "report_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "as_of_date": {"type": "string", "format": "date"},
+    "period_start": {"type": "string", "format": "date"},
+    "period_end": {"type": "string", "format": "date"},
+    "reconstructed_at": {"type": "string", "format": "date-time"},
+    "observation_mode": {"enum": ["contemporaneous", "point_in_time_reconstruction", "retrospective_revised", "retrospective_evaluation"]},
+    "methodology_version": {"type": "string", "minLength": 1},
+    "eligible_evidence_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "excluded_evidence_ids": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["evidence_id", "reason_code"], "properties": {"evidence_id": {"type": "string"}, "reason_code": {"type": "string"}}}},
+    "historical_observation_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "historical_milestone_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "hypothesis_assessments": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["hypothesis_id", "state", "evidence_ids", "review_status", "methodology_version"], "properties": {"hypothesis_id": {"enum": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"]}, "state": {"enum": ["progressing", "early_signal", "mixed", "insufficient_evidence", "stagnant", "regressing"]}, "evidence_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "review_status": {"enum": ["unreviewed", "reviewed"]}, "methodology_version": {"type": "string"}}}, "maxItems": 7},
+    "coverage": {"type": "object"}, "source_coverage": {"type": "object"},
+    "limitations": {"type": "array", "items": {"type": "string"}}, "review_status": {"enum": ["unreviewed", "reviewed"]},
+    "revision": {"type": "integer", "minimum": 1}, "supersedes_id": {"type": ["string", "null"]},
+    "correction_history": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["event_id", "recorded_at", "reason", "replacement_revision"], "properties": {"event_id": {"type": "string"}, "recorded_at": {"type": "string", "format": "date-time"}, "reason": {"type": "string"}, "replacement_revision": {"type": "integer", "minimum": 1}}}},
+    "notes": {"type": ["string", "null"]}
+  }
+}

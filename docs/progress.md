@@ -606,3 +606,30 @@
 - 文書差分は`git diff --check`成功。READMEのPython検証は正式cloneが実行環境上read-onlyのため`.venv`を`/tmp`へ分離して再試行したが、依存wheel取得時にPyPI DNSが失敗し、ruff/pytest/schema/milestone/snapshot CLIはローカル実行未完了。Python/Node環境やGitHub CLI認証は変更していない。
 - 文書5ファイルのみcommit [07fec71](https://github.com/aqua2848/abundance-observatory/commit/07fec71cffb64245a470066c985ef29229a2f6e2)し、`main`へpush。GitHub CI run [47603906220](https://github.com/aqua2848/abundance-observatory/actions/runs/47603906220) success、Pages deploy run [47603905902](https://github.com/aqua2848/abundance-observatory/actions/runs/47603905902) success。コード/データ変更がないため、機能E2Eは本Phaseの検証対象外。
 - **Phase 8A判定:** 方法論・調査・計画の成果を提示。5時点のPIT適格性を確定したものではない。Phase 8Bへは自動移行せず、ユーザー承認待ち。
+
+## 2026-12-06 — Phase 8B Historical data model・packet validator
+
+### 実装
+
+- Phase 8B承認後、正式cloneが`main`/`origin/main`一致・cleanであることを再確認。旧共有checkout、v1.0のobservations、snapshots、signals、monthly reports、collector、定期workflow、frontendには変更を加えていない。
+- `schemas/historical/`にpacket、store、historical report、review eventのDraft 2020-12 Schemaを追加。source/source version、claim evidence、定量観測、milestone candidate、historical H1-H7 assessment/report、review status、mode/vintage/版/日時/参照を分けた。synthetic fixtureのみ`tests/fixtures/historical/`にあり、本番historical namespaceは作成・投入していない。
+- `pipeline/historical.py`に`validate-packet`, `check-eligibility`, `import-packet --dry-run/--output-dir`, `validate-report --store`, `validate-store`を実装。外部URLはfetchしない。JSON重複key、サイズ・件数、http(s) scheme/credential、timezone、参照、ID衝突、PIT mode/statusの不一致、許可しないoutput pathを検査。importは全packet/store検証後に単一JSONへatomic replaceし、時計情報を除くfingerprintで同一内容をno-op、同一IDの異内容をcollisionにする。既存real-time observation path/その親への出力は拒否。
+- 日時は`datetime/date/month/year/unknown`の粒度を保持。date-only cutoff当日は`uncertain`、date-timeはcutoff timezoneへ変換。後年改訂・後年評価は保存可能だがPITでは不適格。後年archive captureだけは当時のavailability証拠にしない。複数証拠のうち不適格なものがある場合、適格な個々のevidenceは保持し、合成claimはレビューまでuncertain。
+- JANA向け最終packet仕様、取込/検証ガイド、調査promptを追加。`docs/historical-backfill-plan.md`と本progressを更新。
+
+### 検証
+
+- 新規合成テストを含む全Python tests: **118 passed**。Ruff: **All checks passed**。歴史packet Schema/validator/eligibility/CLI dry-run、README記載の観測・milestone・snapshot Schema検証、既存signals dry-runと2026-12 report dry-runも成功。dry-runは合成fixtureのみで、本番データに書いていない。
+- Snapshot生成のappend commandは既存記録を変える可能性があるためローカルでは実行せず、push後CI上でのみ確認する。フロントエンドコード変更なし。GitHub-hosted CIでNode 24 frontend checksも実行する。
+- 新規schema JSON parseとPython compile成功。作業中のローカルPython環境と仮想環境は`/tmp`のみ使用。
+
+### Phase 8C取得環境の確認
+
+- 今回のローカル環境はWSL2。`/etc/resolv.conf`はnameserver `10.255.255.254`、`getent hosts`はWorld Bank/統計局/PyPIの名前を返さず、World Bank `curl`はHTTP開始前に`Could not resolve host`で終了。DNSより後のTCP/TLS/HTTP状態、原因がCodex sandboxかWSL host resolverか、独立WSL経路の挙動は未確認。設定変更は行っていない。
+- 既存GitHub-hosted collectorの履歴を確認。WDI run [47488384465](https://github.com/aqua2848/abundance-observatory/actions/runs/47488384465)はDNS diagnosis、WDI/Gini取得、schema/snapshot/signal検知各step success。Technology/Labour run [47488247600](https://github.com/aqua2848/abundance-observatory/actions/runs/47488247600)はMETR、MHLW、公式CPI CSV取得、正規化・Schema/snapshot/signal各step success。これは2026-12-05時点のrunner経路実績であり、今回のsandbox DNS成功ではない。認証/サービス障害の証拠なし。新workflow/外部接続サービスは追加していない。
+
+### 状態・未完了
+
+- 合成fixtureで一時directoryへのimport/no-op/store validationを確認。実際のhistorical dataは取り込んでいない。レビューeventの記録Schemaはあるが、review承認を書き込むCLI/UIは用意していない。assessment/report生成・UI・public deployment連携も未実装。
+- ローカル検証は完了。CI/Pages結果はcommit/push後に追記する。実取得テストを完了扱いしない。
+- **Phase 8BはCI成功後に報告。Phase 8C以降は未着手で、別途ユーザー承認が必要。**

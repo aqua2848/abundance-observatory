@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/store.schema.json",
+  "title": "Isolated Historical Packet Store",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["store_version", "packets", "reports", "import_events", "review_events"],
+  "properties": {
+    "store_version": {"const": "1.0"},
+    "packets": {"type": "array", "maxItems": 10000, "items": {"type": "object"}},
+    "reports": {"type": "array", "maxItems": 10000, "items": {"type": "object"}},
+    "import_events": {"type": "array", "maxItems": 10000, "items": {"type": "object", "additionalProperties": false, "required": ["event_id", "packet_id", "fingerprint", "imported_at"], "properties": {"event_id": {"type": "string"}, "packet_id": {"type": "string"}, "fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "imported_at": {"type": "string", "format": "date-time"}}}},
+    "review_events": {"type": "array", "maxItems": 100000, "items": {"type": "object"}}
+  }
+}
