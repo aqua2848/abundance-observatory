@@ -1,5 +1,16 @@
 # 作業進捗
 
+## 2026-12-06 — Phase 8C-3R-3B 日本公的統計PIT重点取得
+
+- **状態:** 取得・隔離検証を完了。全記録unreviewed、JANA/ユーザー確認待ち。Phase 8C-3R-3C以降は未着手。
+- 正式cloneは開始時 `befaca0e22c83afdaa8e9a851b4770ea1d743bff`、`main == origin/main`、clean。既存Phase 8C-3R-3A、8C-2のhash manifestとlive `data/observations/` の前後hash一致を確認。
+- 6指標×5 cutoffの30組を台帳化。新規に値・locatorを確認してPIT packetに収録した値12、既存2022記録への参照4、資料版/値等が未確認の組14。2022既存値は二重取込せず、旧observation IDを参照。CPI食料系列は5時点とも未確認。新規観測値は2010年CPI総合・失業率・労働力率、2015年実質賃金・総実労働時間・失業率・労働力率、2020年CPI総合・失業率、2025年CPI総合・実質賃金・失業率。
+- CPIの2005/2015/2020基準の定義を区別（今回の実測CPIは2005/2015/2020基準から2010/2020/2025年の3値）、MHLW速報値とデフレーター、LFS季節調整完全失業率と原数値労働力率は別系列として保持。2015年CPI、2010/2020年MHLW、2020/2025年労働力率等、未確認セルは補間・ゼロ埋めせず保留。現在の汎用CPI endpointやHTMLエラーレスポンスを歴史資料として採用していない。
+- Packet 5件を正式Historical CLIでvalidate/check-eligibility/dry-runし、隔離review storeへ取込。収録12観測、12 evidence、12 source/version。store検証成功。同一packet再取込は`no_change`, 0 writes。全データunreviewed。既存live仮説評価、historical旧run、公開観測値は変更なし。
+- 非公開run: `/home/aqua/data/abundance-observatory/historical/phase-8c3r3b/20261206T112447Z/`。原資料・HTTP headers・packet・store・索引・manifest・validation logs・生成処理を保持。詳細はrun内の`reports/jana-review-phase-8c3r3b.md`、`phase-8c3r3b-observation-index.csv`、`phase-8c3r3b-run-summary.json`、`packet-store-validation.json`を参照。再配布条件を確認できない資料は公開Gitに含めない。
+- Ruff成功、pytest 127 passed、観測JSON Schema 0/9件、WDI 9件、milestone 1件、snapshot 10件の検証成功。signals dry-runとmonthly report dry-run成功（生成差分なし）。初回uv cacheの書込み制限は`UV_CACHE_DIR=/tmp/abundance-uv-cache`で回避、lockfile変更なし。frontend/Pages変更なし。
+- **判定:** WARNING。PIT値は12/30に限られ、CPI食料5時点と残りのMHLW/LFS値、各資料の再配布条件の確認が残る。次はJANAとユーザーのレビュー後に限りPhase 8C-3R-3Cを検討する。
+
 ## 2026-12-06 — Phase 8C-3R-1 方法論改善
 
 - **状態:** 方法論・Schema・validator改善は技術完了。成果物は未レビューで、JANA/ユーザー確認待ち。8C-3R-2以降は未着手。
