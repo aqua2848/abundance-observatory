@@ -2,7 +2,11 @@
 
 This is a proposal catalog. It does not edit or extend `config/indicators.json`, activate collection, or make a metric score-eligible. The actual live catalog contains **26 indicator definitions** across the eight domain IDs currently represented there. The formal 10-domain IDs, as used by the application, are `intelligence`, `science`, `robotics`, `energy`, `production`, `work`, `institutions`, `living-cost`, `distribution`, and `health`.
 
-For the detailed series-level source, measurement, rights, automation and five-date PIT/retrospective fields, see the companion [CSV catalog](historical-indicator-catalog.csv) (review artifact) and the [source audit](historical-indicator-source-audit.md). CSV entries deliberately keep distinct geography, population, base, source edition, frequency and measurement definition apart.
+The corrected catalog revision contains **60 series candidates**: the same 26 existing live indicator IDs and 34 new candidate series. Revision 2 is retained as [`historical-indicator-catalog-r2.csv`](historical-indicator-catalog-r2.csv); the current [`CSV catalog`](historical-indicator-catalog.csv) adds the old-ID crosswalk and splits composite measurement candidates. The counts are generated/checked against the CSV by `scripts/validate_historical_indicator_catalog.py`. These are proposal rows, not adopted or score-eligible indicators.
+
+The `signal_role` column now uses only the existing `leading`, `outcome`, and `contextual` values. Hypothesis directness belongs to the claim-to-hypothesis relationship and is not inferred from `signal_role`. CSV rows are separate series contracts; robot operational stock and density, income median and poverty, food production and crop yield, gross and net Gini, and AI task time, quality, and completion rate are split. The legacy candidate ID is preserved in `legacy_candidate_id`.
+
+For acquisition evidence, restrictions, automation and five-date PIT/retrospective fields, see the [source audit](historical-indicator-source-audit.md) and [Phase 8C-3R-3 acquisition results](historical-indicator-acquisition-results.md). CSV entries keep geography, population, base, source edition, frequency and measurement definition distinct.
 
 ## Existing live definitions (26; preserve as-is)
 

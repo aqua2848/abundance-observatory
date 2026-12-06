@@ -783,3 +783,16 @@
 - Japan model household（単身/成人2人/子ども世帯、賃貸/持家、地域）とneeds standardはユーザー承認待ち。
 - 8C-3R-3のseries acquisition、5時点共通実測収集、8C-3R-4改訂統計再評価は未着手。JANA/ユーザーの指標選定レビューと別承認を待つ。
 - 非公開run pathは`/home/aqua/data/abundance-observatory/historical/phase-8c3r2/20261206T095757Z/`。全成果物にSHA256SUMSを生成後、Gitに非公開rawデータを追加しない。
+# 2026-12-06 — Phase 8C-3R-3 共通指標取得・欠測領域調査
+
+- 開始時HEADは`d671bbe806a828e60847e9da0ab3e56e5c8fb4fc`、`origin/main`同一、worktree clean。既存live観測ファイルのSHA256を取得前に記録した。既存歴史runの保全確認を継続し、今回も既存packet/store/reportsを編集しない。
+- R2カタログの不整合を新revisionとして整理。CSV実数は60行＝既存26 ID＋新候補34 series（旧R2 CSVは`docs/historical-indicator-catalog-r2.csv`に保持）。複合候補をAI task time/quality/completion、robot operational stock/density、median income/poverty、food production/yield、pre/post-transfer Giniに分割し、`legacy_candidate_id`で対応保持。signal_roleはleading/outcome/contextualの既存enumに統一。`scripts/validate_historical_indicator_catalog.py`を追加。
+- 実取得: World Bank WDIの20 country-series requests（2010–2025、JPN/WLD）。16件が有効JSON、219 numeric rows、37 null rows。UHC (`SH.UHC.SRVS.CV.XD`)とagriculture value-added per worker (`EA.PRD.AGRI.KD`)は両地域ともHTTP 200 JSON内のdeleted/archived API errorで取得失敗。current vintage lastupdated 2026-11-11。全てretrospective_revisedでPITに使用しない。
+- Statistics Bureau公式2020-base CPI national CSVを取得（537,956 bytes、HTTP 200 application/octet-stream、CP932、SHA256記録）。2020-01〜2025-12のAll items/Food 144値を抽出。source versionの公表日不明、2026-11-19 Last-Modified。利用条件は今回未確認のため原CSV・値・packetは非公開。
+- `wdi-retrospective-pilot.json`（16 source/version/evidence、256 annual rows、219 non-null/37 null）と`cpi-retrospective-pilot.json`（1 source/version/evidence、144 monthly values）を正式Historical packet Schemaで検証。Eligibility結果はそれぞれ全272件、145件がmodeによるRETROSPECTIVE_REVISION/ineligibleで、PITと改訂系列の分離を確認。dry-run後の隔離store import、validate-store、再import no-op成功。結合storeは17 packets/source versions/evidence（2 packets）および400 observation rows。全unreviewed。
+- 非公開run: `/home/aqua/data/abundance-observatory/historical/phase-8c3r3/20261206T103946Z/`。raw JSON/CSV、header/取得manifest、packets、series CSV、store、CPI packet生成script、カタログchecker、validation logsを保管。WDI packetはsession内取得scriptで生成したがその取得generatorのrun内コピーはない。再現には保存したraw WDI JSONとpacket・manifestを使用でき、次回実行前に永続化済みgeneratorを整備する。R2 run・既存live observationは更新しない。
+- 5 cutoffの新規PIT値は未取得。2022 CPI・MHLWのdated PIT recordsは8C-2R既存packetを参照するのみで、上書きしていない。2020-base current CPI CSVの2022-12はcutoff後公表のため2022 PITに入れない。個別の未レビュー値はprivate review packet内に限定。
+- 取得制約: OECD/ILOSTAT/FAOSTAT/UNIDO/IFR/UISの前run結果を引き継ぎ、制限回避・新規登録なし。科学・production候補はWDI R&Dが取得された一方、農業value-added indicatorはAPI archived、製造・物流は値取得なし。技術指標はMETR/AI価格/IRENA/roboticsの既存live記録を候補として再利用可能性を確認するに留まり、新規長期series取得なし。
+- 必要労働時間は計算せず、家計バスケット、地域・世帯特性、税・保険・給付、非労働所得、同一母集団の手取り時給が不足。モデル世帯未確定を維持。
+- 検証: direct `.venv/bin/pytest -q` 127 passed。`uv run` Ruff/pytestはuv cache lockのread-only filesystemにより起動失敗。標準`.venv/bin/ruff`で既存pipeline/testsを再実行する。旧ライブdata hash、歴史run SHA、Historical packet/store、catalog checker、`git diff --check`を最終確認する。Frontend・CI/Pagesへの公開値反映なし。
+- 次段階8C-3R-4（PITと改訂統計の再評価）は未着手。JANA/userの8C-3R-3指標・データ取得レビューおよび別承認待ち。

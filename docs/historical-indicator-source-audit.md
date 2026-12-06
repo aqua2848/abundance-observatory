@@ -62,3 +62,20 @@ This matrix is intentionally conservative. The exact report release month, lates
 - PIT-ineligible evidence is excluded from PIT hypothesis assessment, but remains in the packet with its reason; it is not merely “pending content verification.”
 - Where a source cannot be retained, record retrieval/check time, exact version, locator, claim, verification method and storage/reuse limit.
 - A quantitatively valid CPI value can remain usable as a descriptive observation while its link to H6 is `contextual`; data quality and hypothesis admissibility are separate.
+
+## Phase 8C-3R-3 actual acquisition results
+
+See [`historical-indicator-acquisition-results.md`](historical-indicator-acquisition-results.md) for request counts, series definitions, nulls, and cutoff interpretation; exact unreviewed observations remain in the private review bundle. This subsection records the main result: the WDI bounded API trial parsed 16/20 country-series requests into valid JSON (8 series codes × Japan/World); two codes were not queryable for either region. The official Japan CPI page's current 2020-base CSV was retrieved and parsed; it provides 2020-01 onward but is not a historical PIT vintage. No new PIT release values were added.
+
+### Confirmed endpoint behavior
+
+| Source | Tested endpoint/data | Result | Classification and limitation |
+|---|---|---|---|
+| World Bank WDI | Individual country/indicator API for `SP.DYN.LE00.IN`, `EG.ELC.ACCS.ZS`, `EG.ELC.RNEW.ZS`, `GB.XPD.RSDV.GD.ZS`, `SL.TLF.CACT.ZS`, `SL.UEM.TOTL.ZS`, `SI.POV.GINI`, `SL.GDP.PCAP.EM.KD`; 2010–2025; JPN/WLD | 16 JSON payloads, 219 numeric values, 37 null year rows | Current-vintage retrospective revised. API metadata says lastupdated 2026-11-11. Not PIT; no snapshot-history parameter used. Attribution required; source-specific original-provider notices remain to be checked. |
+| World Bank WDI | `SH.UHC.SRVS.CV.XD`, `EA.PRD.AGRI.KD`; JPN/WLD | HTTP 200 but JSON API error “indicator was not found. It may have been deleted or archived” | Failed data retrieval, not an empty measured series. No replacement was guessed. |
+| Statistics Bureau of Japan | `https://www.stat.go.jp/data/cpi/2020/csv/zmi2020aa.csv` linked from CPI results page | HTTP 200, `application/octet-stream`, 537,956 bytes, CP932 CSV, 88 rows, 786 columns; parsed 144 All-items/Food monthly values for 2020–2025 | Current 2020-base retrospective file; file last-modified header 2026-11-19, no documented issue/version date in file. Reuse terms were not confirmed; retained privately only. |
+| WHO GHO | Prior R2 sample `WHOSIS_000001` OData request | Valid JSON sample record in R2 | The 8C-3R-3 run did not obtain a multi-year matched UHC/health-coverage series from this endpoint. The WDI UHC candidate code above was unavailable. |
+
+The CPI results page exposes different historical bases and a separately linked 2025-base long series; it says older indices are converted/connected and refers users to its linking methodology. A converted connection series is not the same vintage as the original year-specific base tables. The 2022-11 PIT observation remains in the earlier dated packet; the current CSV's 2022-11 row is a retrospective file value with a different display precision, not a new PIT release or an identified revision event. Exact values stay in private review artifacts.
+
+Other source checks are carried from the 8C-3R-2 probe and were not newly retried in this run: OECD endpoint responses exceeded the bounded payload or returned server errors for the guessed trial flow; ILOSTAT returned access/query errors; FAOSTAT unauthenticated endpoint returned 401; UNIDO returned dataset metadata but no series observation; IFR product page was available but detailed installation/stock data access remains unclear or potentially paid; UIS bulk page returned HTML but no selected statistical dataset was parsed. These outcomes do not establish general provider unavailability.

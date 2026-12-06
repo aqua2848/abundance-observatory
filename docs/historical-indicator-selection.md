@@ -69,7 +69,15 @@ Develop standardized task-completion cost/quality and human oversight time for A
 
 For each date, use only source versions demonstrably public by the Asia/Tokyo cutoff in `point_in_time_reconstruction`. A year-end date does not make that year's unpublished annual statistic available. Current APIs and current releases belong in `retrospective_revised` unless the exact contemporaneous edition is established. Retrospective evaluation (for example a later benchmark test of an older model) remains separate. No values are interpolated to the historical report cadence.
 
-See [`historical-indicator-catalog.md`](historical-indicator-catalog.md) for the candidate-series contract and [`historical-indicator-source-audit.md`](historical-indicator-source-audit.md) for acquisition evidence, terms and uncertainty.
+See [`historical-indicator-catalog.md`](historical-indicator-catalog.md) for the candidate-series contract and [`historical-indicator-source-audit.md`](historical-indicator-source-audit.md) for acquisition evidence, terms and uncertainty. The 8C-3R-3 bounded acquisition outcomes are in [`historical-indicator-acquisition-results.md`](historical-indicator-acquisition-results.md); its actual values and private packets are not part of this public document.
+
+## Phase 8C-3R-3 acquisition note
+
+The WDI current-vintage API yielded annual Japan/World data for life expectancy, electricity access, renewable electricity output, R&D expenditure, labor-force participation, unemployment, Gini, and GDP per person employed. Japan/World UHC and agriculture value-added-per-worker API requests returned deleted/archived indicator errors, so no replacement codes were guessed. Japan Gini is sparse and World Gini is all null in this query window. The official Statistics Bureau national CPI 2020-base CSV yielded monthly all-items and food indices for 2020-01–2025-12. Both inputs are retrospective revised, not five-cutoff PIT vintages.
+
+The current-vintage WDI API's `lastupdated` is not an observation-specific publication date. The CPI page separates 2010-, 2015-, 2020-, and 2025-base products and reports a linked long-run series with conversion/connection rules; CPI base series must remain separate unless the documented official linking method and vintage are retained. The 2022 CPI 2020-base November PIT record and MHLW October preliminary real-wage observation already in the prior packet remain unchanged. Detailed retrieval, values, missingness, limitations, and provenance are summarized in the acquisition-results document and preserved in the private run.
+
+Eight WDI indicator codes were successfully parsed across two regions (16 valid responses); the chosen but archived UHC and agricultural productivity codes failed in both regions. There are 256 WDI year rows, of which 219 are numeric and 37 null, plus 144 non-null CPI observations. These are observation counts, not coverage or progress scores. No PIT value was newly admitted in this run.
 
 ## Decision gate
 
