@@ -603,5 +603,6 @@
 ### 検証・判断
 
 - 調査資料は設計文書のみ。v1.0の定期運用、data、workflow、Pagesを変更しない。5時点のサンプルは方法論確認用であり、公式評価ではない。
-- 文書の最終差分と`git diff --check`を確認後、承認範囲内で文書のみcommit/pushし、既存CI結果を確認する。ローカルNode 18の環境変更やGitHub CLI認証再設定は行わない。
+- 文書差分は`git diff --check`成功。READMEのPython検証は正式cloneが実行環境上read-onlyのため`.venv`を`/tmp`へ分離して再試行したが、依存wheel取得時にPyPI DNSが失敗し、ruff/pytest/schema/milestone/snapshot CLIはローカル実行未完了。Python/Node環境やGitHub CLI認証は変更していない。
+- 文書5ファイルのみcommit [07fec71](https://github.com/aqua2848/abundance-observatory/commit/07fec71cffb64245a470066c985ef29229a2f6e2)し、`main`へpush。GitHub CI run [47603906220](https://github.com/aqua2848/abundance-observatory/actions/runs/47603906220) success、Pages deploy run [47603905902](https://github.com/aqua2848/abundance-observatory/actions/runs/47603905902) success。コード/データ変更がないため、機能E2Eは本Phaseの検証対象外。
 - **Phase 8A判定:** 方法論・調査・計画の成果を提示。5時点のPIT適格性を確定したものではない。Phase 8Bへは自動移行せず、ユーザー承認待ち。
