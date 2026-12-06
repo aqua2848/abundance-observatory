@@ -632,5 +632,6 @@
 
 - 合成fixtureで一時directoryへのimport/no-op/store validationを確認。実際のhistorical dataは取り込んでいない。レビューeventの記録Schemaはあるが、review承認を書き込むCLI/UIは用意していない。assessment/report生成・UI・public deployment連携も未実装。
 - 初回push `ac76b3aa80fc55e992c532e57b1c53176b3c232b`のCI run [47607168299](https://github.com/aqua2848/abundance-observatory/actions/runs/47607168299)ではRuffとfrontend jobは成功したが、pytest 2件が失敗した。テストがローカル絶対パス`/home/aqua/...`を固定し、GitHub runner上のcheckout pathと異なったため。実装のROOT基準path guardに合わせ、テストを現在のrepo rootからパス生成するよう修正した。Pages run [47607168301](https://github.com/aqua2848/abundance-observatory/actions/runs/47607168301)のbuild/deploy自体は成功した。
-- path test修正後のローカル検証はRuff成功、118 tests成功。修正commitのCI/Pages確認はこれから実施。実取得テストを完了扱いしない。
-- **Phase 8BはCI成功後に報告。Phase 8C以降は未着手で、別途ユーザー承認が必要。**
+- path test修正commit `3ace003b04beaf985b19dd96cdcb623706ba9e76`ではCI run [47607282645](https://github.com/aqua2848/abundance-observatory/actions/runs/47607282645)のpipeline/frontend両job成功（Ruff、118 pytest、既存signals/monthly/schema/snapshot検査、Node 24 lint/typecheck/Vitest/build）。Pages run [47607282592](https://github.com/aqua2848/abundance-observatory/actions/runs/47607282592)のbuild/deploy成功。続くPlaywright公開サイトrun [47607342374](https://github.com/aqua2848/abundance-observatory/actions/runs/47607342374)も成功し、Artifact `public-site-browser-screenshots`（7日保持）を保存した。初回runner固有テスト不一致はrepo-root基準のfixture pathで解消。ブラウザー確認は公開site E2E workflowであり、Phase 8BにUI変更はない。
+- CIで`pipeline.snapshot`がrunnerの一時checkout上で成功した。ローカルの本番dataにはsnapshot追記していない。実データによるhistorical取得・取込は行っていない。
+- **Phase 8Bは完了。Phase 8C以降は未着手で、別途ユーザー承認が必要。**

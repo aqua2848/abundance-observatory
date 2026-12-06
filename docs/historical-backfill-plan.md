@@ -1,6 +1,6 @@
 # Historical Backfill 実装計画案（Phase 8A成果）
 
-**状態:** Phase 8B実装・ローカル検証完了、GitHub CI確認待ち。8C〜8Gは未承認・未着手。
+**状態:** Phase 8B実装・CI検証完了。8C〜8Gは未承認・未着手。
 **目的:** v1.0の定期collector、観測・signal・hypothesis・monthly reportを壊さず、履歴再構成を隔離・再現・レビュー可能にする。
 
 ## 1. 設計原則と保存分離
@@ -122,7 +122,7 @@ Phase 8B onward starts only after separate user approval. 8B requires isolated s
 - [x] JANA packetのschema/semantic validation、明示path import、dry-run/no-op/collision/atomic write
 - [x] 合成fixtureとT01–T30相当の境界検査
 - [x] v1.0 collector・定期workflow・既存dataは無変更
-- [ ] GitHub Actions CIの合格確認
+- [x] GitHub Actions CIの合格確認
 - [x] Phase 8C実取得可能性に必要なネットワーク状態の追加確認（ローカルDNS制約と既存runner実績を区別）
 
 チェック完了後も8Cは別承認が必要。公式データ実測の本番取込やHistorical UIは含まない。
