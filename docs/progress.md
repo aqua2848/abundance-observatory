@@ -35,7 +35,10 @@
 - READMEのPython検証: `uv sync --extra dev`成功、Ruff成功（cacheを/tmpへ指定）、pytest 118件成功、signals dry-run・monthly report dry-run・観測JSON Schema・CLI・milestone schema・隔離snapshot・snapshot schema検証は成功。既存snapshotは変更なし。
 - 合成JANA fixtureの正式packet validatorも成功。隔離実資料storeのvalidate-store成功。
 - Frontendローカル確認は未完了。正式cloneに`frontend/node_modules`がなく、Node 24は利用可能だがeslint/tsc/vitestが導入されていない。`npm install`等の環境変更は行っていない。GitHub CIで確認する。
-- `git diff --check`成功。CI/Pages・commit/pushは引き続き実行する。
+- `git diff --check`成功。commit `ace6907c075f204307e92577f1292e41c680174d` を作成し`main`へpush。
+- GitHub Actions: CI run [47613173527](https://github.com/aqua2848/abundance-observatory/actions/runs/47613173527)、Pages deploy run [47613173545](https://github.com/aqua2848/abundance-observatory/actions/runs/47613173545)、Public site browser check run [47613221984](https://github.com/aqua2848/abundance-observatory/actions/runs/47613221984) がすべてsuccess。CIでfrontend lint/typecheck/test/buildとPython全suiteが成功。Playwright E2E成功、Artifact `public-site-browser-screenshots`（14,494,384 bytes、未期限切れ）を確認。
+- 公開URL `https://aqua2848.github.io/abundance-observatory/` と生成JS/CSS、`data/observations/world_bank.json`、`data/reports/2026-12.json` はHTTP 200。Pagesの再デプロイを確認。
+- ローカルNode品質コマンドは依存未導入により未実行。CIで同等項目が成功したため、環境変更はしていない。
 
 ## 2026-11-30 — Phase 0: 設計・実装計画
 
