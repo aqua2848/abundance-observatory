@@ -155,3 +155,14 @@ Phase 8C-1は実資料取得・変換・validator・隔離store取込を実行�
 Evidence packetではsource versionに任意の`acquisition_status`/`retrieval_validation`、claimに任意の`content_review_status`/`content_review_method`を追加。`hypothesis_evidence_links`は任意の仮説別`relation`、`admissibility`、`admissibility_reason`を保持できる。reportのhypothesis evidence linkも採用状態を引き継げる。旧packet/reportは従来どおり構造検証可能で、新方法論フィールドの欠落を確認済み・usableと推定しない。`historical-assessment-2` method versionではPIT eligibility、checked locator、directional usable evidence、およびmixedの相反方向をsemantic validatorが検査する。これは内容の真偽を証明しない。
 
 PITと`retrospective_revised`を別modeとして保つ。後者では後年の初回確報・改訂値を当時の知識と混同せず利用できるが、取得値とvintageを明示する。8C-3R-2で共通指標を選定し、8C-3R-3で取得、8C-3R-4でPITと改訂済み系列を分けて再評価する。本作業では大規模な資料調査・改訂系列取得を行わない。
+
+## 2026-12-06 — Phase 8C-3R-2 共通定量指標選定（提案）
+
+- 現行`config/indicators.json`を実査し、26 definitionsを確認。現行definitionは既存8 domain IDに分布し、UIの正式10 domain (`intelligence`, `science`, `robotics`, `energy`, `production`, `work`, `institutions`, `living-cost`, `distribution`, `health`)のうちscienceとproductionはlive measurementが未定義。変更はしていない。
+- 定量定点観測と定性event観測を補完関係として整理。existing `leading/outcome/contextual`は不変。`Core/Driver/Context`はレビュー優先分類として文書で提案し、ATIのweightやSchema fieldにはしていない。
+- 全10領域のseries候補と既存ID再利用関係をCSVに整理。最小実用案は19系列の候補で、分母や地域/基準年別に別seriesを持つ。必要労働時間、quality-adjusted AI/robot task cost等は直接系列が確立せず、代替proxyで穴を隠さない。
+- 5時点についてPIT availabilityとretrospective availabilityを別欄で保守的に記述。利用可能性matrixは観測取得済みを意味しない。PITはdated vintage未確認を基本とし、CPIのbase changes、WDI/WHO/ILO等current vintage、年次の公表遅延を分離。
+- source trial: WDI Japan life expectancy endpoint returned valid two-part JSON with one row; WHO OData returned valid JSON with one row; UNIDO INDSTAT4 dataset metadata parsed (current `INDSTAT 2026`, ISIC Rev.4); Statistics Bureau CPI official listing returned HTML declaring Shift_JIS; UIS bulk resources page returned HTML. OECD dataflow endpoint returned HTTP 200 JSON but exceeded 64 KiB capture limit without saving body; narrower trial endpoint returned HTTP 500. ILOSTAT page returned 403 and unverified API query 400. FAOSTAT unauthenticated endpoint returned 401; no token/account requested. IFR World Robotics page returned HTML; detailed series may require paid product. These are endpoint tests only, not all observation values or PIT vintages.
+- source terms/reuse are per dataset/file. WHO/World Bank current data do not themselves establish old vintages. UNIDO current metadata is not a historical release. No raw high-volume dataset was acquired.
+- `docs/historical-necessary-labor-time-design.md` defines a household net-resource constraint model and leaves one adult/two adults/child household choices pending. No value, model household, ATI, or T/E/S score was selected.
+- public docs and private run `historical/phase-8c3r2/20261206T095757Z/` retain the audit. R-1 acquisition/content/admissibility distinctions remain explicit. R-3 common-series collection, R-4 revised series, and cross-date comparison require separate approval.

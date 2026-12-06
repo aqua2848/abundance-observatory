@@ -755,3 +755,31 @@
 - 失敗した試行runは8件を非公開領域に保持。正常完了run以外を選択報告に含めない。正確な検索クエリの機械記録と検索範囲は不十分で、英語・国際機関・公開webページに偏りがある。eligibleは時間的適格性だけを示し、主張の正確性を承認しない。
 - JANA用集約物：`jana-review-phase-8c3.md`（各時点の波及9段階を追加）、`phase-8c3-evidence-index.csv`（43行、仮説link単位）、`phase-8c3-run-summary.json`（report revision 2を選択）。全て同じ非公開historical領域に保存し、集約ファイルSHA256SUMSを作成。Phase 8C-3のraw資料・packet・reportを公開Gitへ登録していない。
 - Phase 8C-3に伴うliveコード・データ・workflowの変更なし。公開用の進捗記録のみを更新。Phase 8C-4は未着手。JANA・ユーザーのレビュー待ち。
+
+## 2026-12-06 — Phase 8C-3R-2 共通定量指標・取得元選定
+
+### 実施内容
+
+- 開始時点は`main`/`origin/main`とも`93e7533d2cffd00e8fcfaf28d9a506033a85ae6f`、worktree clean。`config/indicators.json`を実査し、live指標定義26件を確認。formal 10 domainsのうちlive定義は8 IDsに存在し、`science`と`production`は未定義。live定義・観測値・collector・workflowは変更していない。
+- 定量的定点観測と定性的event観測を分離した補完設計を作成。既存leading/outcome/contextualは維持し、Core/Driver/Contextは選定優先度の文書上の提案に限定。ATI weight・score・schema fieldではない。
+- 既存26件と追加候補28件、合計54 series candidate rowsを`docs/historical-indicator-catalog.csv`に整理。候補は地域/定義/単位がひとつのseries contractになるよう記録。最小実用セットは19系列の提案であり採択済みではない。セット数を達成するためのproxy採用はしていない。
+- 公式source trial: WDI Japan life-expectancyのAPI応答を2要素JSONとしてparseし2020観測行1件を確認（APIのcurrent vintageでありPIT値ではない）。WHO GHO ODataは1 rowのJSONを確認。UNIDO INDSTAT Rev.4はcurrent `INDSTAT 2026` dataset metadataをJSONとして取得。統計局CPI pageはHTML 200 / Shift_JIS宣言で取得。UIS bulk pageはHTML取得。OECD dataflow APIはJSON 200だが64KiB上限を超え本文保存なし、特定flow試験はHTTP 500。ILOSTAT page 403/API query 400。FAOSTAT unauthenticated query 401（token/accountなし）。IFR product page HTML取得、詳細DBは有料可能性ありとして採用しない。MHLW official pageは公表時速報/確報と改訂注意を確認したが新ファイルは取得していない。
+- 調査試験はAPI availability / response format / sample record existenceを示すのみ。時点別PIT vintage、全期間系列、利用条件、claim内容の独立検証を完了した意味ではない。大容量データ・有料アクセス・登録・制限回避なし。
+- 5基準日についてPIT vintage確認とcurrent retrospective series availabilityを別列で整理。PITで当時版未確認なら未確認とし、現在APIの過去値を当時版へ昇格しない。必要労働時間は税・給付・net earningsに応じた世帯resource constraintとして設計案を記載したが、数値・モデル世帯選定なし。
+- 非公開調査run `20261206T095757Z`に小規模source responses/manifest/headers/hashを保存。public docsに大容量・非公開dataは含めない。
+
+### 成果文書
+
+- [`historical-indicator-selection.md`](historical-indicator-selection.md)
+- [`historical-indicator-catalog.md`](historical-indicator-catalog.md) / [CSV](historical-indicator-catalog.csv)
+- [`historical-indicator-source-audit.md`](historical-indicator-source-audit.md)
+- [`historical-necessary-labor-time-design.md`](historical-necessary-labor-time-design.md)
+- [`historical-backfill-plan.md`](historical-backfill-plan.md) Phase 8C-3R-2追記
+
+### 未解決・次の承認待ち
+
+- PITに必要な版別公開日時・発表値は指標/sourceごとに検証が必要。現行APIが過去値を返しても過去vintageを証明しない。
+- FAOSTAT token-protected endpointの代わりに利用可能な公開downloadの小規模テスト、OECD/ILOSTATの正確なflow/series ID検証、IFRの無償代替、利用条件のファイル別確認が必要。
+- Japan model household（単身/成人2人/子ども世帯、賃貸/持家、地域）とneeds standardはユーザー承認待ち。
+- 8C-3R-3のseries acquisition、5時点共通実測収集、8C-3R-4改訂統計再評価は未着手。JANA/ユーザーの指標選定レビューと別承認を待つ。
+- 非公開run pathは`/home/aqua/data/abundance-observatory/historical/phase-8c3r2/20261206T095757Z/`。全成果物にSHA256SUMSを生成後、Gitに非公開rawデータを追加しない。
