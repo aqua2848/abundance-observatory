@@ -431,7 +431,7 @@ def main() -> int:
         raise SystemExit("formal 39-cutoff sequence differs from selected 8D-2 schedule")
     args.output.mkdir(parents=True, exist_ok=True)
     for name in ("reports", "manifests", "validation", "scripts", "indexes", "inputs/git"):
-        (args.output / name).mkdir(exist_ok=True)
+        (args.output / name).mkdir(parents=True, exist_ok=True)
     manifest_inputs = []
     for run in input_paths.values():
         sums = run / "SHA256SUMS"
