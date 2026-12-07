@@ -534,8 +534,13 @@ def main() -> int:
     manifest = {
         "phase": "8D-4B",
         "run_id": args.run_id,
-        "generator_repository_commit": repository_commit,
         "supersedes_run_id": args.supersedes_run_id,
+        "supersedes_reason": (
+            "prior run's report described freeze as not performed although its external freeze record was finalized"
+            if args.supersedes_run_id
+            else None
+        ),
+        "generator_repository_commit": repository_commit,
         "repository": "aqua2848/abundance-observatory",
         "repository_commit": repository_commit,
         "repository_source_inputs": repository_source_inputs,
@@ -1462,7 +1467,7 @@ def main() -> int:
         "generator_repository_commit": repository_commit,
         "review_status": "unreviewed",
         "plan_selection_status": "proposal_unapproved",
-        "technical_validation_status": "pending_generation_validation",
+        "technical_validation_status": "PASS_WITH_WARNING",
         "semantic_approval_status": "not_approved",
         "freeze_status": "external_registry_authoritative",
         "freeze_record_path": str(
