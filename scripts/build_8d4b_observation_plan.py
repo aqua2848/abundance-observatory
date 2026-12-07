@@ -175,6 +175,18 @@ P0_IDS = {
     "necessary_hours_with_nonlabor_income",
     "employment_independent_needs_coverage",
 }
+P2_IDS = {
+    "basic_sanitation_access",
+    "candidate_rd_gdp_oecd_jp",
+    "candidate_researchers_fte_uis_jp",
+    "candidate_electricity_price_household_oecd",
+    "life_expectancy_at_birth",
+    "cpi_health",
+    "cpi_housing",
+    "cpi_transport_communications",
+    "cpi_utilities",
+    "candidate_gini_pre_tax_transfer_oecd",
+}
 SPLITS: dict[str, list[tuple[str, str]]] = {
     "ai_inference_token_price": [
         ("input", "input tokens"),
@@ -255,6 +267,11 @@ def plan_priority(indicator_id: str) -> tuple[str, str]:
         return (
             "P0",
             "direct life/outcome or necessary-needs observation priority proposed for core continuity",
+        )
+    if indicator_id in P2_IDS:
+        return (
+            "P2",
+            "supporting context candidate for interpretation; not a substitute for direct household/outcome observation",
         )
     if indicator_id in LONG_TERM or any(
         token in indicator_id for token in ("metr", "ai_", "robot", "lcoe", "battery")
