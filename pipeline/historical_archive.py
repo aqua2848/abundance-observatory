@@ -346,6 +346,9 @@ def validate_coverage_record(
         for value in (numerator, denominator)
     ):
         return errors
+    for key, value in (("numerator", numerator), ("denominator", denominator)):
+        if value is not None and value < 0:
+            errors.append(f"{key} must be nonnegative")
     if coverage is not None:
         if isinstance(coverage, bool) or not isinstance(coverage, (int, float)):
             errors.append("coverage must be a finite number or null")
@@ -355,7 +358,7 @@ def validate_coverage_record(
         if coverage is not None:
             errors.append("undefined count requires null coverage")
         return errors
-    if numerator < 0 or denominator < 0 or numerator > denominator:
+    if numerator > denominator:
         errors.append("coverage counts must be integers satisfying 0 <= numerator <= denominator")
     if denominator == 0 and coverage is not None:
         errors.append("zero denominator requires null coverage")
@@ -682,9 +685,14 @@ def validate_archive_indexes(
 def validate_frozen_run(run_dir: str | Path, freeze_record: dict[str, Any]) -> list[str]:
     root = Path(run_dir)
     errors: list[str] = []
+    if root.is_symlink():
+        return ["run root is a symlink"]
+    root = root.resolve()
+    if any(path.is_symlink() for path in root.rglob("*")):
+        errors.append("run contains a symlink")
     sums = root / "SHA256SUMS"
     if sums.is_symlink() or not sums.is_file():
-        return ["SHA256SUMS missing"]
+        return errors + ["SHA256SUMS missing"]
     actual = sha256_file(sums)
     if actual != freeze_record.get("sha256sums_sha256"):
         errors.append("SHA256SUMS hash differs from freeze record")
@@ -722,7 +730,11 @@ def validate_frozen_run(run_dir: str | Path, freeze_record: dict[str, Any]) -> l
         listed_paths.add(rel)
         file_path = root / rel
         listed += 1
-        if file_path.is_symlink() or not file_path.is_file():
+        try:
+            beneath_root = file_path.resolve(strict=False).is_relative_to(root)
+        except OSError:
+            beneath_root = False
+        if not beneath_root or file_path.is_symlink() or not file_path.is_file():
             errors.append(f"listed file missing: {rel}")
         elif sha256_file(file_path) != digest:
             errors.append(f"hash mismatch: {rel}")
@@ -731,7 +743,7 @@ def validate_frozen_run(run_dir: str | Path, freeze_record: dict[str, Any]) -> l
     actual_paths = {
         path.relative_to(root).as_posix()
         for path in root.rglob("*")
-        if path.is_file() and path != sums
+        if path.is_file() and path not in {sums, root / "SHA256SUMS.pending"}
     }
     if actual_paths != listed_paths:
         errors.append("run file set differs from the frozen manifest")

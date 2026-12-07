@@ -46,11 +46,16 @@ def finalize(
             pending_payload = json.loads(pending_record.read_text(encoding="utf-8"))
             if pending_payload != existing_record:
                 raise ValueError("published and pending freeze records differ")
-            pending_record.unlink()
-            if pending_sums.exists():
-                pending_sums.unlink()
+            if pending_sums.exists() and pending_sums.read_bytes() != sums.read_bytes():
+                raise ValueError("published and pending SHA256SUMS differ")
+            # Validate the committed pair before removing recovery evidence. If
+            # validation fails, retain the pending files for audit/recovery.
             if not validate_frozen_run(run_dir, existing_record):
+                pending_record.unlink()
+                if pending_sums.exists():
+                    pending_sums.unlink()
                 return existing_record
+            raise ValueError("published freeze is invalid; pending recovery artifacts preserved")
         raise FileExistsError("refusing to overwrite a run with an existing freeze record")
     if sums.exists() and not pending_record.exists():
         raise FileExistsError("run already has SHA256SUMS; refusing to overwrite")
@@ -60,6 +65,8 @@ def finalize(
     validation_result = json.loads(validation_path.read_text(encoding="utf-8"))
     if validation_result.get("status") != validation_status:
         raise ValueError("freeze validation status differs from final validation artifact")
+    if validation_result.get("run_id") != run_dir.name:
+        raise ValueError("final validation artifact run_id differs from run directory")
     manifest_path = run_dir / "manifests" / "input-manifest.json"
     if not manifest_path.is_file():
         raise ValueError("input manifest missing")
@@ -80,10 +87,16 @@ def finalize(
             os.replace(pending_sums, sums)
         elif sha256_file(sums) != pending_payload.get("sha256sums_sha256"):
             raise ValueError("published SHA256SUMS does not match pending freeze record")
+        errors = validate_frozen_run(run_dir, pending_payload)
+        if errors:
+            raise ValueError(
+                "prepared freeze failed verification; registry not published and "
+                "recovery artifacts preserved: " + "; ".join(errors)
+            )
         _publish_exclusive(pending_record, registry_record)
         errors = validate_frozen_run(run_dir, pending_payload)
         if errors:
-            raise ValueError("recovered freeze failed verification: " + "; ".join(errors))
+            raise ValueError("published freeze failed verification: " + "; ".join(errors))
         return pending_payload
 
     for path in run_dir.rglob("*"):
@@ -108,6 +121,7 @@ def finalize(
         "phase": phase,
         "finalized_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "input_manifest_sha256": sha256_file(manifest_path),
+        "final_validation_sha256": sha256_file(validation_path),
         "sha256sums_sha256": hashlib.sha256(sums_text.encode()).hexdigest(),
         "manifest_entry_count": len(entries),
         "validation_status": validation_status,

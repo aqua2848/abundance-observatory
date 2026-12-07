@@ -1,5 +1,17 @@
 # 作業進捗
 
+## 2026-12-07 — Phase 8D-4A 基盤品質改善（未レビュー）
+
+- 開始HEAD/origin/mainは`1de7f89a591dc563084ec672dba52d4639f0fb96`でworktree clean。8D-3(33 entries)、8D-2(15)、8D-1R(67)、8D-1(31)、C4(16)のSHA256SUMS期待値を確認。1D/1R frozen validation成功。3D canonical storeも期待hash一致。8D-2は後続の`historical-backfill-plan.md`変更でinput manifest hash差異が1件あるが、選択run自身のmanifest列挙成果物は正常。8D-2/8D-3は選択済みだが未凍結として扱う。
+- 8D-3設計方針16項目と、労働必須/現金給付で有償労働不要/現物・無償サービスで基礎需要の金銭支払不要、の3状態を方法論に記録。B1/B2/B3は概念定義、B2中心、2025固定基準は第一候補、basket・金額・制度値は未確定。金銭依存度と無償労働の補助候補を既存ID/分母/live指標数を変えず登録。
+- D01原因: freeze recoveryが外部registry公開前にrun全体を検証せず、published record回復では検証前にpending証跡を削除し得た。修正後は公開前後に検証、失敗時はpendingを保持。D02原因: final validationにrun ID照合がなかった。新規finalizeはvalidation `run_id`一致を要求し、validation JSON SHA-256をfreeze recordに結合・検証。古いfreeze recordはhash項目なしでも読み取り可能。
+- D03のone-sided-null時の負数見逃しも回帰テストで確認し修正。D12は8D-2 summaryが9件と記録する一方、ファイル単位の一覧がなく、8D-3 manifestは8 observation JSONを列挙。現行ファイルのhashを明示可能にしたが、第9件の歴史的パス・hashと当時baselineは確定不能のためpartially_resolved。
+- `pipeline/historical_protection.py`と合成テストを追加し、ファイル単位hash、正確な対象path集合、symlink・path traversal・欠落・変更検知を実装。D04-D06、D13-D19およびR4/C4/telemetry/CPI/fact identity監査留保を保持し、担当phase・blocker・解消条件をregister化。
+- 必要労働時間計算器は合成専用の有限候補grid solverであり、連続領域の厳密解、制度閾値発見、週/月の就労資格判定、共有現金給付配分、現物給付の品質/アクセスを保証しないことをstatic reviewで明記。日本の実制度計算器や実測値は追加していない。
+- 保存済みC4/R4入力から8D-1R archiveを2つの独立出力へオフライン再生成。双方byte一致し、crosswalk 1,075、archive 981、cutoff refs 94、metadata revisions 256、missing 37、numeric rows 651、source IDs 63、source versions 64、endpoint 15/15を一致確認。外部取得なし。
+- 8D-4A対象テストとRuffを実行済み。全体ruff、pytest（210 passed）、compileall、signals dry-run、monthly report dry-run、Observation/Milestone Schema、隔離snapshot生成/検証、git diff --checkも成功。残る回帰検証およびprivate runの最終成果物はこの作業中に記録する。
+- 全結果はunreviewed。8D-4B以降・39時点取得・実データ取得・仮説評価変更なし。
+
 ## 2026-12-07 — Phase 8D-3 必要労働時間・基礎生活水準モデル設計
 
 - 開始HEAD `e401b98dcd1898615d1c4b6bf360ba32588265a5`、origin/main一致、worktree clean。8D-2選択runの期待SHA256SUMS hashと15 manifest filesを検証し、C4/R4/8D-1R freeze/hashおよびlive observation hashesも一致。外部取得なし。
