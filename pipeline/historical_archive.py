@@ -704,6 +704,31 @@ def validate_frozen_run(run_dir: str | Path, freeze_record: dict[str, Any]) -> l
             errors.append("input manifest hash differs from freeze record")
         # Frozen legacy 8D-1 manifests may repeat a path as separate lineage references.
         errors.extend(verify_input_manifest(input_manifest, allow_duplicate_identical=True))
+    validation_hash = freeze_record.get("final_validation_sha256")
+    if validation_hash is not None:
+        validation_relative = Path(
+            freeze_record.get(
+                "final_validation_path", "validation/phase-8d1r-final-validation.json"
+            )
+        )
+        if validation_relative.is_absolute() or ".." in validation_relative.parts:
+            errors.append("final validation artifact path is unsafe")
+            validation_relative = Path("validation/phase-8d1r-final-validation.json")
+        validation_path = root / validation_relative
+        if validation_path.is_symlink() or not validation_path.is_file():
+            errors.append("final validation artifact missing or symlinked")
+        elif sha256_file(validation_path) != validation_hash:
+            errors.append("final validation artifact hash differs from freeze record")
+        else:
+            try:
+                validation = json.loads(validation_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                errors.append("final validation artifact is invalid JSON")
+            else:
+                if validation.get("run_id") != freeze_record.get("run_id"):
+                    errors.append("final validation artifact run_id differs from freeze record")
+                if validation.get("status") != freeze_record.get("validation_status"):
+                    errors.append("final validation status differs from freeze record")
     listed = 0
     listed_paths: set[str] = set()
     for line in sums.read_text(encoding="utf-8").splitlines():

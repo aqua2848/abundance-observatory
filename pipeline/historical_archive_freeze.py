@@ -24,6 +24,7 @@ def finalize(
     predecessor_run_id: str | None,
     schema_methodology_version: str,
     validation_status: str,
+    validation_artifact: str = "validation/phase-8d1r-final-validation.json",
 ) -> dict[str, object]:
     run_dir = run_dir.resolve()
     registry_record = registry_record.resolve(strict=False)
@@ -59,8 +60,15 @@ def finalize(
         raise FileExistsError("refusing to overwrite a run with an existing freeze record")
     if sums.exists() and not pending_record.exists():
         raise FileExistsError("run already has SHA256SUMS; refusing to overwrite")
-    validation_path = run_dir / "validation" / "phase-8d1r-final-validation.json"
-    if not validation_path.is_file():
+    validation_relative = Path(validation_artifact)
+    if (
+        validation_relative.is_absolute()
+        or ".." in validation_relative.parts
+        or not validation_artifact
+    ):
+        raise ValueError("validation artifact path must be a safe run-relative path")
+    validation_path = run_dir / validation_relative
+    if validation_path.is_symlink() or not validation_path.is_file():
         raise ValueError("final structured validation result is required")
     validation_result = json.loads(validation_path.read_text(encoding="utf-8"))
     if validation_result.get("status") != validation_status:
@@ -121,6 +129,7 @@ def finalize(
         "phase": phase,
         "finalized_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "input_manifest_sha256": sha256_file(manifest_path),
+        "final_validation_path": validation_relative.as_posix(),
         "final_validation_sha256": sha256_file(validation_path),
         "sha256sums_sha256": hashlib.sha256(sums_text.encode()).hexdigest(),
         "manifest_entry_count": len(entries),
@@ -190,6 +199,10 @@ def main() -> int:
         choices=["PASS", "PASS_WITH_WARNING", "FAIL"],
         default="PASS_WITH_WARNING",
     )
+    parser.add_argument(
+        "--validation-artifact",
+        default="validation/phase-8d1r-final-validation.json",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -201,6 +214,7 @@ def main() -> int:
                 predecessor_run_id=args.predecessor_run_id,
                 schema_methodology_version=args.schema_methodology_version,
                 validation_status=args.validation_status,
+                validation_artifact=args.validation_artifact,
             ),
             ensure_ascii=False,
             indent=2,

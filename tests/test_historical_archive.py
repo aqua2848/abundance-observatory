@@ -249,7 +249,7 @@ def test_finalize_records_external_hash_and_refuses_overwrite(tmp_path, monkeypa
     (run / "manifests" / "input-manifest.json").write_text('{"inputs": []}\n', encoding="utf-8")
     (run / "artifact.csv").write_text("value\n1\n", encoding="utf-8")
     (run / "validation").mkdir()
-    (run / "validation" / "phase-8d1r-final-validation.json").write_text(
+    (run / "validation" / "phase-8d4a-final-validation.json").write_text(
         json.dumps({"run_id": run.name, "status": "PASS"}) + "\n", encoding="utf-8"
     )
     registry = tmp_path / "registry"
@@ -263,10 +263,11 @@ def test_finalize_records_external_hash_and_refuses_overwrite(tmp_path, monkeypa
         predecessor_run_id=None,
         schema_methodology_version="test-v1",
         validation_status="PASS",
+        validation_artifact="validation/phase-8d4a-final-validation.json",
     )
     assert record["status"] == "FINALIZED"
     assert record["final_validation_sha256"] == hashlib.sha256(
-        (run / "validation" / "phase-8d1r-final-validation.json").read_bytes()
+        (run / "validation" / "phase-8d4a-final-validation.json").read_bytes()
     ).hexdigest()
     assert validate_frozen_run(run, record) == []
     with pytest.raises(FileExistsError):

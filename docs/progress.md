@@ -11,6 +11,9 @@
 - 保存済みC4/R4入力から8D-1R archiveを2つの独立出力へオフライン再生成。双方byte一致し、crosswalk 1,075、archive 981、cutoff refs 94、metadata revisions 256、missing 37、numeric rows 651、source IDs 63、source versions 64、endpoint 15/15を一致確認。外部取得なし。
 - 8D-4A対象テストとRuffを実行済み。全体ruff、pytest（210 passed）、compileall、signals dry-run、monthly report dry-run、Observation/Milestone Schema、隔離snapshot生成/検証、git diff --checkも成功。残る回帰検証およびprivate runの最終成果物はこの作業中に記録する。
 - 全結果はunreviewed。8D-4B以降・39時点取得・実データ取得・仮説評価変更なし。
+- D01追加確認: recoveryはpending SUMSを所定位置へ準備後、外部freeze recordを公開する前にrun全体を検証する。検証失敗時はregistry未公開のままpending証跡を保持。既存recordがある異常回復も、検証後にのみsidecarを削除。
+- freeze CLIでPhase固有の安全なrun相対validation artifact pathを指定可能とし、new recordへpathとSHA-256を結合。legacy recordは従来の8D-1R pathをfallbackとして読む。D01/D02回帰テスト込み全pytest 211 passed、Ruff・compileall・diff check successful。
+- Commit `bf95dc89ae7f517bab277409a5fa059b1266a66b` のCI run 47832602638とPages deploy run 47832602522はsuccess。完了後のPhase固有validation-path改善は別commitでpush/CI確認する。
 
 ## 2026-12-07 — Phase 8D-3 必要労働時間・基礎生活水準モデル設計
 
