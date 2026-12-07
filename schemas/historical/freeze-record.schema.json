@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/freeze-record.schema.json",
+  "title": "Historical run freeze record",
+  "type": "object",
+  "required": ["run_id", "phase", "finalized_at", "input_manifest_sha256", "sha256sums_sha256", "manifest_entry_count", "validation_status", "repository_commit", "schema_methodology_version", "predecessor_run_id", "review_status", "status"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "phase": {"type": "string", "minLength": 1},
+    "finalized_at": {"type": "string", "format": "date-time"},
+    "input_manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sha256sums_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "manifest_entry_count": {"type": "integer", "minimum": 1},
+    "validation_status": {"enum": ["PASS", "PASS_WITH_WARNING", "FAIL"]},
+    "repository_commit": {"type": "string"},
+    "schema_methodology_version": {"type": "string"},
+    "predecessor_run_id": {"type": ["string", "null"]},
+    "review_status": {"const": "unreviewed"},
+    "status": {"const": "FINALIZED"}
+  },
+  "additionalProperties": true
+}

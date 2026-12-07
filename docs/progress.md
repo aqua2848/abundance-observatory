@@ -1,5 +1,17 @@
 # 作業進捗
 
+## 2026-12-07 — Phase 8D-1 データ管理・完全性・再現性の正式化
+
+- **状態:** 方法論と追加索引の移行パイロットを実施。全成果物unreviewed、JANA/ユーザー確認待ち。8D-2以降は未着手。
+- 既存Phase 8C-4 runのSHA256SUMS全16項目とR4選択入力43件を検証。現行R4 manifestは105項目/hash `0060f63b…`、過去報告は103項目/hash `bf869725…`。旧manifest checkpointを発見できず、差異原因は未解決として保持。旧runは変更していない。
+- Series、fact候補、observation revision、source/version、Evidence、取得試行、cutoff参照、review eventの論理モデルを追加文書化。旧packet/store Schemaは置換せず、sidecar indexとして追加。
+- 8C-4 crosswalk 1,075行から、全元行を保持するarchive/crosswalk、cutoff参照、catalog、coverage、endpoint参照、Evidence audit registerをオフライン生成。既存candidate IDを確定factと扱わず、fact確定数は0。PIT/Retrospective/Archive/暫定Planned coverageを分離。
+- WDIのmetadata revisionはmeasurement countへ加算しない設計。R4の旧hash由来、全資料のattempt-level transport telemetry、意味的fact統合は未解決として記録。
+- 新設のhash/identity/coverage/endpoint/freeze helperと合成テストを追加。入力から決定的に再生成し、run外freeze registryでSHA256SUMS hashを固定する手順を整備。
+- 2026-12-07時点の実装検証: Ruff passed、pytest 146 passed、signals dry-run passed、monthly report dry-run `changed=false`、Observation/Milestone/Snapshot Schema checks passed。Snapshot生成は一時出力先を指定し、公開データへ書き込んでいない。Frontend依存は未導入で、Node 18.19.1のためローカルfrontend checksは未実行。Node更新・依存導入はしていない。
+- 既存5 cutoffのR4 packet/report/storeと8C-3R-3D canonical storeを再検証済み。R4旧manifest hash由来および309件旧集計との不一致は未解決のまま維持。CoverageのPIT/Archive分子を未確認状態から推定せずnullにした。
+- 非公開runは`/home/aqua/data/abundance-observatory/historical/phase-8d1/<run-id>/`に新規保存し、run外freeze registryとSHA256SUMSで凍結する。GitHub CI/Pages結果はpush後に追記する。既存run/liveデータの取得前後hash比較もrun検証記録に含める。
+
 ## 2026-12-06 — Phase 8C-3R-3B 日本公的統計PIT重点取得
 
 - **状態:** 取得・隔離検証を完了。全記録unreviewed、JANA/ユーザー確認待ち。Phase 8C-3R-3C以降は未着手。

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/coverage-row.schema.json",
+  "title": "Historical coverage row",
+  "type": "object",
+  "required": ["coverage_type", "scope", "numerator", "denominator", "coverage", "review_status"],
+  "properties": {
+    "coverage_type": {"enum": ["Planned", "PIT", "Retrospective", "Archive"]},
+    "scope": {"type": "string", "minLength": 1},
+    "numerator": {"type": ["integer", "null"], "minimum": 0},
+    "denominator": {"type": ["integer", "null"], "minimum": 0},
+    "coverage": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "zero_denominator_status": {"type": "string"},
+    "exclusions": {"type": "string"},
+    "status": {"type": "string"},
+    "review_status": {"const": "unreviewed"}
+  },
+  "additionalProperties": true
+}

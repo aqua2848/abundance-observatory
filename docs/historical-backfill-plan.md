@@ -166,3 +166,13 @@ PITと`retrospective_revised`を別modeとして保つ。後者では後年の�
 - source terms/reuse are per dataset/file. WHO/World Bank current data do not themselves establish old vintages. UNIDO current metadata is not a historical release. No raw high-volume dataset was acquired.
 - `docs/historical-necessary-labor-time-design.md` defines a household net-resource constraint model and leaves one adult/two adults/child household choices pending. No value, model household, ATI, or T/E/S score was selected.
 - public docs and private run `historical/phase-8c3r2/20261206T095757Z/` retain the audit. R-1 acquisition/content/admissibility distinctions remain explicit. R-3 common-series collection, R-4 revised series, and cross-date comparison require separate approval.
+
+## Phase 8D roadmap (approved method direction; staged execution)
+
+- **8D-1:** Formalize historical identity, archive/cutoff views, coverage, reproducibility, and freeze records. Existing packet/store records remain compatible; no observation approval is implied.
+- **8D-2:** Finalize the observation system, indicator selection, and hypothesis assessment method.
+- **8D-3:** Design four basic-needs labor-time measures and the living-standard model. The approved initial reference household is Japan-wide, single adult, age 40, renting; fixed-bundle and era-adaptive standards are both in scope. The needs concept includes food, housing, health, communications, mobility, some recreation, and social participation. This direction does not approve a cost basket or numerical estimate.
+- **8D-4:** Design the 39 cutoff schedule and operating procedure; do not infer that each cutoff requires fresh source retrieval.
+- **8D-5:** Integrate and conduct final methodological acceptance.
+
+The approved display model has three independent layers: (1) technical change, (2) economic/social diffusion, and (3) household-life outcomes. These layers are not a causal staircase. Core/Driver/Context is a prioritization dimension separate from the retained leading/outcome/contextual signal role. Neither classification creates a score or ATI weighting.

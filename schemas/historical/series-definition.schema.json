@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/series-definition.schema.json",
+  "title": "Historical series definition sidecar",
+  "type": "object",
+  "required": ["series_id", "indicator_id", "region_code", "population", "measure", "unit", "review_status"],
+  "properties": {
+    "series_id": {"type": "string", "pattern": "^series-[a-f0-9]{20}$"},
+    "indicator_id": {"type": "string"},
+    "source_series_id": {"type": "string"},
+    "region_code": {"type": "string"},
+    "region_definition": {"type": "string"},
+    "population": {"type": "string"},
+    "measure": {"type": "string"},
+    "method": {"type": "string"},
+    "unit": {"type": "string"},
+    "denominator": {"type": "string"},
+    "base_year": {"type": "string"},
+    "currency": {"type": "string"},
+    "real_currency_base_year": {"type": "string"},
+    "deflator": {"type": "string"},
+    "seasonal_adjustment": {"type": "string"},
+    "frequency": {"type": "string"},
+    "aggregation": {"type": "string"},
+    "quality_boundary": {"type": "string"},
+    "methodology_version": {"type": "string"},
+    "original_dimensions_json": {"type": "string"},
+    "review_status": {"const": "unreviewed"}
+  },
+  "additionalProperties": true
+}
