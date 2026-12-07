@@ -7,12 +7,14 @@ import json
 import pytest
 
 from pipeline.historical_archive import (
+    acquisition_attempt_identity,
     build_coverage_row,
     classify_acquisition,
     fact_candidate_identity,
     is_numeric_observation,
     observation_revision_identity,
     repair_intercharacter_spacing,
+    resolve_reference_candidates,
     series_identity,
     validate_admissibility,
     validate_coverage_record,
@@ -82,14 +84,22 @@ def test_endpoint_reference_required():
 def test_freeze_check_detects_mutation(tmp_path):
     artifact = tmp_path / "index.csv"
     artifact.write_text("x\n", encoding="utf-8")
+    manifest = tmp_path / "manifests" / "input-manifest.json"
+    manifest.parent.mkdir()
+    manifest.write_text('{"inputs": []}\n', encoding="utf-8")
     import hashlib
 
     digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
     sums = tmp_path / "SHA256SUMS"
-    sums.write_text(f"{digest}  index.csv\n", encoding="utf-8")
+    manifest_digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    sums.write_text(
+        f"{digest}  index.csv\n{manifest_digest}  manifests/input-manifest.json\n",
+        encoding="utf-8",
+    )
     record = {
         "sha256sums_sha256": hashlib.sha256(sums.read_bytes()).hexdigest(),
-        "manifest_entry_count": 1,
+        "manifest_entry_count": 2,
+        "input_manifest_sha256": manifest_digest,
         "status": "FINALIZED",
     }
     assert validate_frozen_run(tmp_path, record) == []
@@ -233,11 +243,15 @@ def test_input_manifest_detects_hash_mismatch(tmp_path):
     assert verify_input_manifest(manifest)
 
 
-def test_finalize_records_external_hash_and_refuses_overwrite(tmp_path):
+def test_finalize_records_external_hash_and_refuses_overwrite(tmp_path, monkeypatch):
     run = tmp_path / "run"
     (run / "manifests").mkdir(parents=True)
     (run / "manifests" / "input-manifest.json").write_text('{"inputs": []}\n', encoding="utf-8")
     (run / "artifact.csv").write_text("value\n1\n", encoding="utf-8")
+    (run / "validation").mkdir()
+    (run / "validation" / "phase-8d1r-final-validation.json").write_text(
+        '{"status":"PASS"}\n', encoding="utf-8"
+    )
     registry = tmp_path / "registry"
     registry.mkdir(mode=0o700)
     record_path = registry / "run.json"
@@ -262,6 +276,52 @@ def test_finalize_records_external_hash_and_refuses_overwrite(tmp_path):
             schema_methodology_version="test-v1",
             validation_status="PASS",
         )
+
+
+def test_freeze_recovers_interruption_after_sums_publication(tmp_path, monkeypatch):
+    import pipeline.historical_archive_freeze as freeze_module
+
+    run = tmp_path / "run-recover"
+    (run / "manifests").mkdir(parents=True)
+    (run / "manifests" / "input-manifest.json").write_text('{"inputs": []}\n', encoding="utf-8")
+    (run / "validation").mkdir()
+    (run / "validation" / "phase-8d1r-final-validation.json").write_text(
+        '{"status":"PASS"}\n', encoding="utf-8"
+    )
+    (run / "artifact.json").write_text('{"x":1}\n', encoding="utf-8")
+    registry = tmp_path / "registry-recover"
+    registry.mkdir(mode=0o700)
+    target = registry / "run.json"
+    publish = freeze_module._publish_exclusive
+
+    def interrupt(pending, final):
+        raise OSError("simulated crash before external record publication")
+
+    monkeypatch.setattr(freeze_module, "_publish_exclusive", interrupt)
+    with pytest.raises(OSError):
+        finalize(
+            run,
+            target,
+            phase="8D-1R",
+            repository_commit="test",
+            predecessor_run_id=None,
+            schema_methodology_version="test-v1",
+            validation_status="PASS",
+        )
+    assert (run / "SHA256SUMS").exists()
+    assert target.with_suffix(".json.pending").exists()
+    monkeypatch.setattr(freeze_module, "_publish_exclusive", publish)
+    record = finalize(
+        run,
+        target,
+        phase="8D-1R",
+        repository_commit="test",
+        predecessor_run_id=None,
+        schema_methodology_version="test-v1",
+        validation_status="PASS",
+    )
+    assert record["status"] == "FINALIZED"
+    assert validate_frozen_run(run, record) == []
 
 
 def test_offline_builder_emits_archive_and_cutoff_views_deterministically(tmp_path):
@@ -350,3 +410,147 @@ def test_offline_builder_emits_archive_and_cutoff_views_deterministically(tmp_pa
         csv.DictReader((first / "indexes" / "phase-8d1-observation-archive-index.csv").open())
     )
     assert len(archive) == 1
+    source_versions = list(
+        csv.DictReader((first / "indexes" / "phase-8d1-source-version-catalog.csv").open())
+    )
+    assert source_versions[0]["publication_date"] == "unknown"
+    assert "dataset_updated_at" in source_versions[0]
+    cutoffs = list(
+        csv.DictReader((first / "indexes" / "phase-8d1-cutoff-reference-index.csv").open())
+    )
+    assert len(cutoffs) == 0
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        ("0", True),
+        ("-2.5", True),
+        ("NaN", False),
+        ("sNaN", False),
+        ("Infinity", False),
+        ("-Infinity", False),
+        ("", False),
+        ("unknown", False),
+        ("word", False),
+        (None, False),
+    ],
+)
+def test_numeric_observation_requires_finite_numeric_value(value, expected):
+    assert is_numeric_observation(value, "confirmed") is expected
+
+
+def test_numeric_observation_excludes_failed_roles():
+    assert not is_numeric_observation("10", "retrieval_failed")
+    assert not is_numeric_observation("10", "unconfirmed")
+    assert not is_numeric_observation("10", "confirmed", record_role="cutoff_reference")
+    assert not is_numeric_observation(
+        "10", "confirmed", revision_status="metadata_revision_of_3A_WDI_fact"
+    )
+
+
+def test_cutoff_eligibility_parses_instants_and_keeps_date_precision_conservative():
+    def check(available, precision="datetime"):
+        return validate_cutoff_reference(
+            observation_mode="point_in_time_reconstruction",
+            cutoff="2020-12-31",
+            available_at=available,
+            date_precision=precision,
+            cutoff_timezone="Asia/Tokyo",
+        )
+
+    assert not check("2020-12-31T14:59:59Z")
+    assert check("2020-12-31T15:00:00Z")
+    assert not check("2020-12-31T15:00:00+09:00")
+    assert check("2021-01-01T00:00:00+09:00")
+    assert check("2020-12-31", "date")
+    assert check("2020-12", "month")
+    assert check("2020", "year")
+    assert check("2020-12-30T10:00:00")
+    assert check("bad-value")
+    assert validate_cutoff_reference(
+        observation_mode="retrospective_revised", cutoff="2020-12-31", available_at="2019-01-01"
+    )
+
+
+def test_ambiguous_reference_is_order_independent_and_never_picks_first():
+    ref = {"legacy_observation_id": "legacy", "source_id": "s", "value": "1"}
+    candidates = [
+        {
+            "archive_record_ref": "b",
+            "legacy_observation_id": "legacy",
+            "source_id": "s",
+            "value": "1",
+        },
+        {
+            "archive_record_ref": "a",
+            "legacy_observation_id": "legacy",
+            "source_id": "s",
+            "value": "1",
+        },
+    ]
+    forward = resolve_reference_candidates(ref, candidates)
+    reverse = resolve_reference_candidates(ref, list(reversed(candidates)))
+    assert forward == reverse
+    assert forward["resolution_status"] == "ambiguous"
+    assert forward["archive_record_ref"] == ""
+
+
+def test_pit_reference_cannot_resolve_to_retrospective_candidate():
+    result = resolve_reference_candidates(
+        {
+            "legacy_observation_id": "legacy",
+            "source_id": "s",
+            "value": "1",
+            "observation_mode": "point_in_time_reconstruction",
+            "cutoff": "2022-12-31",
+        },
+        [
+            {
+                "archive_record_ref": "r1",
+                "legacy_observation_id": "legacy",
+                "source_id": "s",
+                "value": "1",
+                "observation_mode": "retrospective_revised",
+            }
+        ],
+    )
+    assert result["resolution_status"] == "temporally_ineligible"
+    assert not result["archive_record_ref"]
+
+
+def test_unknown_identity_requires_scope_and_not_applicable_is_distinct():
+    incomplete = attrs(currency="unknown")
+    assert series_identity(incomplete, provenance_scope="source-a") != series_identity(
+        incomplete, provenance_scope="source-b"
+    )
+    assert series_identity(incomplete, provenance_scope="source-a") != series_identity(
+        attrs(currency="not_applicable"), provenance_scope="source-a"
+    )
+    with pytest.raises(ValueError):
+        series_identity(incomplete)
+    with pytest.raises(ValueError):
+        fact_candidate_identity("series", "unknown")
+    with pytest.raises(ValueError):
+        observation_revision_identity("fact", "unknown", "unknown")
+
+
+def test_coverage_rejects_nonfinite_and_inconsistent_counts():
+    assert validate_coverage_record({"numerator": 1.5, "denominator": 2, "coverage": 0.75})
+    assert validate_coverage_record({"numerator": 1, "denominator": 2, "coverage": 0.9})
+    assert validate_coverage_record({"numerator": 0, "denominator": 0, "coverage": 0})
+    assert validate_coverage_record({"numerator": 0, "denominator": 0, "coverage": float("nan")})
+
+
+def test_acquisition_retry_has_distinct_identity():
+    first = acquisition_attempt_identity(
+        source_url="https://example.test/data",
+        request_started_at="2026-12-07T00:00:00Z",
+        retry_number=0,
+    )
+    retry = acquisition_attempt_identity(
+        source_url="https://example.test/data",
+        request_started_at="2026-12-07T00:00:01Z",
+        retry_number=1,
+    )
+    assert first != retry

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -13,13 +14,17 @@ from pipeline.historical_archive import (
     build_coverage_row,
     canonical_json,
     fact_candidate_identity,
+    is_numeric_observation,
     observation_revision_identity,
     read_csv,
     repair_intercharacter_spacing,
+    resolve_reference_candidates,
     series_identity,
     sha256_file,
     stable_id,
+    validate_archive_indexes,
     validate_endpoint_rows,
+    verify_input_manifest,
     write_csv,
 )
 
@@ -37,12 +42,38 @@ def _verify_manifest(root: Path) -> dict[str, Any]:
         raise ValueError(f"SHA256SUMS missing: {sums}")
     lines = [line for line in sums.read_text(encoding="utf-8").splitlines() if line.strip()]
     errors = []
+    seen: set[str] = set()
     for line in lines:
-        digest, rel = line.split("  ", 1)
-        if not (root / rel).is_file():
+        try:
+            digest, rel = line.split("  ", 1)
+        except ValueError:
+            errors.append(f"invalid manifest line: {line!r}")
+            continue
+        relative = Path(rel)
+        if (
+            len(digest) != 64
+            or any(char not in "0123456789abcdef" for char in digest)
+            or relative.is_absolute()
+            or ".." in relative.parts
+            or rel in seen
+        ):
+            errors.append(f"unsafe, duplicate, or malformed entry: {rel}")
+            continue
+        seen.add(rel)
+        path = root / relative
+        if path.is_symlink():
+            errors.append(f"symlink entry rejected: {rel}")
+        elif not path.is_file():
             errors.append(f"missing: {rel}")
-        elif sha256_file(root / rel) != digest:
+        elif sha256_file(path) != digest:
             errors.append(f"hash mismatch: {rel}")
+    actual = {
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*")
+        if path.is_file() and path.name != "SHA256SUMS"
+    }
+    if actual != seen:
+        errors.append("manifest file set differs from actual run file set")
     if errors:
         raise ValueError(f"run manifest verification failed at {root}: {errors}")
     return {"manifest_entries": len(lines), "sha256sums_sha256": sha256_file(sums)}
@@ -94,17 +125,86 @@ def _load_c4(
         "selected_inputs": selected_inputs,
         "selected_inputs_verified": selected_verified,
         "inventory_missing": inventory_missing,
+        "input_repository_commit": selected_manifest.get("repo_head", "unknown"),
     }
     return rows, freeze
 
 
-def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
+def _locate_previous_8d1_run(root: Path) -> Path | None:
+    registry = root.parents[1] / "freeze-registry" / "phase-8d1"
+    candidates = []
+    if not registry.is_dir():
+        return None
+    for record_path in registry.glob("*.json"):
+        try:
+            record = json.loads(record_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if record.get("phase") == "8D-1" and record.get("status") == "FINALIZED":
+            candidates.append((str(record.get("finalized_at", "")), record_path, record))
+    if not candidates:
+        return None
+    _, record_path, record = max(candidates, key=lambda item: item[0])
+    run = registry.parents[1] / "phase-8d1" / record.get("run_id", "")
+    from pipeline.historical_archive import validate_frozen_run
+
+    if validate_frozen_run(run, record):
+        raise ValueError(f"predecessor 8D-1 run failed freeze verification: {run}")
+    return run
+
+
+def build(
+    root: Path,
+    out: Path,
+    r4_root: Path | None = None,
+    previous_run: Path | None = None,
+) -> dict[str, Any]:
     if out.exists() and any(out.iterdir()):
         raise ValueError(f"output directory must be new and empty: {out}")
     out.mkdir(parents=True, exist_ok=True)
     if r4_root is None:
         r4_root = root.parent.parent / "phase-8c3r4" / "20261206T153000Z-pit-retro-review"
     tables, c4_integrity = _load_c4(root, out, r4_root)
+    previous_run = previous_run or _locate_previous_8d1_run(root)
+    previous_archives: list[dict[str, str]] = []
+    previous_cutoffs: list[dict[str, str]] = []
+    previous_inputs: list[dict[str, Any]] = []
+    if previous_run is not None:
+        previous_registry = (
+            root.parents[1] / "freeze-registry" / "phase-8d1" / f"{previous_run.name}.json"
+        )
+        if not previous_registry.is_file():
+            raise ValueError(f"previous run freeze record is missing: {previous_registry}")
+        previous_freeze = json.loads(previous_registry.read_text(encoding="utf-8"))
+        from pipeline.historical_archive import validate_frozen_run
+
+        previous_freeze_errors = validate_frozen_run(previous_run, previous_freeze)
+        if previous_freeze_errors:
+            raise ValueError("previous run is not intact: " + "; ".join(previous_freeze_errors))
+        previous_archives = read_csv(
+            previous_run / "indexes" / "phase-8d1-observation-archive-index.csv"
+        )
+        previous_cutoffs = read_csv(
+            previous_run / "indexes" / "phase-8d1-cutoff-reference-index.csv"
+        )
+        previous_inputs = [
+            {
+                "artifact": "previous_8d1_run",
+                "path": str(previous_run / "SHA256SUMS"),
+                "sha256": sha256_file(previous_run / "SHA256SUMS"),
+                "required_for_build": True,
+                "selection": "selected",
+                "review_status": "unreviewed",
+            },
+            {
+                "artifact": "previous_8d1_freeze_record",
+                "path": str(previous_registry),
+                "sha256": sha256_file(previous_registry),
+                "required_for_build": True,
+                "selection": "selected",
+                "review_status": "unreviewed",
+            },
+        ]
     r4_selected_inputs = [
         row for row in tables["inputs"] if row.get("artifact") == "R4 selected input"
     ]
@@ -115,12 +215,37 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
     ]
     if r4_selected_hash_errors:
         raise ValueError(f"R4 selected file hash mismatch: {r4_selected_hash_errors}")
+    try:
+        generator_commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=Path(__file__).resolve().parent.parent,
+            text=True,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        generator_commit = "unknown"
+    old_gate_path = root / "reports" / "gate0-quality-review.json"
+    old_gate = (
+        json.loads(old_gate_path.read_text(encoding="utf-8")) if old_gate_path.is_file() else {}
+    )
     (out / "manifests").mkdir(exist_ok=True)
     (out / "indexes").mkdir(exist_ok=True)
     (out / "reports").mkdir(exist_ok=True)
     inputs = []
+    existing_paths: set[str] = set()
+
+    def add_input(item: dict[str, Any]) -> None:
+        key = str(Path(item["path"]).resolve(strict=False))
+        if key in existing_paths:
+            existing = next(x for x in inputs if str(Path(x["path"]).resolve(strict=False)) == key)
+            if existing.get("sha256") != item.get("sha256"):
+                raise ValueError(f"conflicting input hashes for duplicate path: {key}")
+            existing.setdefault("input_references", []).append(item.get("artifact", "unknown"))
+            return
+        existing_paths.add(key)
+        inputs.append(item)
+
     for item in c4_integrity["selected_inputs"]:
-        inputs.append(
+        add_input(
             {
                 "artifact": item.get("artifact", "selected_phase8c4_input"),
                 "path": item["path"],
@@ -128,10 +253,13 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
                 "rows": item.get("rows"),
                 "exists_at_source_audit": item.get("exists"),
                 "selection": item.get("selection", ""),
+                "required_for_build": item.get("selection") == "selected",
                 "revision": item.get("revision", ""),
                 "review_status": "unreviewed",
             }
         )
+    for item in previous_inputs:
+        add_input(item)
     for key, rows in tables.items():
         src = (
             root
@@ -146,15 +274,37 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
                 "inputs": "phase-8c4-input-reconciliation.csv",
             }[key]
         )
-        inputs.append(
-            {"artifact": key, "path": str(src), "sha256": sha256_file(src), "rows": len(rows)}
+        add_input(
+            {
+                "artifact": key,
+                "path": str(src),
+                "sha256": sha256_file(src),
+                "rows": len(rows),
+                "required_for_build": True,
+            }
+        )
+    for item in r4_selected_inputs:
+        path = str(item.get("path", ""))
+        add_input(
+            {
+                "artifact": item.get("artifact", "R4 selected input"),
+                "path": path,
+                "sha256": item.get("sha256"),
+                "selection": "selected",
+                "required_for_build": True,
+                "exists_at_source_audit": item.get("exists") == "True",
+                "rows": item.get("rows"),
+                "review_status": "unreviewed",
+            }
         )
     manifest = {
-        "phase": "8D-1",
+        "phase": "8D-1R",
         "run_id": out.name,
         "status": "unreviewed",
-        "repository_commit": "1f64a4062b8416ec82745e0154dcade9dd8b8a2d",
+        "generator_repository_commit": generator_commit,
+        "input_repository_commit": c4_integrity["input_repository_commit"],
         "input_run": c4_integrity["c4_run_id"],
+        "predecessor_run_id": previous_run.name if previous_run else None,
         "inputs": inputs,
         "c4_sha256sums_sha256": c4_integrity["sha256sums_sha256"],
         "c4_manifest_entry_count": c4_integrity["manifest_entry_count"],
@@ -167,10 +317,17 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
         "r4_selected_input_files": len(r4_selected_inputs),
         "r4_selected_input_files_verified": len(r4_selected_inputs) - len(r4_selected_hash_errors),
         "no_external_retrieval": True,
+        "prior_reported_unique_observation_ids": old_gate.get("unique_observation_ids"),
+        "prior_reported_r4_sums_hash": old_gate.get("R4_SHA256SUMS_expected_file_hash"),
     }
     (out / "manifests" / "input-manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     )
+    manifest_errors = verify_input_manifest(out / "manifests" / "input-manifest.json")
+    if manifest_errors:
+        raise ValueError(
+            "generated input manifest failed verification: " + "; ".join(manifest_errors)
+        )
 
     archive_rows: list[dict[str, Any]] = []
     fact_rows: list[dict[str, Any]] = []
@@ -185,14 +342,14 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
             "indicator_id": dims.get("candidate_indicator", "unknown"),
             "source_series_id": dims.get("series_id", "unknown"),
             "region_code": dims.get("region_normalized_for_candidate_matching", "unknown"),
-            "region_definition": dims.get("region", dims.get("population", "unknown")),
+            "region_definition": dims.get("region_definition", "unknown"),
             "population": dims.get("population", "unknown"),
-            "measure": dims.get("candidate_indicator", "unknown"),
+            "measure": dims.get("measure", "unknown"),
             "method": dims.get("method", "unknown"),
             "unit": dims.get("unit", "unknown"),
             "denominator": dims.get("denominator", "unknown"),
             "base_year": dims.get("base_year", "unknown"),
-            "currency": dims.get("currency", "not_applicable"),
+            "currency": dims.get("currency", "unknown"),
             "real_currency_base_year": dims.get("real_currency_base_year", "unknown"),
             "deflator": dims.get("deflator", "unknown"),
             "seasonal_adjustment": dims.get("seasonal_adjustment", "unknown"),
@@ -205,30 +362,54 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
             key: ("unknown" if value in (None, "") else value)
             for key, value in series_attrs.items()
         }
-        sid = series_identity(series_attrs)
+        provenance_scope = "|".join(
+            str(value or "unknown")
+            for value in (row.get("source_id"), dims.get("series_id"), row.get("source_artifact"))
+        )
+        sid = series_identity(series_attrs, provenance_scope=provenance_scope)
         series_by_identity.setdefault(
             sid,
             {
                 "series_id": sid,
                 **series_attrs,
+                "identity_provenance_scope": provenance_scope,
+                "identity_completeness": "scoped_incomplete_candidate"
+                if any(value == "unknown" for value in series_attrs.values())
+                else "complete",
                 "original_candidate_series_id": dims.get("series_id", ""),
                 "original_dimensions_json": canonical_json(dims),
                 "review_status": "unreviewed",
             },
         )
         raw_period = dims.get("period", "unknown")
-        fact_id = fact_candidate_identity(sid, str(raw_period), str(dims.get("population", "")))
+        fact_id = fact_candidate_identity(
+            sid,
+            str(raw_period),
+            str(dims.get("population") or "unknown"),
+            provenance_scope=artifact_ref,
+        )
         obs_id = row.get("observation_id", "")
         if obs_id:
             legacy_id_counts[obs_id] = legacy_id_counts.get(obs_id, 0) + 1
         role = row.get("source_role", "")
         is_cutoff_ref = role == "cutoff_reference_view_not_new_acquisition"
         is_metadata_revision = role == "metadata_revision_of_3A_WDI_fact"
-        numeric = bool(row.get("value", "").strip())
+        numeric = is_numeric_observation(
+            row.get("value"),
+            row.get("record_status", "unknown"),
+            record_role=role,
+            revision_status=role,
+        )
         source_version_id = row.get("source_version_id", "")
+        release_status = str(dims.get("release_status") or "unknown")
         revision_id = (
-            observation_revision_identity(fact_id, source_version_id, "unknown")
-            if source_version_id and not is_metadata_revision and not is_cutoff_ref
+            observation_revision_identity(
+                fact_id,
+                source_version_id or "unknown",
+                release_status,
+                provenance_scope=artifact_ref,
+            )
+            if not is_metadata_revision and not is_cutoff_ref
             else ""
         )
         archive_ref = stable_id(
@@ -243,6 +424,7 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
                 "legacy_observation_id": obs_id,
                 "input_artifact_row_id": artifact_ref,
                 "series_id": sid,
+                "original_dimensions_json": canonical_json(dims),
                 "fact_candidate_id": fact_id,
                 "observation_revision_id": revision_id,
                 "revision_kind": "metadata_revision"
@@ -259,6 +441,11 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
                 "region_code": dims.get("region_normalized_for_candidate_matching", "unknown"),
                 "population": dims.get("population", "unknown"),
                 "value": row.get("value", ""),
+                "value_parse_status": "finite_numeric"
+                if numeric
+                else "explicit_missing"
+                if not row.get("value", "").strip() and "missing" in role
+                else "non_numeric_or_unknown",
                 "numeric_observation": str(
                     numeric and not is_cutoff_ref and not is_metadata_revision
                 ).lower(),
@@ -271,6 +458,7 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
                 "cutoff_reference": row.get("cutoff", ""),
                 "input_artifact": row.get("source_artifact", ""),
                 "revision_status": role,
+                "release_status": release_status,
                 "fact_relation": "unresolved_candidate",
                 "review_status": "unreviewed",
             }
@@ -307,6 +495,40 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
     write_csv(
         out / "indexes" / "phase-8d1-series-catalog.csv",
         sorted(series_by_identity.values(), key=lambda x: x["series_id"]),
+    )
+    old_series = (
+        read_csv(previous_run / "indexes" / "phase-8d1-series-catalog.csv") if previous_run else []
+    )
+    old_series_by_candidate: dict[str, list[dict[str, str]]] = {}
+    for old in old_series:
+        old_series_by_candidate.setdefault(old.get("original_candidate_series_id", ""), []).append(
+            old
+        )
+    write_csv(
+        out / "indexes" / "phase-8d1-identity-diff.csv",
+        [
+            {
+                "identity_type": "series",
+                "legacy_candidate_id": current.get("original_candidate_series_id", ""),
+                "old_id_candidates_json": json.dumps(
+                    sorted(
+                        item.get("series_id", "")
+                        for item in old_series_by_candidate.get(
+                            current.get("original_candidate_series_id", ""), []
+                        )
+                    ),
+                    sort_keys=True,
+                ),
+                "new_id": current["series_id"],
+                "identity_completeness": current["identity_completeness"],
+                "change_reason": (
+                    "identity separates unknown from not_applicable; "
+                    "incomplete identity receives provenance scope"
+                ),
+                "review_status": "unreviewed",
+            }
+            for current in sorted(series_by_identity.values(), key=lambda item: item["series_id"])
+        ],
     )
     write_csv(out / "indexes" / "phase-8d1-observation-archive-index.csv", archive_rows)
     write_csv(out / "indexes" / "phase-8d1-fact-revision-crosswalk.csv", fact_rows)
@@ -398,26 +620,97 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
         ],
     )
 
-    legacy_archive_ref = {
-        r["legacy_observation_id"]: r["archive_record_ref"]
-        for r in archive_rows
-        if r["legacy_observation_id"]
-    }
-    candidate_archive_ref: dict[str, str] = {}
-    for archived in archive_rows:
-        candidate_archive_ref.setdefault(
-            archived["fact_candidate_id"], archived["archive_record_ref"]
+    source_row_by_archive_ref = {
+        archived["archive_record_ref"]: next(
+            row
+            for row in tables["crosswalk"]
+            if row["artifact_row_id"] == archived["input_artifact_row_id"]
         )
+        for archived in archive_rows
+    }
+    archive_candidates_by_legacy: dict[str, list[dict[str, Any]]] = {}
+    for archived in archive_rows:
+        if archived["legacy_observation_id"]:
+            archive_candidates_by_legacy.setdefault(archived["legacy_observation_id"], []).append(
+                archived
+            )
     ref_rows = []
     for source_row in tables["crosswalk"]:
         if source_row.get("source_role") != "cutoff_reference_view_not_new_acquisition":
             continue
-        source_crosswalk_record = next(
-            r for r in fact_rows if r["legacy_artifact_row_id"] == source_row["artifact_row_id"]
+        legacy_id = source_row.get("observation_id", "")
+        candidates = archive_candidates_by_legacy.get(legacy_id, [])
+        ref_dims = _json_cell(source_row.get("candidate_dimensions", ""))
+        fallback_candidates: list[str] = []
+        if not candidates:
+            for archived in archive_rows:
+                candidate_source = source_row_by_archive_ref[archived["archive_record_ref"]]
+                if source_row.get("source_id") and source_row.get(
+                    "source_id"
+                ) != candidate_source.get("source_id"):
+                    continue
+                if source_row.get("source_version_id") and source_row.get(
+                    "source_version_id"
+                ) != candidate_source.get("source_version_id"):
+                    continue
+                candidate_dims = _json_cell(candidate_source.get("candidate_dimensions", ""))
+                same_dimensions = all(
+                    left in (None, "", "unknown", "not_applicable")
+                    or candidate_dims.get(key) in (None, "", "unknown", "not_applicable")
+                    or left == candidate_dims.get(key)
+                    for key, left in ref_dims.items()
+                )
+                if same_dimensions:
+                    fallback_candidates.append(archived["archive_record_ref"])
+        resolver_candidates = []
+        for candidate in candidates:
+            candidate_source = source_row_by_archive_ref[candidate["archive_record_ref"]]
+            resolver_candidates.append(
+                {
+                    "archive_record_ref": candidate["archive_record_ref"],
+                    "legacy_observation_id": candidate["legacy_observation_id"],
+                    "source_id": candidate_source.get("source_id"),
+                    "source_version_id": candidate_source.get("source_version_id"),
+                    "value": candidate_source.get("value"),
+                    "observation_mode": candidate_source.get("observation_mode"),
+                    "temporal_eligibility": candidate_source.get("temporal_eligibility"),
+                    "available_at": _json_cell(
+                        candidate_source.get("candidate_dimensions", "")
+                    ).get("available_at"),
+                    "date_precision": _json_cell(
+                        candidate_source.get("candidate_dimensions", "")
+                    ).get("available_at_precision"),
+                    "available_timezone": _json_cell(
+                        candidate_source.get("candidate_dimensions", "")
+                    ).get("available_at_timezone"),
+                    "dimensions": _json_cell(candidate_source.get("candidate_dimensions", "")),
+                }
+            )
+        resolution_result = resolve_reference_candidates(
+            {
+                "legacy_observation_id": legacy_id,
+                "source_id": source_row.get("source_id"),
+                "source_version_id": source_row.get("source_version_id"),
+                "value": source_row.get("value"),
+                "observation_mode": source_row.get("observation_mode"),
+                "cutoff": source_row.get("cutoff"),
+                "cutoff_timezone": "Asia/Tokyo",
+                "dimensions": ref_dims,
+            },
+            resolver_candidates,
         )
-        archive_ref = legacy_archive_ref.get(source_row.get("observation_id", "")) or (
-            candidate_archive_ref.get(source_crosswalk_record["fact_candidate_id"], "")
-        )
+        if not candidates and fallback_candidates:
+            resolution_result["candidate_archive_record_refs"] = sorted(set(fallback_candidates))
+            resolution_result["candidate_count"] = len(
+                resolution_result["candidate_archive_record_refs"]
+            )
+            resolution_result["resolution_reason"] = (
+                "legacy observation ID absent; fallback provenance/dimension candidates retained "
+                "without automatic resolution"
+            )
+        archive_ref = resolution_result["archive_record_ref"]
+        resolution = resolution_result["resolution_status"]
+        resolution_reason = resolution_result["resolution_reason"]
         ref_rows.append(
             {
                 "cutoff_reference_id": stable_id(
@@ -426,6 +719,15 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
                 ),
                 "cutoff": source_row["cutoff"],
                 "archive_record_ref": archive_ref,
+                "candidate_archive_record_refs_json": json.dumps(
+                    resolution_result["candidate_archive_record_refs"], sort_keys=True
+                ),
+                "candidate_count": resolution_result["candidate_count"],
+                "resolution_status": resolution,
+                "resolution_reason": resolution_reason,
+                "candidate_exclusion_reasons_json": json.dumps(
+                    resolution_result["candidate_exclusion_reasons"], sort_keys=True
+                ),
                 "source_crosswalk_row_id": source_row["artifact_row_id"],
                 "legacy_observation_id": source_row["observation_id"],
                 "observation_mode": source_row["observation_mode"],
@@ -433,11 +735,35 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
                 "latestness_status": "unknown",
                 "content_status": "unknown",
                 "hypothesis_admissibility": "not_assessed_in_8d1",
-                "reference_resolution": "resolved" if archive_ref else "unresolved",
+                "reference_resolution": resolution,
                 "review_status": "unreviewed",
             }
         )
     write_csv(out / "indexes" / "phase-8d1-cutoff-reference-index.csv", ref_rows)
+    old_cutoff_by_source = {r.get("source_crosswalk_row_id"): r for r in previous_cutoffs}
+    write_csv(
+        out / "indexes" / "phase-8d1-cutoff-reference-diff.csv",
+        [
+            {
+                "source_crosswalk_row_id": row["source_crosswalk_row_id"],
+                "legacy_observation_id": row["legacy_observation_id"],
+                "old_archive_record_ref": old_cutoff_by_source.get(
+                    row["source_crosswalk_row_id"], {}
+                ).get("archive_record_ref", ""),
+                "new_archive_record_ref": row["archive_record_ref"],
+                "old_resolution_status": old_cutoff_by_source.get(
+                    row["source_crosswalk_row_id"], {}
+                ).get("resolution_status", "not_present"),
+                "new_resolution_status": row["resolution_status"],
+                "candidate_count": row["candidate_count"],
+                "change_reason": (
+                    "candidate-set resolver retains ambiguity without input-order selection"
+                ),
+                "review_status": "unreviewed",
+            }
+            for row in ref_rows
+        ],
+    )
     write_csv(
         out / "indexes" / "phase-8d1-acquisition-attempt-index.csv",
         [],
@@ -500,11 +826,35 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
             key = (e["series_id"], e["region"], e[f"{which}_year"])
             candidates = cross_by_series_period.get(key, [])
             matched = [
-                x for x in candidates if x["value"] and str(x["value"]) == str(e[f"{which}_value"])
+                x
+                for x in candidates
+                if x["value"]
+                and str(x["value"]) == str(e[f"{which}_value"])
+                and (
+                    not e.get("source_version_id")
+                    or x.get("source_version_id") == e["source_version_id"]
+                )
             ]
-            return (matched or candidates or [None])[0]
+            return matched[0] if len(matched) == 1 else None
+
+        def endpoint_candidate_refs(which: str) -> list[str]:
+            key = (e["series_id"], e["region"], e[f"{which}_year"])
+            candidates = cross_by_series_period.get(key, [])
+            matched = [
+                x
+                for x in candidates
+                if x["value"]
+                and str(x["value"]) == str(e[f"{which}_value"])
+                and (
+                    not e.get("source_version_id")
+                    or x.get("source_version_id") == e["source_version_id"]
+                )
+            ]
+            return sorted(x["archive_record_ref"] for x in matched)
 
         first, last = resolve("first"), resolve("last")
+        first_candidates = endpoint_candidate_refs("first")
+        last_candidates = endpoint_candidate_refs("last")
         endpoint_rows.append(
             {
                 **e,
@@ -512,6 +862,18 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
                 "legacy_last_observation_id": e.get("last_observation_id", ""),
                 "first_archive_ref": first["archive_record_ref"] if first else "",
                 "last_archive_ref": last["archive_record_ref"] if last else "",
+                "first_candidate_refs_json": json.dumps(first_candidates, sort_keys=True),
+                "last_candidate_refs_json": json.dumps(last_candidates, sort_keys=True),
+                "first_resolution_status": "resolved_exact"
+                if first
+                else "ambiguous"
+                if first_candidates
+                else "unresolved",
+                "last_resolution_status": "resolved_exact"
+                if last
+                else "ambiguous"
+                if last_candidates
+                else "unresolved",
                 "first_ref_basis": "new stable reference to selected source artifact row"
                 if first
                 else "unresolved",
@@ -524,6 +886,15 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
     write_csv(out / "indexes" / "phase-8d1-retrospective-endpoint-series.csv", endpoint_rows)
     archive_refs = {r["archive_record_ref"] for r in archive_rows}
     endpoint_errors = validate_endpoint_rows(endpoint_rows, archive_refs)
+    archive_errors = validate_archive_indexes(
+        archive_rows=archive_rows,
+        series_ids={row["series_id"] for row in series_by_identity.values()},
+        fact_rows=fact_rows,
+        source_version_pairs=all_version_pairs,
+        cutoff_rows=ref_rows,
+        endpoint_rows=endpoint_rows,
+    )
+    endpoint_errors.extend(archive_errors)
 
     # Keep actual supplied text, remove only the known codepoint separator artifact.
     compar_rows = []
@@ -658,6 +1029,15 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
         "evidence_link_audit_rows": len(evidence_delta),
         "evidence_link_r1_only": sum(r.get("r4_present") == "false" for r in evidence_delta),
         "evidence_link_r4_only": 0,
+        "predecessor_numeric_observation_rows": sum(
+            r.get("numeric_observation") == "true" for r in previous_archives
+        ),
+        "numeric_observation_row_delta_vs_predecessor": sum(
+            r["numeric_observation"] == "true" for r in archive_rows
+        )
+        - sum(r.get("numeric_observation") == "true" for r in previous_archives),
+        "predecessor_archive_rows": len(previous_archives),
+        "archive_row_delta_vs_predecessor": len(archive_rows) - len(previous_archives),
     }
     schema_results = {}
     schema_root = Path(__file__).resolve().parent.parent / "schemas" / "historical"
@@ -868,7 +1248,12 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
     write_csv(
         out / "validation" / "phase-8d1-validation-matrix.csv",
         [
-            {"test_id": i, "check": name, "status": status, "evidence": evidence}
+            {
+                "test_id": i,
+                "check": name,
+                "status": "planned_not_executed_by_builder",
+                "planned_test_or_basis": evidence or status,
+            }
             for i, name, status, evidence in validation_cases
         ],
     )
@@ -902,12 +1287,10 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
                 "r4_selected_input_files": len(r4_selected_inputs),
                 "r4_selected_input_files_verified": len(r4_selected_inputs)
                 - len(r4_selected_hash_errors),
-                "r4_current_manifest_entries": 105,
-                "r4_old_reported_entries": 103,
-                "r4_current_manifest_hash": (
-                    "0060f63b65f85670b40c3559185e0798751cc39fd987cd128811a06a4a4c1d39"
-                ),
-                "r4_old_expected_hash": (
+                "r4_current_manifest_entries_measured": c4_integrity["r4_manifest_entries"],
+                "r4_old_reported_entries_historical_claim": 103,
+                "r4_current_manifest_hash_measured": c4_integrity["r4_sha256sums_sha256"],
+                "r4_old_expected_hash_historical_claim": (
                     "bf86972558f6f595cf7517ab0ee4b4de76028340d85884397385383dcc4cbece"
                 ),
                 "legacy_reported_numeric_unique_observation_ids": 309,
@@ -925,7 +1308,6 @@ def build(root: Path, out: Path, r4_root: Path | None = None) -> dict[str, Any]:
                     "unresolved; historical 103-entry manifest checkpoint not found"
                 ),
                 "existing_runs_modified": False,
-                "additional_work_allowed": True,
             },
             indent=2,
         )

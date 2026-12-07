@@ -60,6 +60,16 @@ Freeze records include run/phase, finalization time, input manifest hash, sums h
 
 Generators accept explicit input run/files and output path, verify hashes before reading, use stable IDs and ordering, normalize numeric values without discarding source precision, and retain missingness. Run metadata such as generated-at is separated from deterministic data. Tests compare semantic rows and identify any intentionally variable metadata. Existing run paths must be rejected as output destinations.
 
+### 8D-1R implementation notes
+
+- Cutoff timestamps are parsed as instants and compared in the declared IANA cutoff zone using the existing conservative date-precision rules. Date/month/year-only publication dates that overlap the cutoff remain uncertain; timezone-naive instants remain uncertain. Retrospective modes cannot resolve PIT references.
+- Cutoff references retain sorted candidate sets, exclusions, and a resolution status. A unique compatible candidate may be `resolved_exact`; multiple compatible candidates remain ambiguous. Incomplete known dimensions do not establish identity, and matching values alone never establish a fact.
+- Numeric observation classification requires a finite decimal and excludes retrieval failures, explicit missing/unknown values, metadata corrections, and cutoff-reference rows. Original lexical values remain in the archive index.
+- `unknown` and `not_applicable` are separate identity values. Incomplete Series/fact/revision identities require provenance scope, preventing unrelated unknown records from collapsing together. Confirmed fact counts remain zero absent review.
+- Coverage validators require integer counts, `0 <= numerator <= denominator`, finite ratios in `[0,1]`, and consistency within `1e-12`; undefined frames use null ratios.
+- Freeze publication uses pending files and atomic renames/links. Recovery is permitted only when pending metadata and the published checksum file match. Failed validation runs are frozen as `AUDIT_ONLY`, never accepted as finalized inputs. The external freeze record remains authoritative; freeze hashes detect unintended changes but do not provide protection against a writer able to alter both data and registry.
+- The builder's validation matrix is a plan, not proof that tests ran. Actual pass/not-run results belong in a separate final validation artifact generated from command results.
+
 ## Phase boundaries
 
 8D-1 formalizes integrity and sidecar indexing. 8D-2 will finalize indicator and assessment methods; 8D-3 will design the approved household/living-standard model; 8D-4 will design the 39-cutoff schedule; 8D-5 will integrate and accept the method. None is implicitly authorized by completing 8D-1.

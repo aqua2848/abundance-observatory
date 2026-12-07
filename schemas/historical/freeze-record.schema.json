@@ -16,7 +16,7 @@
     "schema_methodology_version": {"type": "string"},
     "predecessor_run_id": {"type": ["string", "null"]},
     "review_status": {"const": "unreviewed"},
-    "status": {"const": "FINALIZED"}
+    "status": {"enum": ["FINALIZED", "AUDIT_ONLY"]}
   },
   "additionalProperties": true
 }

@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
-import stat
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -25,12 +26,69 @@ def finalize(
     validation_status: str,
 ) -> dict[str, object]:
     run_dir = run_dir.resolve()
-    registry_record = registry_record.resolve()
+    registry_record = registry_record.resolve(strict=False)
     if not run_dir.is_dir() or not registry_record.parent.is_dir():
         raise ValueError("run and pre-created external freeze registry directory must exist")
+    if registry_record == run_dir or run_dir in registry_record.parents:
+        raise ValueError("freeze registry must be outside the run directory")
     sums = run_dir / "SHA256SUMS"
-    if sums.exists() or registry_record.exists():
-        raise FileExistsError("refusing to overwrite a finalized run or freeze record")
+    pending_sums = run_dir / "SHA256SUMS.pending"
+    pending_record = registry_record.with_suffix(registry_record.suffix + ".pending")
+    if registry_record.exists():
+        try:
+            existing_record = json.loads(registry_record.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            existing_record = {}
+        pending_sums = run_dir / "SHA256SUMS.pending"
+        if pending_record.exists() or pending_sums.exists():
+            if not pending_record.is_file():
+                raise ValueError("published freeze has incomplete transaction artifacts")
+            pending_payload = json.loads(pending_record.read_text(encoding="utf-8"))
+            if pending_payload != existing_record:
+                raise ValueError("published and pending freeze records differ")
+            pending_record.unlink()
+            if pending_sums.exists():
+                pending_sums.unlink()
+            if not validate_frozen_run(run_dir, existing_record):
+                return existing_record
+        raise FileExistsError("refusing to overwrite a run with an existing freeze record")
+    if sums.exists() and not pending_record.exists():
+        raise FileExistsError("run already has SHA256SUMS; refusing to overwrite")
+    validation_path = run_dir / "validation" / "phase-8d1r-final-validation.json"
+    if not validation_path.is_file():
+        raise ValueError("final structured validation result is required")
+    validation_result = json.loads(validation_path.read_text(encoding="utf-8"))
+    if validation_result.get("status") != validation_status:
+        raise ValueError("freeze validation status differs from final validation artifact")
+    manifest_path = run_dir / "manifests" / "input-manifest.json"
+    if not manifest_path.is_file():
+        raise ValueError("input manifest missing")
+    from pipeline.historical_archive import verify_input_manifest
+
+    manifest_errors = verify_input_manifest(manifest_path)
+    if manifest_errors:
+        raise ValueError("input manifest failed verification: " + "; ".join(manifest_errors))
+
+    # Recover an interrupted publication only when the pending pair is complete.
+    if pending_sums.exists() or pending_record.exists():
+        if not pending_record.is_file() or not (pending_sums.is_file() or sums.is_file()):
+            raise ValueError("incomplete freeze transaction; preserve artifacts for audit")
+        pending_payload = json.loads(pending_record.read_text(encoding="utf-8"))
+        if pending_payload.get("run_id") != run_dir.name:
+            raise ValueError("pending freeze record does not match run")
+        if pending_sums.is_file():
+            os.replace(pending_sums, sums)
+        elif sha256_file(sums) != pending_payload.get("sha256sums_sha256"):
+            raise ValueError("published SHA256SUMS does not match pending freeze record")
+        _publish_exclusive(pending_record, registry_record)
+        errors = validate_frozen_run(run_dir, pending_payload)
+        if errors:
+            raise ValueError("recovered freeze failed verification: " + "; ".join(errors))
+        return pending_payload
+
+    for path in run_dir.rglob("*"):
+        if path.is_symlink():
+            raise ValueError(f"symlink is not permitted in finalized run: {path}")
     files = sorted(p for p in run_dir.rglob("*") if p.is_file() and p != sums)
     if not files:
         raise ValueError("cannot finalize an empty run")
@@ -38,46 +96,71 @@ def finalize(
     for path in files:
         rel = path.relative_to(run_dir).as_posix()
         entries.append(f"{sha256_file(path)}  {rel}")
-    sums.write_text("\n".join(entries) + "\n", encoding="utf-8")
-    os.chmod(sums, 0o600)
+    sums.parent.mkdir(parents=True, exist_ok=True)
     for path in files:
         os.chmod(path, 0o600)
     for directory in sorted((p for p in run_dir.rglob("*") if p.is_dir()), reverse=True):
         os.chmod(directory, 0o700)
     os.chmod(run_dir, 0o700)
-    manifest = run_dir / "manifests" / "input-manifest.json"
-    if not manifest.is_file():
-        raise ValueError("input manifest missing")
+    sums_text = "\n".join(entries) + "\n"
     payload = {
         "run_id": run_dir.name,
         "phase": phase,
         "finalized_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "input_manifest_sha256": sha256_file(manifest),
-        "sha256sums_sha256": sha256_file(sums),
+        "input_manifest_sha256": sha256_file(manifest_path),
+        "sha256sums_sha256": hashlib.sha256(sums_text.encode()).hexdigest(),
         "manifest_entry_count": len(entries),
         "validation_status": validation_status,
         "repository_commit": repository_commit,
         "schema_methodology_version": schema_methodology_version,
         "predecessor_run_id": predecessor_run_id,
         "review_status": "unreviewed",
-        "status": "FINALIZED",
+        "status": "AUDIT_ONLY" if validation_status == "FAIL" else "FINALIZED",
     }
     schema_path = (
         Path(__file__).resolve().parent.parent / "schemas/historical/freeze-record.schema.json"
     )
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     Draft202012Validator(schema, format_checker=FormatChecker()).validate(payload)
+    # Two-phase publication. A crash leaves detectable pending files for recovery.
+    _atomic_write(pending_sums, sums_text)
+    _atomic_write(pending_record, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+    os.replace(pending_sums, sums)
+    _publish_exclusive(pending_record, registry_record)
+    os.chmod(sums, 0o600)
+    for directory in sorted((p for p in run_dir.rglob("*") if p.is_dir()), reverse=True):
+        os.chmod(directory, 0o700)
+    os.chmod(run_dir, 0o700)
     errors = validate_frozen_run(run_dir, payload)
     if errors:
         raise ValueError("run verification failed: " + "; ".join(errors))
-    registry_record.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    os.chmod(registry_record.parent, 0o700)
-    fd = os.open(registry_record, os.O_WRONLY | os.O_CREAT | os.O_EXCL, stat.S_IRUSR | stat.S_IWUSR)
-    with os.fdopen(fd, "w", encoding="utf-8") as stream:
-        json.dump(payload, stream, ensure_ascii=False, indent=2)
-        stream.write("\n")
-    os.chmod(registry_record, 0o600)
     return payload
+
+
+def _atomic_write(path: Path, text: str) -> None:
+    fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(text)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.chmod(temp_name, 0o600)
+        os.replace(temp_name, path)
+        dir_fd = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
+    finally:
+        if os.path.exists(temp_name):
+            os.unlink(temp_name)
+
+
+def _publish_exclusive(pending: Path, target: Path) -> None:
+    # Hard-link publication is atomic and refuses an existing registry record.
+    os.link(pending, target)
+    os.chmod(target, 0o600)
+    pending.unlink()
 
 
 def main() -> int:

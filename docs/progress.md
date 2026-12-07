@@ -1,5 +1,14 @@
 # 作業進捗
 
+## 2026-12-07 — Phase 8D-1R 品質改善（未レビュー）
+
+- PIT時刻判定を既存の保守的なprecision/timezone判定へ接続し、cutoff直前・cutoff当日・cutoff後・timezone offset・日時精度不足を検査。内容確認・最新性・採用可否は独立のまま。
+- cutoff参照は順序依存の単一辞書を廃止し、候補集合・候補数・除外理由・解決状態を出力する。入力順を変えても解決結果は不変。保存済み94参照を再検査し、71件は一意候補、23件は未解決のまま。
+- 数値判定は有限Decimalに限定し、取得失敗・未確認・metadata訂正・cutoff参照を数値観測から除外。unknownとnot_applicableを分離し、identity不完全時はprovenance scopeを要求。確定factは自動増加させない。
+- Coverageのcount/ratio、index参照、endpoint値/Series/期間を追加検証。Freezeをpending + atomic publication/recoveryへ分割し、構造化final-validationを必須化。失敗runはAUDIT_ONLYで後続入力にしない。旧freeze record形式は引き続き読み取り可能。
+- 保存済み8C-4 crosswalk 1,075行からオフライン再生成し、archive 981行、cutoff references 94行、finite numeric 651行、explicit missing 37行、metadata revisions 256行を維持。先行8D-1との差は数値行0、archive行0。WDI入力・R4/C4は再利用し、外部取得なし。
+- 旧C4 309件と現行288/310件、R4旧103項目manifest/hashの由来、attempt-levelの過去通信記録、fact意味同一性は未解決の監査留保として維持。
+
 ## 2026-12-07 — Phase 8D-1 データ管理・完全性・再現性の正式化
 
 - **状態:** 方法論と追加索引の移行パイロットを実施。全成果物unreviewed、JANA/ユーザー確認待ち。8D-2以降は未着手。
