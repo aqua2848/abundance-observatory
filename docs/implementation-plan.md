@@ -4,6 +4,10 @@
 - 仕様書: v1.0.0
 - 状態: Phase 0〜3完了、Phase 4は編集レビュー待ち、Phase 4.6〜4.8受入済み、Phase 5完了、Phase 6実装・公開確認済み（ユーザー受入待ち、2026-12-05）。
 
+## Historical Phase 8D status
+
+Phase 8D-4B formalizes indicator-series candidates and proposes a 39-cutoff plan from the selected Phase 8D-2 design input. It is planning-only: no external data acquisition, historical hours calculation, assessment, or live-data change. All plan rows remain unreviewed and the denominator proposal awaits JANA/user review. Phase 8D-4C is not authorized until that review; D20 commit-pinned input replay is required before Phase 8E bulk observation. See [`historical-8d4b-observation-plan.md`](historical-8d4b-observation-plan.md).
+
 ## 1. 仕様の理解と実装方針
 
 本ダッシュボードは、技術的な能力の伸びだけで充足社会への進展を判断せず、経済的に利用できるか、生活上の恩恵が広く届いているかを別々に観測する。技術・経済・社会の3軸を並列に扱い、いずれかの軸が未観測または低調なら、その不確かさを隠さない。

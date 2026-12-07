@@ -1,5 +1,12 @@
 # 作業進捗
 
+## 2026-12-07 — Phase 8D-4B 観測計画（JANAレビュー待ち）
+
+- Gate 0: 開始HEAD/origin `d0af5221bb5ad76b2df0ef4454808860515d6120`、開始worktree clean。8D-4A finalized run (26 entries), 8D-3 selected (33), 8D-2 selected (15), 8D-1R/8D-1 finalized, C4/R4/3D canonical inputs were checked against the supplied SHA256SUMS hashes. 8D-1/1R/4A external freeze records and the 8D-4A 18-file protection manifest were verified. 8D-2/8D-3 remain selected but not finalized. Their payloads match; historical generator commit linkage remains a D20 issue, not new payload corruption.
+- The 8D-2 catalog was read directly: 64 unique indicator candidates (26 live, 34 new, 4 necessary-hours), 64 lineage rows, 448 hypothesis-indicator links, 144 named series/region/mode scopes, 30 Japan pilot targets and 39 explicit cutoff dates. They are separate frames, not a summed coverage denominator. The 39-date schedule was retained verbatim.
+- This phase adds an offline-only plan generator and test, a method document, and D20 in the canonical debt register. No external requests, new observations, basket amounts, necessary-hours calculations, hypothesis changes, live data/config/collector/workflow/UI changes. Source URLs/keys and legal terms remain candidates unless prior local implementation evidence is labeled narrowly; no current accessibility or permission is inferred.
+- Initial generator smoke build and synthetic deterministic-ID tests passed (3 tests); full project regression and final private-run generation/freeze are pending. All private report records will remain unreviewed. Planned denominator awaits JANA/user approval.
+
 ## 2026-12-07 — Phase 8D-4A 基盤品質改善（未レビュー）
 
 - 開始HEAD/origin/mainは`1de7f89a591dc563084ec672dba52d4639f0fb96`でworktree clean。8D-3(33 entries)、8D-2(15)、8D-1R(67)、8D-1(31)、C4(16)のSHA256SUMS期待値を確認。1D/1R frozen validation成功。3D canonical storeも期待hash一致。8D-2は後続の`historical-backfill-plan.md`変更でinput manifest hash差異が1件あるが、選択run自身のmanifest列挙成果物は正常。8D-2/8D-3は選択済みだが未凍結として扱う。
