@@ -153,15 +153,27 @@ LONG_TERM = {
     "life_expectancy_at_birth",
 }
 P0_IDS = {
-    "candidate_cpi_all_items_jp", "cpi_food", "real_wage_index", "total_actual_work_hours",
-    "candidate_unemployment_rate_jp", "candidate_labour_participation_jp",
-    "candidate_median_equivalised_disposable_income_jp", "candidate_relative_poverty_rate_jp",
-    "gini_index", "candidate_gini_post_tax_transfer_oecd", "candidate_labour_share_ilo_jp",
-    "candidate_labour_productivity_per_hour_oecd", "candidate_real_hourly_compensation_oecd",
-    "candidate_manufacturing_labour_productivity_unido", "candidate_agriculture_value_added_worker_wdi",
-    "candidate_social_protection_coverage_ilo", "candidate_health_uhc_index",
-    "necessary_hours_labor_income", "necessary_hours_with_benefits",
-    "necessary_hours_with_nonlabor_income", "employment_independent_needs_coverage",
+    "candidate_cpi_all_items_jp",
+    "cpi_food",
+    "real_wage_index",
+    "total_actual_work_hours",
+    "candidate_unemployment_rate_jp",
+    "candidate_labour_participation_jp",
+    "candidate_median_equivalised_disposable_income_jp",
+    "candidate_relative_poverty_rate_jp",
+    "gini_index",
+    "candidate_gini_post_tax_transfer_oecd",
+    "candidate_labour_share_ilo_jp",
+    "candidate_labour_productivity_per_hour_oecd",
+    "candidate_real_hourly_compensation_oecd",
+    "candidate_manufacturing_labour_productivity_unido",
+    "candidate_agriculture_value_added_worker_wdi",
+    "candidate_social_protection_coverage_ilo",
+    "candidate_health_uhc_index",
+    "necessary_hours_labor_income",
+    "necessary_hours_with_benefits",
+    "necessary_hours_with_nonlabor_income",
+    "employment_independent_needs_coverage",
 }
 SPLITS: dict[str, list[tuple[str, str]]] = {
     "ai_inference_token_price": [
@@ -240,11 +252,17 @@ def deterministic_id(prefix: str, *parts: str) -> str:
 
 def plan_priority(indicator_id: str) -> tuple[str, str]:
     if indicator_id in P0_IDS:
-        return "P0", "direct life/outcome or necessary-needs observation priority proposed for core continuity"
+        return (
+            "P0",
+            "direct life/outcome or necessary-needs observation priority proposed for core continuity",
+        )
     if indicator_id in LONG_TERM or any(
         token in indicator_id for token in ("metr", "ai_", "robot", "lcoe", "battery")
     ):
-        return "P1", "major explanatory or enabling series proposed; source fit and downstream outcomes still separate"
+        return (
+            "P1",
+            "major explanatory or enabling series proposed; source fit and downstream outcomes still separate",
+        )
     return "P2", "supporting/context/future candidate; retain for interpretation or later expansion"
 
 
@@ -332,10 +350,16 @@ def main() -> int:
     ap.add_argument("--input-r4", type=Path, default=DEFAULT_R4)
     ap.add_argument("--input-3d", type=Path, default=DEFAULT_3D)
     ap.add_argument("--output", type=Path, required=True)
+    ap.add_argument(
+        "--logical-output-path",
+        type=Path,
+        help="stable final run path embedded in deterministic artifacts while generating in staging",
+    )
     ap.add_argument("--run-id", required=True)
     args = ap.parse_args()
     if args.output.exists() and any(args.output.iterdir()):
         raise SystemExit(f"refusing non-empty output: {args.output}")
+    logical_output = args.logical_output_path or args.output
     input_paths = {
         "8d1": args.input_8d1,
         "8d1r": args.input_8d1r,
@@ -479,7 +503,7 @@ def main() -> int:
             {
                 "input_run": args.run_id,
                 "kind": "git_managed_input_snapshot",
-                "path": str(snapshot),
+                "path": str(logical_output / "inputs/git" / rel),
                 "required_for_build": True,
                 "selection": "selected",
                 "sha256": wt_hash,
@@ -1626,7 +1650,7 @@ def main() -> int:
     summary["technical_validation_status"] = "PASS_WITH_WARNING"
     summary["validation_path"] = "validation/phase-8d4b-validation.json"
     summary["validation_sha256"] = sha(args.output / "validation/phase-8d4b-validation.json")
-    summary["durable_output_path"] = str(args.output)
+    summary["durable_output_path"] = str(logical_output)
     write_json(rep / "phase-8d4b-run-summary.json", summary)
     for path in args.output.rglob("*"):
         if path.is_file():
