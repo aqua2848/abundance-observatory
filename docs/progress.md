@@ -8,7 +8,7 @@
 - 必要労働モデル、世帯、basket、制度ルール、結果SchemaとT01–T24の合成テストを追加。全記録は設計案/unreviewed。D01–D06および既存監査留保を維持し、D07–D11を後続8D-4/8D-5向けに登録。
 - ローカル検証: Ruff passed、pytest 201 passed、5 JSON Schema `check_schema` passed、Observation/Milestone/Snapshot Schema checks passed、signals dry-run passed、monthly report dry-run `changed=false`、Snapshotは/tmp隔離出力に生成・検証。`git diff --check` passed。Frontend/browserは今回UI変更がなく実行対象外。
 - private review run `/home/aqua/data/abundance-observatory/historical/phase-8d3/20261207T140000Z-basic-needs-design/` に入力manifest、14のレビュー成果物、5 schema、生成script、validation/logs、SHA256SUMSを保存。SHA256SUMS全件検証成功、700/600権限、8D-2/C4/R4/8D-1R入力とlive観測hash一致。正式freezeは主張しない。
-- push後のGitHub CI/Pages結果は別途追記する。8D-4は開始していない。
+- commit `87799ee5375d4e6eb34b8909ef20feb1b6afbc2b` をpush。GitHub CI run 80、Pages deploy run 86、公開browser check run 80はいずれもsuccess。公開UI・liveデータの差分なし。8D-4は開始していない。
 
 ## 2026-12-07 — Phase 8D-1R 品質改善（未レビュー）
 

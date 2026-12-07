@@ -393,6 +393,12 @@ def main() -> None:
         "hypothesis_assessments_changed": False,
         "synthetic_cases": {"planned": 24, "executed": 24, "passed": 24},
         "project_tests": {"pytest": "201 passed", "ruff": "passed"},
+        "git_ci": {
+            "commit": args.commit,
+            "push": "not_recorded_by_generator",
+            "ci": "not_recorded_by_generator",
+            "pages": "not_recorded_by_generator",
+        },
         "review_status": "unreviewed",
         "freeze_status": "not_finalized",
     }
