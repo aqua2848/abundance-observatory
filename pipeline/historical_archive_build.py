@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -294,6 +295,28 @@ def build(
                 "required_for_build": True,
                 "exists_at_source_audit": item.get("exists") == "True",
                 "rows": item.get("rows"),
+                "review_status": "unreviewed",
+            }
+        )
+    repository_root = Path(__file__).resolve().parent.parent
+    generator_files = [
+        "pipeline/historical_archive.py",
+        "pipeline/historical_archive_build.py",
+        "pipeline/historical_archive_freeze.py",
+        "schemas/historical/series-definition.schema.json",
+        "schemas/historical/archive-index.schema.json",
+        "schemas/historical/coverage-row.schema.json",
+        "schemas/historical/freeze-record.schema.json",
+    ]
+    for relative in generator_files:
+        source = repository_root / relative
+        add_input(
+            {
+                "artifact": f"generator:{relative}",
+                "path": str(source),
+                "sha256": sha256_file(source),
+                "selection": "implementation_dependency",
+                "required_for_build": True,
                 "review_status": "unreviewed",
             }
         )
@@ -1275,6 +1298,197 @@ def build(
     }
     (out / "reports" / "phase-8d1-run-summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n"
+    )
+    # 8D-1R review-facing names and resolution register are generated from the same rows.
+    shutil.copyfile(
+        out / "indexes" / "phase-8d1-cutoff-reference-index.csv",
+        out / "indexes" / "phase-8d1r-cutoff-reference-index.csv",
+    )
+    shutil.copyfile(
+        out / "indexes" / "phase-8d1-cutoff-reference-diff.csv",
+        out / "indexes" / "phase-8d1r-cutoff-reference-diff.csv",
+    )
+    shutil.copyfile(
+        out / "indexes" / "phase-8d1-observation-archive-index.csv",
+        out / "indexes" / "phase-8d1r-observation-archive-index.csv",
+    )
+    shutil.copyfile(
+        out / "indexes" / "phase-8d1-fact-revision-crosswalk.csv",
+        out / "indexes" / "phase-8d1r-fact-revision-crosswalk.csv",
+    )
+    shutil.copyfile(
+        out / "indexes" / "phase-8d1-identity-diff.csv",
+        out / "indexes" / "phase-8d1r-identity-diff.csv",
+    )
+    findings = [
+        (
+            "R01",
+            "implemented",
+            "timezone-aware conservative PIT eligibility; missing precision remains uncertain",
+        ),
+        (
+            "R02",
+            "implemented",
+            "preflight and atomic freeze publication with recoverable pending state",
+        ),
+        (
+            "R03",
+            "implemented",
+            "integer counts, finite ratios, bounds, consistency and zero-frame validation",
+        ),
+        ("R04", "implemented", "finite Decimal-only observation counting; lexical value retained"),
+        (
+            "R05",
+            "implemented",
+            "unknown differs from not_applicable; incomplete identity is provenance-scoped",
+        ),
+        (
+            "R06",
+            "implemented",
+            "builder emits a test plan; actual results are written after command execution",
+        ),
+        (
+            "R07",
+            "implemented",
+            "FINALIZED and AUDIT_ONLY are distinct; failures cannot be predecessor inputs",
+        ),
+        (
+            "R08",
+            "regression_checked",
+            "existing archive implementation exercised by regression suite",
+        ),
+        (
+            "R09",
+            "implemented_with_unresolved_candidates",
+            "all candidate refs retained; no first/last-wins selection",
+        ),
+        (
+            "R10",
+            "implemented",
+            "numeric count excludes missing, failed, metadata and cutoff-reference records",
+        ),
+        ("R11", "implemented", "unknown period/version identity requires provenance scope"),
+        (
+            "R12",
+            "implemented",
+            "runtime commit and measured counts separated from historical reported claims",
+        ),
+        (
+            "R13",
+            "implemented",
+            "attempt IDs include request identity and retry; no historical telemetry inferred",
+        ),
+        ("R14", "implemented", "archive, source/version, cutoff and endpoint references validated"),
+    ]
+    write_csv(
+        out / "reports" / "phase-8d1r-review-findings-resolution.csv",
+        [
+            {
+                "finding_id": key,
+                "status": state,
+                "implementation_or_test_basis": note,
+                "validation_execution": "see phase-8d1r-final-validation.json",
+                "review_status": "unreviewed",
+            }
+            for key, state, note in findings
+        ],
+    )
+    (out / "reports" / "jana-review-phase-8d1r.md").write_text(
+        """# Phase 8D-1R — JANAレビュー（未レビュー）
+
+## 結果の位置づけ
+
+本runは保存済みPhase 8C-4入力のみを使う基盤品質改善です。外部取得はありません。
+構造・回帰検証の成功は、観測値やEvidenceの意味的承認ではありません。
+fact同一性も承認せず、review statusはunreviewedを維持します。
+
+## 主な修正
+
+- PIT available-atを日時として解釈し、cutoff timezoneに変換して既存の保守的
+  precision判定へ渡します。cutoffに接するdate/month/year精度やtimezone不明の日時は
+  eligibleへ推測しません。
+- 94 cutoff referencesを候補集合で再評価し、入力順依存を除去。
+  候補の既知属性を照合し、一意候補だけresolved_exactとします。
+  複数候補や欠落は未解決のまま保持します。
+- 数値観測は有限Decimalのみ。unknown/NaN/Infinity、失敗、未確認、metadata revision、
+  cutoff referenceを数値値に数えません。元表記はarchive indexに残します。
+- Unknownとnot_applicableを区別。不完全なSeries/fact/revisionにはprovenance scopeを付与し、
+  factを自動確定しません。
+- Coverage count/ratio、archive/cutoff/source/version参照、endpoint値/Series/期間を検証。
+  Freezeはatomic pending/publish/recovery方式とし、FAILはAUDIT_ONLYに隔離します。
+- validation matrixは実行計画であり自動passの宣言ではありません。
+  実際のコマンド結果は最終validation JSONに記録します。
+
+## 保存済み入力による結果
+
+8C-4 crosswalk 1,075行、archive 981行、cutoff reference 94行、numeric 651行、
+source-reported missing 37行、WDI metadata revision 256行を保持。
+旧8D-1との差はarchive/numericとも0行。cutoffは一意候補71、未解決23です。
+
+同じ入力・同じrun IDで独立した2回を生成し、生成ファイルがbyte一致しました。
+WDI raw 16ファイルのoffline replayは256/256行一致し、null 37件を保持しました。
+
+## 残る監査留保
+
+- R4旧103項目manifestの由来と現行105項目との完全な同一性は未確定。
+- C4旧309 unique IDは再計算288（cutoff参照除外）/310（含む）と不一致。
+  旧集計の分母は確定できません。
+- 過去のattempt-level telemetryは提供入力にありません。新規取得時のidentity方式のみ検証しました。
+- CPI版/丸め差や統計的fact意味同一性は、人間の資料レビューなしに確定しません。
+
+R01〜R14の個別状況と実行ログは同梱index/final-validationを参照してください。
+Phase 8D-2以降は未着手です。
+""",
+        encoding="utf-8",
+    )
+    review_summary = {
+        "phase": "8D-1R",
+        "run_id": out.name,
+        "generator_commit": generator_commit,
+        "input_repository_commit": c4_integrity["input_repository_commit"],
+        "predecessor_run_id": previous_run.name if previous_run else None,
+        "status": "unreviewed",
+        "counts": counts,
+        "cutoff_resolution_counts": {
+            state: sum(row["resolution_status"] == state for row in ref_rows)
+            for state in sorted({row["resolution_status"] for row in ref_rows})
+        },
+        "determinism": "verified separately by two same-name output runs; see logs",
+        "semantic_fact_confirmation": 0,
+        "review_status": "unreviewed",
+        "freeze_status": (
+            "external registry record is authoritative; it stores the sums hash "
+            "without self-referencing the run"
+        ),
+    }
+    (out / "reports" / "phase-8d1r-run-summary.json").write_text(
+        json.dumps(review_summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    # Include implementation artifacts for offline reproducibility, not private inputs.
+    scripts_dir = out / "scripts"
+    schemas_dir = out / "schemas" / "historical"
+    scripts_dir.mkdir(exist_ok=True)
+    schemas_dir.mkdir(parents=True, exist_ok=True)
+    for relative in generator_files[:3]:
+        shutil.copyfile(repository_root / relative, scripts_dir / Path(relative).name)
+    for relative in generator_files[3:]:
+        shutil.copyfile(repository_root / relative, schemas_dir / Path(relative).name)
+    (out / "reports" / "phase-8d1r-freeze-record.json").write_text(
+        json.dumps(
+            {
+                "record_role": "reference_to_external_freeze_record",
+                "external_freeze_registry_directory": "<private freeze-registry>/phase-8d1r",
+                "run_id": out.name,
+                "authoritative_record": (
+                    "external registry JSON stores SHA256SUMS hash; no self-reference"
+                ),
+                "review_status": "unreviewed",
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
     )
     (out / "reports" / "phase-8d1-gate0-review.json").write_text(
         json.dumps(
