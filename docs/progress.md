@@ -66,7 +66,7 @@
 - 追加方法論文書、framework vocabulary/schema、オフラインcatalog/plan generator、合成テストを追加。
 - 生成結果は64候補（既存live ID 26、新候補34、必要労働時間候補4を含む）、lineage 64行、H1–H7 mapping 448行、系列・地域・modeの暫定計画144単位、既存日本統計pilot 30セル、cutoff schedule 39行。計画単位種別は別々に集計し、coverageの進展指標化はしない。
 - 生成器はC4/R4/8D-1Rの入力run SHA256SUMSを検証し、8D-1Rの67項目とfreeze recordを照合する。2つの独立出力先へのオフライン再生成で、14ファイルの内容SHA-256が一致。
-- 検証: Ruff成功、pytest 170件成功、framework JSON Schemaとindicator catalog validator成功、signals dry-run、monthly report dry-run、Observation/Milestone/Snapshot Schema検証成功。Snapshotは`/tmp`に出力し、既存snapshot 10件も検証。`git diff --check`成功。frontend依存がなくNode 18環境のためローカルfrontend lint/typecheck/test/buildは未実行。CI、Pages deploy、GitHub browser checkはcommit後に確認する。
+- 検証: Ruff成功、pytest 170件成功、framework JSON Schemaとindicator catalog validator成功、signals dry-run、monthly report dry-run、Observation/Milestone/Snapshot Schema検証成功。Snapshotは`/tmp`に出力し、既存snapshot 10件も検証。`git diff --check`成功。frontend依存がなくNode 18環境のためローカルfrontend lint/typecheck/test/buildは未実行。commit `3e424337ea6d4b5bb8cacb4e889e3435801742c9`のGitHub CI、Pages deploy、browser checkはすべて成功。
 - 全定義・計画・出力はunreviewed。live values, collectors, workflows, UI, assessmentsは変更しない。
 - 残課題: D01/D02はbulk 39-period acquisition/finalization前に解決必須。D03–D06と歴史的監査留保は引継ぎ。
 
