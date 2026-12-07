@@ -178,6 +178,7 @@ PITと`retrospective_revised`を別modeとして保つ。後者では後年の�
 - **8D-1:** Formalize historical identity, archive/cutoff views, coverage, reproducibility, and freeze records. Existing packet/store records remain compatible; no observation approval is implied.
 - **8D-2:** Finalize the observation system, indicator selection, and hypothesis assessment method.
 - **8D-3:** Design four basic-needs labor-time measures and the living-standard model. The approved initial reference household is Japan-wide, single adult, age 40, renting; fixed-bundle and era-adaptive standards are both in scope. The needs concept includes food, housing, health, communications, mobility, some recreation, and social participation. This direction does not approve a cost basket or numerical estimate.
+- **8D-3 status:** Generic necessary-hours and employment-independent coverage methods plus synthetic-only validation are documented in `historical-necessary-labor-model.md`. No real household costs, Japanese tax/benefit parameters, historical hours, or live observations are created. Basket standard, reference wage, rent aggregation and related model choices remain for JANA/user review.
 - **8D-4:** Design the 39 cutoff schedule and operating procedure; do not infer that each cutoff requires fresh source retrieval.
 - **8D-5:** Integrate and conduct final methodological acceptance.
 

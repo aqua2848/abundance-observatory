@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/necessary-labor-input.schema.json",
+  "title": "Necessary labor model input (unreviewed design or synthetic fixture)",
+  "type": "object",
+  "required": ["model_id", "observation_mode", "standard_id", "household", "needs", "resource_rules", "review_status"],
+  "properties": {
+    "model_id": {"type": "string", "minLength": 1},
+    "observation_mode": {"enum": ["contemporaneous", "point_in_time_reconstruction", "retrospective_revised", "retrospective_evaluation"]},
+    "cutoff": {"type": ["string", "null"], "format": "date"},
+    "standard_id": {"type": "string", "minLength": 1},
+    "standard_type": {"enum": ["fixed_living_standard", "era_adaptive_living_standard"]},
+    "household": {"$ref": "necessary-labor-household.schema.json"},
+    "needs": {"type": "array", "items": {"$ref": "necessary-labor-basket.schema.json"}},
+    "resource_rules": {"type": "array", "items": {"$ref": "necessary-labor-institution-rule.schema.json"}},
+    "previous_year_income": {"type": ["number", "null"]},
+    "input_quality": {"enum": ["synthetic", "observed_unreviewed", "reviewed"]},
+    "review_status": {"const": "unreviewed"}
+  },
+  "additionalProperties": false
+}

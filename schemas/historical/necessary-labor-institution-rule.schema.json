@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/necessary-labor-institution-rule.schema.json",
+  "title": "Time-valid synthetic or documented tax, contribution, or benefit rule",
+  "type": "object",
+  "required": ["rule_id", "rule_type", "valid_from", "valid_to", "basis", "eligibility", "calculation", "source_version", "review_status"],
+  "properties": {
+    "rule_id": {"type": "string"},
+    "rule_type": {"enum": ["income_tax", "local_tax", "social_insurance", "cash_benefit", "in_kind_benefit", "cost_subsidy", "tax_credit", "other"]},
+    "valid_from": {"type": ["string", "null"], "format": "date"},
+    "valid_to": {"type": ["string", "null"], "format": "date"},
+    "basis": {"type": "string"},
+    "eligibility": {"type": "object"},
+    "calculation": {"type": "object"},
+    "income_reference_period": {"enum": ["current_year", "previous_year", "other", "unknown", "not_applicable"]},
+    "asset_test": {"enum": ["yes", "no", "unknown", "not_applicable"]},
+    "employment_condition": {"enum": ["yes", "no", "unknown", "not_applicable"]},
+    "phaseout_or_cliff": {"enum": ["present", "absent", "unknown", "not_applicable"]},
+    "source_version": {"type": ["string", "null"]},
+    "synthetic": {"type": "boolean"},
+    "review_status": {"const": "unreviewed"}
+  },
+  "additionalProperties": false
+}

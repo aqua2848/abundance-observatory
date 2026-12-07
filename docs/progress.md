@@ -1,5 +1,15 @@
 # 作業進捗
 
+## 2026-12-07 — Phase 8D-3 必要労働時間・基礎生活水準モデル設計
+
+- 開始HEAD `e401b98dcd1898615d1c4b6bf360ba32588265a5`、origin/main一致、worktree clean。8D-2選択runの期待SHA256SUMS hashと15 manifest filesを検証し、C4/R4/8D-1R freeze/hashおよびlive observation hashesも一致。外部取得なし。
+- 4指標の測定境界、承認済み参照世帯、固定/時代適応standard、費目候補、賃金選択肢、税・保険・給付ルール、PIT/retrospective分離、実行可能時間と非単調resource関数を文書化。実制度値、basket金額、実際の必要時間は設定・算出しない。
+- `pipeline/necessary_labor.py`は有限値検証、単位明示の年換算、合成累進税/閾値控除/逓減・給付cliff、就労費用、候補時間集合上の最小解、費目別雇用非依存coverageを実装。格子上の答えを連続時間の厳密解とは扱わない。
+- 必要労働モデル、世帯、basket、制度ルール、結果SchemaとT01–T24の合成テストを追加。全記録は設計案/unreviewed。D01–D06および既存監査留保を維持し、D07–D11を後続8D-4/8D-5向けに登録。
+- ローカル検証: Ruff passed、pytest 201 passed、5 JSON Schema `check_schema` passed、Observation/Milestone/Snapshot Schema checks passed、signals dry-run passed、monthly report dry-run `changed=false`、Snapshotは/tmp隔離出力に生成・検証。`git diff --check` passed。Frontend/browserは今回UI変更がなく実行対象外。
+- private review run `/home/aqua/data/abundance-observatory/historical/phase-8d3/20261207T140000Z-basic-needs-design/` に入力manifest、14のレビュー成果物、5 schema、生成script、validation/logs、SHA256SUMSを保存。SHA256SUMS全件検証成功、700/600権限、8D-2/C4/R4/8D-1R入力とlive観測hash一致。正式freezeは主張しない。
+- push後のGitHub CI/Pages結果は別途追記する。8D-4は開始していない。
+
 ## 2026-12-07 — Phase 8D-1R 品質改善（未レビュー）
 
 - PIT時刻判定を既存の保守的なprecision/timezone判定へ接続し、cutoff直前・cutoff当日・cutoff後・timezone offset・日時精度不足を検査。内容確認・最新性・採用可否は独立のまま。

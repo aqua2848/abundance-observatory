@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/necessary-labor-result.schema.json",
+  "title": "Necessary labor model result",
+  "type": "object",
+  "required": ["status", "hours", "unit", "search_scope", "input_ids", "review_status"],
+  "properties": {
+    "status": {"enum": ["computable", "labor_unneeded", "no_feasible_solution", "input_missing", "eligibility_unknown", "incomparable", "out_of_model"]},
+    "hours": {"type": ["number", "null"], "minimum": 0},
+    "unit": {"const": "annual_paid_work_hours"},
+    "resources": {"type": ["number", "null"]},
+    "search_scope": {"type": "string"},
+    "input_ids": {"type": "array", "items": {"type": "string"}},
+    "sensitivity": {"type": "array", "items": {"type": "object"}},
+    "review_status": {"const": "unreviewed"}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"enum": ["input_missing", "eligibility_unknown", "incomparable", "out_of_model", "no_feasible_solution"]}}, "required": ["status"]}, "then": {"properties": {"hours": {"type": "null"}}}},
+    {"if": {"properties": {"status": {"const": "labor_unneeded"}}, "required": ["status"]}, "then": {"properties": {"hours": {"const": 0}}}}
+  ],
+  "additionalProperties": false
+}

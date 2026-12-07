@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/necessary-labor-household.schema.json",
+  "title": "Reference household assumptions",
+  "type": "object",
+  "required": ["region", "age", "adults", "children", "housing_tenure", "work_pattern", "health_status", "dependents", "asset_income", "review_status"],
+  "properties": {
+    "region": {"type": "string"},
+    "age": {"type": ["integer", "null"], "minimum": 0},
+    "adults": {"type": ["integer", "null"], "minimum": 1},
+    "children": {"type": ["integer", "null"], "minimum": 0},
+    "housing_tenure": {"enum": ["renter", "owner", "unknown", "not_applicable"]},
+    "work_pattern": {"enum": ["employee", "self_employed", "multiple_jobs", "not_employed", "unknown", "not_applicable"]},
+    "sex_rule": {"enum": ["not_differentiated", "female", "male", "other_defined", "unknown", "not_applicable"]},
+    "health_status": {"enum": ["no_disability_assumption", "specified_condition", "unknown", "not_applicable"]},
+    "dependents": {"type": ["integer", "null"], "minimum": 0},
+    "asset_income": {"enum": ["none_base_case", "specified", "unknown", "not_applicable"]},
+    "possible_annual_work_hours": {"type": ["array", "null"], "items": {"type": "number", "minimum": 0}},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "review_status": {"const": "unreviewed"}
+  },
+  "additionalProperties": false
+}

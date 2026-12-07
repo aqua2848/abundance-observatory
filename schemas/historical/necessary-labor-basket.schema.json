@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/necessary-labor-basket.schema.json",
+  "title": "Basic-needs basket component (no costs required for design records)",
+  "type": "object",
+  "required": ["need_id", "category", "demand", "measurement_unit", "quantity_status", "quality_conditions", "public_service_overlap", "review_status"],
+  "properties": {
+    "need_id": {"type": "string"},
+    "category": {"enum": ["food", "housing", "utilities_water", "health", "communications", "transport", "clothing", "daily_goods", "durables", "leisure", "social_participation", "administrative_financial_services", "contingency"]},
+    "demand": {"type": "string"},
+    "measurement_unit": {"type": "string"},
+    "quantity_status": {"enum": ["defined", "unknown", "not_applicable"]},
+    "quantity": {"type": ["number", "null"], "minimum": 0},
+    "quality_conditions": {"type": "string"},
+    "frequency": {"type": ["string", "null"]},
+    "replacement_life": {"type": ["string", "null"]},
+    "region_condition": {"type": ["string", "null"]},
+    "exclusions": {"type": "array", "items": {"type": "string"}},
+    "public_service_overlap": {"type": "string"},
+    "cost": {"type": ["number", "null"], "minimum": 0},
+    "currency": {"enum": ["JPY", "unknown", "not_applicable"]},
+    "review_status": {"const": "unreviewed"}
+  },
+  "additionalProperties": false
+}
