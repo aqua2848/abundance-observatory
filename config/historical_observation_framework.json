@@ -1,0 +1,41 @@
+{
+  "version": "historical-observation-framework-1.0",
+  "layers": [
+    {"id": "L1", "label": "技術変化", "scope": "実現可能性、能力、性能、技術単位費用、科学知識"},
+    {"id": "L2", "label": "経済・社会への普及", "scope": "実利用、普及、人間の労働投入、供給能力、生産性、単位供給コスト"},
+    {"id": "L3", "label": "生活への恩恵", "scope": "家計負担、分配、必要労働時間、雇用非依存保障、サービスアクセス"}
+  ],
+  "domains": ["intelligence", "science", "robotics", "energy", "production", "work", "institutions", "living-cost", "distribution", "health"],
+  "domain_layer_map": {
+    "intelligence": ["L1", "L2"], "science": ["L1", "L2"], "robotics": ["L1", "L2"],
+    "energy": ["L1", "L2", "L3"], "production": ["L2", "L3"], "work": ["L2", "L3"],
+    "institutions": ["L2", "L3"], "living-cost": ["L2", "L3"], "distribution": ["L2", "L3"], "health": ["L2", "L3"]
+  },
+  "production_subdomains": ["manufacturing", "logistics", "agriculture"],
+  "aspects": [
+    {"id": "technical_feasibility", "label": "技術的実現可能性", "primary_layer": "L1"},
+    {"id": "actual_use", "label": "実利用", "primary_layer": "L2"},
+    {"id": "diffusion", "label": "普及", "primary_layer": "L2"},
+    {"id": "human_labor_input", "label": "人間の労働投入量", "primary_layer": "L2"},
+    {"id": "unit_supply_cost", "label": "単位供給コスト", "primary_layer": "L2", "note": "技術費用の系列はL1を主分類とする"},
+    {"id": "household_burden", "label": "家計負担", "primary_layer": "L3"},
+    {"id": "distribution_of_productivity_gains", "label": "生産性向上の恩恵の分配", "primary_layer": "L3"},
+    {"id": "required_labor_time", "label": "必要労働時間", "primary_layer": "L3"},
+    {"id": "employment_security_link", "label": "雇用と生活保障の結び付き", "primary_layer": "L3"}
+  ],
+  "hypotheses": [
+    {"id": "H1", "claim": "知的労働の供給制約が緩和する"},
+    {"id": "H2", "claim": "物理的労働の供給制約が緩和する"},
+    {"id": "H3", "claim": "エネルギー供給制約が緩和する"},
+    {"id": "H4", "claim": "財・サービスの供給能力が向上する"},
+    {"id": "H5", "claim": "生産性向上の恩恵が広く分配される"},
+    {"id": "H6", "claim": "基本生活維持に必要な労働時間が減少する"},
+    {"id": "H7", "claim": "雇用と生活保障の結び付きが弱まる"}
+  ],
+  "priority_classes": ["Core", "Driver", "Context"],
+  "signal_roles": ["leading", "outcome", "contextual"],
+  "observation_modes": ["contemporaneous", "point_in_time_reconstruction", "retrospective_revised", "retrospective_evaluation"],
+  "assessment_states": ["progressing", "early_signal", "mixed", "insufficient_evidence", "stagnant", "regressing"],
+  "indicator_hypothesis_relationships": ["direct", "limited_direct", "leading_signal", "contextual", "counterevidence", "unrelated", "unassessed"],
+  "review_status": "unreviewed"
+}

@@ -77,6 +77,7 @@ Viteの`base`は`/abundance-observatory/`です。`main`へのpushまたはdeplo
 - `data/milestones/records.json`には日付、地域、領域、方向、成熟度、根拠URL、出典種別、検証状況、編集レビュー状態、Stageとの関連、訂正・撤回関係を記録します。一次資料であることと人手レビュー済みであることは別に表示し、マイルストーンは指数へ加点しません。
 - `.github/workflows/update-wdi.yml`は毎月1日または手動でWDI取得と月次snapshotを行い、検証に成功した差分だけをdefault branchへcommitします。取得失敗では既存データを保持し、データ差分がある場合のみPages deployを起動します。
 - 設計・指標の制約・次フェーズは[`docs/implementation-plan.md`](docs/implementation-plan.md)と[`docs/progress.md`](docs/progress.md)を参照してください。
+- Historical Backfillの観測枠組み、H1〜H7評価法、Planned/PIT/Retrospective/Archive Coverageは[`docs/historical-observation-framework.md`](docs/historical-observation-framework.md)、[`docs/historical-hypothesis-assessment-methodology.md`](docs/historical-hypothesis-assessment-methodology.md)、[`docs/historical-coverage-methodology.md`](docs/historical-coverage-methodology.md)を参照してください。Phase 8D-2は方法・計画の候補整理のみで、履歴データ取得や評価の承認は行いません。
 
 ## ライセンス
 

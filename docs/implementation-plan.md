@@ -14,6 +14,12 @@
 
 ## 2. 確認が必要な事項
 
+### Historical Phase 8D approvals and sequencing (2026-12-07)
+
+The approved method-design choices are retained: ten existing domains, H1–H7, nine observation aspects, parallel three-layer views, Core/Driver/Context as an axis independent of leading/outcome/contextual, PIT and retrospective separation, the 39-cutoff schedule, distinct series/fact/revision/source/cutoff references, explicit planned coverage, and four necessary-labor candidate measures. The initial model assumptions are Japan nationwide, age 40, one adult renter, annual basis, no asset income in the baseline; fixed-quantity and era-adaptive needs standards remain separate. This does not approve observations, evidence, assessments, a numeric basket, or calculations.
+
+Phase 8D is split into 8D-1 data integrity (completed with warning), 8D-2 observation framework and indicator/assessment method, 8D-3 necessary-labor model, 8D-4 39-cutoff operations design, and 8D-5 integrated acceptance. Each requires its own phase authorization. Known 8D-1R items D01/D02 are mandatory to resolve before bulk 39-period acquisition or formal freeze. No 39-period data collection is authorized by the 8D-2 design work.
+
 ## Phase 4.7 — 観測領域拡充・継続観測体制
 
 2026-12-04に作業承認。Phase 4.6を受け入れ、知的労働以外の実測系列を追加し、定期取得状況・観測領域カバレッジ・レビュー候補運用を整備する。先行/結果/背景指標の区分はATIの計算に使わず、ATIは算出不可のまま維持する。今回の範囲で取得条件を検証できない指標は調査のみとし、観測値を推定しない。無料運用を継続し、Issue作成・未承認情報の公開・Phase 5着手は行わない。

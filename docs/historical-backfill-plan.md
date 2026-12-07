@@ -61,6 +61,12 @@
 
 ## 6. Phase 8B〜8G計画と受入条件
 
+### Phase 8D-2 status note (2026-12-07)
+
+The approved Phase 8D-2 framework formalizes the parallel L1/L2/L3 observation views, the existing ten domains, nine independent aspects, Core/Driver/Context priority, retained leading/outcome/contextual roles, H1–H7 links, explicit planned target cells and four coverage views. It preserves the approved 39-cutoff calendar as a schedule only; this note does not authorize data collection or create 39 reports. Indicator definitions and plan cells remain reviewable proposals until JANA/user review. See `historical-observation-framework.md`, `historical-hypothesis-assessment-methodology.md`, and `historical-coverage-methodology.md`.
+
+Historical observations and assessment records remain unreviewed. Phase 8D-1R debt D01/D02 remains a gate before bulk 39-period acquisition/finalization; D03–D06 and the inherited R4/C4/provenance/semantic-identity audit reservations remain registered. Necessary-labor definitions use the approved initial household assumptions but set no basket, price, estimator, or measured hours. Phase 8D-3 onward is not started by this status note.
+
 工数は概算person-daysで、データ取得・レビュー時間は別。8C以降の工数はpilotで更新する。
 
 | phase | scope / dependency | deliverables | acceptance gate | rough effort / risk |

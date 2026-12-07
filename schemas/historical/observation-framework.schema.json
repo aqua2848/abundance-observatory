@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.example/schemas/historical/observation-framework.schema.json",
+  "title": "Historical observation framework vocabulary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "layers", "domains", "domain_layer_map", "production_subdomains", "aspects", "hypotheses", "priority_classes", "signal_roles", "observation_modes", "assessment_states", "indicator_hypothesis_relationships", "review_status"],
+  "properties": {
+    "version": {"const": "historical-observation-framework-1.0"},
+    "layers": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "object", "required": ["id", "label", "scope"], "properties": {"id": {"enum": ["L1", "L2", "L3"]}, "label": {"type": "string"}, "scope": {"type": "string"}}, "additionalProperties": false}},
+    "domains": {"type": "array", "minItems": 10, "maxItems": 10, "uniqueItems": true, "items": {"enum": ["intelligence", "science", "robotics", "energy", "production", "work", "institutions", "living-cost", "distribution", "health"]}},
+    "domain_layer_map": {"type": "object", "required": ["intelligence", "science", "robotics", "energy", "production", "work", "institutions", "living-cost", "distribution", "health"], "additionalProperties": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["L1", "L2", "L3"]}}},
+    "production_subdomains": {"type": "array", "items": {"enum": ["manufacturing", "logistics", "agriculture"]}, "uniqueItems": true},
+    "aspects": {"type": "array", "minItems": 9, "maxItems": 9, "items": {"type": "object", "required": ["id", "label", "primary_layer"], "properties": {"id": {"type": "string"}, "label": {"type": "string"}, "primary_layer": {"enum": ["L1", "L2", "L3"]}, "note": {"type": "string"}}, "additionalProperties": false}},
+    "hypotheses": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"type": "object", "required": ["id", "claim"], "properties": {"id": {"pattern": "^H[1-7]$"}, "claim": {"type": "string"}}, "additionalProperties": false}},
+    "priority_classes": {"const": ["Core", "Driver", "Context"]},
+    "signal_roles": {"const": ["leading", "outcome", "contextual"]},
+    "observation_modes": {"const": ["contemporaneous", "point_in_time_reconstruction", "retrospective_revised", "retrospective_evaluation"]},
+    "assessment_states": {"const": ["progressing", "early_signal", "mixed", "insufficient_evidence", "stagnant", "regressing"]},
+    "indicator_hypothesis_relationships": {"const": ["direct", "limited_direct", "leading_signal", "contextual", "counterevidence", "unrelated", "unassessed"]},
+    "review_status": {"const": "unreviewed"}
+  }
+}

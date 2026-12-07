@@ -44,6 +44,32 @@
 - 検証: Ruff成功、pytest 127件成功、既存観測/Milestone/snapshot schema、signals dry-run、monthly report dry-run、snapshotを`/tmp`出力で確認。live観測SHA-256一致、`git diff --check`成功。frontend依存は存在せず、Node 18のためfrontend checksは未実行。UI変更なし。
 - 次の作業は8C-3R-2以降の個別承認後に限る。
 
+# 2026-12-07 — Phase 8D-2観測体系・指標・評価方法の正式化
+
+## 範囲
+
+- 8D-2のみ。新規外部データ取得、39時点の観測生成、仮説評価変更、ATI、必要労働時間の実測は行わない。
+- 開始HEAD/origin/mainは`78d4d08478703a719468073613e41febc1749678`、clean。
+- 先行8D-1R runの67 manifest entriesとSHA256SUMS自身のhashを検証し、外部freeze recordとの状態を確認。C4/R4/既存live観測値は入力として変更しない。
+
+## 設計
+
+- 3層L1技術変化、L2経済・社会への普及、L3生活への恩恵を、順序や因果を含まない並列viewとして文書化。
+- 既存10 domain ID、9 observation aspects、4 observation mode、H1–H7、6 assessment statesを維持。
+- Core/Driver/Contextをleading/outcome/contextualと独立させ、指標linkの関係を実Evidenceの方向・採用可否から分離。
+- 既存候補カタログ60行（live ID 26、新候補34）を読み取り、4つの必要労働時間候補を追加した64候補案を生成するオフラインbuilderを追加。19 long-term groups、12 technology groups、39 cutoff scheduleを個別に管理し、暫定95/60/30を正式母集団と扱わない。
+- 承認済み日本単身40歳賃貸の初期モデル条件を記録。生活費basket、税/給付推定、価格、必要時間は未確定・未算出。
+- D01–D06および既存R4/C4、attempt telemetry、CPI版差、semantic fact identityの留保をregisterする。
+
+## 成果・検証
+
+- 追加方法論文書、framework vocabulary/schema、オフラインcatalog/plan generator、合成テストを追加。
+- 生成結果は64候補（既存live ID 26、新候補34、必要労働時間候補4を含む）、lineage 64行、H1–H7 mapping 448行、系列・地域・modeの暫定計画144単位、既存日本統計pilot 30セル、cutoff schedule 39行。計画単位種別は別々に集計し、coverageの進展指標化はしない。
+- 生成器はC4/R4/8D-1Rの入力run SHA256SUMSを検証し、8D-1Rの67項目とfreeze recordを照合する。2つの独立出力先へのオフライン再生成で、14ファイルの内容SHA-256が一致。
+- 検証: Ruff成功、pytest 169件成功、framework JSON Schemaとindicator catalog validator成功、signals dry-run、monthly report dry-run、Observation/Milestone/Snapshot Schema検証成功。Snapshotは`/tmp`に出力し、既存snapshot 10件も検証。`git diff --check`成功。frontend依存がなくNode 18環境のためfrontend lint/typecheck/test/buildとbrowser checkは未実行。
+- 全定義・計画・出力はunreviewed。live values, collectors, workflows, UI, assessmentsは変更しない。
+- 残課題: D01/D02はbulk 39-period acquisition/finalization前に解決必須。D03–D06と歴史的監査留保は引継ぎ。
+
 ## 2026-12-06 — Maintenance 01完了・Phase 8C-1再取得パイロット
 
 ### 作業環境とネットワーク
