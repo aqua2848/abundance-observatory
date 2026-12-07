@@ -12,6 +12,7 @@ from pipeline.historical_observation_plan import (
     catalog_rows,
     domain_layer,
     make_hypothesis_links,
+    make_report,
     production_subdomain,
     relationship,
 )
@@ -87,3 +88,27 @@ def test_domain_layer_mapping_keeps_energy_multilayer_and_hypotheses_unscored():
     assert production_subdomain("candidate_freight_tonne_km_oecd") == "logistics"
     assert production_subdomain("candidate_crop_yield_fao") == "agriculture"
     assert set(HYPOTHESES) == {f"H{i}" for i in range(1, 8)}
+
+
+def test_jana_report_exposes_unresolved_design_tradeoffs_and_recommendations():
+    report = make_report(
+        {
+            "input_catalog": {"row_count": 60, "live_ids": 26, "new_candidate_ids": 34},
+            "formal_candidate_rows": 64,
+        },
+        {
+            "candidate_rows": 64,
+            "unique_indicator_ids": 64,
+            "lineage_rows": 64,
+            "hypothesis_mapping_rows": 448,
+            "planned_observation_plan_units": 144,
+            "pilot_cutoff_target_cells": 30,
+            "planned_cutoff_rows": 39,
+            "valid": True,
+        },
+    )
+    assert "選択肢" in report
+    assert "利点" in report
+    assert "制約" in report
+    assert "推奨案" in report
+    assert "native frequency" in report
