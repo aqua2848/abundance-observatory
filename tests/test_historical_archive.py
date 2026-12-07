@@ -28,6 +28,26 @@ from pipeline.historical_archive_build import build
 from pipeline.historical_archive_freeze import finalize
 
 
+def write_selected_input_manifest(run):
+    source = run / "selected-input.txt"
+    source.write_text("selected input\n", encoding="utf-8")
+    (run / "manifests" / "input-manifest.json").write_text(
+        json.dumps(
+            {
+                "inputs": [
+                    {
+                        "path": str(source),
+                        "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                        "selection": "selected",
+                    }
+                ]
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+
 def attrs(**changes):
     base = dict(
         indicator_id="cpi",
@@ -243,10 +263,18 @@ def test_input_manifest_detects_hash_mismatch(tmp_path):
     assert verify_input_manifest(manifest)
 
 
+def test_finalization_input_manifest_must_be_nonempty_and_selected(tmp_path):
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text('{"inputs": []}\n', encoding="utf-8")
+    assert verify_input_manifest(manifest, require_selected=True)
+    manifest.write_text('{"inputs": [{"path": "", "selection": "selected"}]}\n')
+    assert verify_input_manifest(manifest, require_selected=True)
+
+
 def test_finalize_records_external_hash_and_refuses_overwrite(tmp_path, monkeypatch):
     run = tmp_path / "run"
     (run / "manifests").mkdir(parents=True)
-    (run / "manifests" / "input-manifest.json").write_text('{"inputs": []}\n', encoding="utf-8")
+    write_selected_input_manifest(run)
     (run / "artifact.csv").write_text("value\n1\n", encoding="utf-8")
     (run / "validation").mkdir()
     (run / "validation" / "phase-8d4a-final-validation.json").write_text(
@@ -285,7 +313,7 @@ def test_finalize_records_external_hash_and_refuses_overwrite(tmp_path, monkeypa
 def test_finalize_rejects_validation_from_another_run(tmp_path):
     run = tmp_path / "run-id-check"
     (run / "manifests").mkdir(parents=True)
-    (run / "manifests" / "input-manifest.json").write_text('{"inputs": []}\n', encoding="utf-8")
+    write_selected_input_manifest(run)
     (run / "artifact.csv").write_text("value\n1\n", encoding="utf-8")
     (run / "validation").mkdir()
     (run / "validation" / "phase-8d1r-final-validation.json").write_text(
@@ -324,7 +352,7 @@ def test_freeze_recovers_interruption_after_sums_publication(tmp_path, monkeypat
 
     run = tmp_path / "run-recover"
     (run / "manifests").mkdir(parents=True)
-    (run / "manifests" / "input-manifest.json").write_text('{"inputs": []}\n', encoding="utf-8")
+    write_selected_input_manifest(run)
     (run / "validation").mkdir()
     (run / "validation" / "phase-8d1r-final-validation.json").write_text(
         json.dumps({"run_id": run.name, "status": "PASS"}) + "\n", encoding="utf-8"
@@ -368,8 +396,7 @@ def test_freeze_recovers_interruption_after_sums_publication(tmp_path, monkeypat
 def test_freeze_does_not_delete_recovery_artifacts_before_validation(tmp_path):
     run = tmp_path / "run-invalid-recovery"
     (run / "manifests").mkdir(parents=True)
-    manifest = run / "manifests" / "input-manifest.json"
-    manifest.write_text('{"inputs": []}\n', encoding="utf-8")
+    write_selected_input_manifest(run)
     (run / "validation").mkdir()
     validation = run / "validation" / "phase-8d1r-final-validation.json"
     validation.write_text(json.dumps({"run_id": run.name, "status": "PASS"}) + "\n")
@@ -413,7 +440,7 @@ def test_freeze_recovery_validates_before_registry_publication(tmp_path, monkeyp
 
     run = tmp_path / "run-invalid-prepublication"
     (run / "manifests").mkdir(parents=True)
-    (run / "manifests" / "input-manifest.json").write_text('{"inputs": []}\n')
+    write_selected_input_manifest(run)
     (run / "validation").mkdir()
     (run / "validation" / "phase-8d1r-final-validation.json").write_text(
         json.dumps({"run_id": run.name, "status": "PASS"}) + "\n"

@@ -7,6 +7,10 @@ New finalization requires a structured validation artifact at
 directory name and its status must equal the requested status. The generated
 external freeze record binds the validation file bytes using
 `final_validation_sha256`; the validator checks that hash, run ID, and status.
+The caller may specify a safe run-relative validation path, which is recorded
+alongside the hash. New finalization also requires a nonempty input manifest
+with at least one explicitly selected/required input; unsafe paths, symlinks,
+duplicate references, and hash mismatches are rejected.
 That property is optional when reading legacy records so existing 8D-1/8D-1R
 freezes remain readable. This is integrity linkage, not semantic approval.
 

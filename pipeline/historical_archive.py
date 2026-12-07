@@ -783,7 +783,10 @@ def validate_frozen_run(run_dir: str | Path, freeze_record: dict[str, Any]) -> l
 
 
 def verify_input_manifest(
-    manifest_path: str | Path, *, allow_duplicate_identical: bool = False
+    manifest_path: str | Path,
+    *,
+    allow_duplicate_identical: bool = False,
+    require_selected: bool = False,
 ) -> list[str]:
     errors: list[str] = []
     try:
@@ -792,12 +795,24 @@ def verify_input_manifest(
         return [f"invalid input manifest: {exc}"]
     if not isinstance(manifest, dict) or not isinstance(manifest.get("inputs"), list):
         return ["manifest must contain an inputs array"]
+    if require_selected and not manifest["inputs"]:
+        errors.append("input manifest must not be empty")
+    if require_selected and not any(
+        isinstance(item, dict)
+        and (item.get("required_for_build") is True or item.get("selection") == "selected")
+        for item in manifest["inputs"]
+    ):
+        errors.append("input manifest must contain at least one selected input")
     seen_paths: dict[str, str | None] = {}
     for index, item in enumerate(manifest["inputs"]):
         if not isinstance(item, dict) or not isinstance(item.get("path"), str):
             errors.append(f"input {index}: path is required")
             continue
-        path = Path(item["path"])
+        raw_path = item["path"]
+        path = Path(raw_path)
+        if not raw_path or ".." in path.parts or "\x00" in raw_path:
+            errors.append(f"unsafe input path: {path}")
+            continue
         key = str(path.resolve(strict=False))
         digest = item.get("sha256")
         required = item.get("required_for_build", item.get("selection") == "selected")
@@ -807,8 +822,8 @@ def verify_input_manifest(
             errors.append(f"duplicate manifest input path: {path}")
             continue
         seen_paths[key] = digest
-        if path.is_symlink():
-            errors.append(f"input is a symlink: {path}")
+        if any(parent.is_symlink() for parent in (path, *path.parents)):
+            errors.append(f"input path contains a symlink: {path}")
         elif not path.is_file():
             if required:
                 errors.append(f"required input missing: {path}")

@@ -80,7 +80,7 @@ def finalize(
         raise ValueError("input manifest missing")
     from pipeline.historical_archive import verify_input_manifest
 
-    manifest_errors = verify_input_manifest(manifest_path)
+    manifest_errors = verify_input_manifest(manifest_path, require_selected=True)
     if manifest_errors:
         raise ValueError("input manifest failed verification: " + "; ".join(manifest_errors))
 
