@@ -1464,6 +1464,12 @@ def main() -> int:
     summary = {
         "phase": "8D-4B",
         "run_id": args.run_id,
+        "supersedes_run_id": args.supersedes_run_id,
+        "supersedes_reason": (
+            "prior run's report described freeze as not performed although its external freeze record was finalized"
+            if args.supersedes_run_id
+            else None
+        ),
         "generator_repository_commit": repository_commit,
         "review_status": "unreviewed",
         "plan_selection_status": "proposal_unapproved",
