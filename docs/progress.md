@@ -14,6 +14,9 @@
 - D01追加確認: recoveryはpending SUMSを所定位置へ準備後、外部freeze recordを公開する前にrun全体を検証する。検証失敗時はregistry未公開のままpending証跡を保持。既存recordがある異常回復も、検証後にのみsidecarを削除。新規finalizeでは空manifestを拒否し、選択入力を必須化。
 - freeze CLIでPhase固有の安全なrun相対validation artifact pathを指定可能とし、new recordへpathとSHA-256を結合。legacy recordは従来の8D-1R pathをfallbackとして読む。D01/D02回帰テスト込み全pytest 212 passed、Ruff・compileall・diff check successful。
 - Commit `bf95dc89ae7f517bab277409a5fa059b1266a66b` のCI run 47832602638とPages deploy run 47832602522はsuccess。Phase固有validation-pathおよび必須選択入力の追加修正はcommit `dc4ba1b0254c4d2051a1eba07dbec40620aeaafc`後に継続。
+- 最終実装commit `1e26d838da98d29e83b97438b03eb2b30438d84f` をpush。CI run 47833438389（pipeline/frontend両job success）、Pages deploy run 47833438414 success。公開homepageはHTTP/2 200。ローカルinteractive browser checkはfrontend/browser依存未導入のためNOT_RUN。ローカルruff、pytest 212件、compileall、Schema、dry-run、隔離snapshot検証はsuccess。
+- 新規private run `/home/aqua/data/abundance-observatory/historical/phase-8d4a/20261207T133618Z-integrity-regression/` をPASS_WITH_WARNINGでFINALIZED。15 JANA report files、selected input manifest 28件、protected live file list、code/scripts/logsを保持。外部freeze record `/home/aqua/data/abundance-observatory/historical/freeze-registry/phase-8d4a/20261207T133618Z-integrity-regression.json`、SHA256SUMS hash `166130a71bec3986345531495b906dc8900f15f5719691414e5fb7e4c5a691d6`、26 manifest entries、validation hash結合済み。`validate_frozen_run` errorなし。全ディレクトリ700・ファイル600、WSL読込を確認。
+- D01/D02は解消。D03も解消。D12はcurrent file-level manifestを作成したが、旧8D-2の9番目のパス/hashが残存成果物から再構成できずpartially_resolved。8D-4B以降は未着手。データ、Evidence、仮説評価はunreviewedのまま。
 
 ## 2026-12-07 — Phase 8D-3 必要労働時間・基礎生活水準モデル設計
 
