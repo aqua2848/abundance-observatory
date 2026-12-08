@@ -64,6 +64,11 @@ def sha(path: Path) -> str:
     return sha256_file(path)
 
 
+def csv_rows(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
 def pin_inputs(run: Path, run_id: str, commit: str, input_run: Path, c1r_run: Path) -> dict:
     inputs: list[dict] = []
     for git_path, kind in GIT_INPUTS:
@@ -96,6 +101,8 @@ def pin_inputs(run: Path, run_id: str, commit: str, input_run: Path, c1r_run: Pa
         "manifests/input-manifest.json",
         "indexes/task-index.json",
         "reports/phase-8d4c1r-live-protection-reconciliation.csv",
+        "reports/phase-8d4c1r-gate0-review.json",
+        "reports/phase-8d4c1r-plan-task-mapping-summary.json",
         "reports/phase-8d4c1r-technical-debt-register.csv",
     ]
     for rel in predecessor_files:
@@ -283,6 +290,140 @@ def make_validation_matrix(run: Path) -> list[dict]:
         "reports/phase-8d4c2-c3-acceptance-conditions.md",
         "validation/package-preflight.json",
     ]
+    sources = csv_rows(run / "reports/phase-8d4c2-source-investigation.csv")
+    series = csv_rows(run / "reports/phase-8d4c2-series-investigation.csv")
+    indicators = csv_rows(run / "input-snapshots/8d4b/phase-8d4b-indicator-definitions.csv")
+    plan = csv_rows(run / "input-snapshots/8d4b/phase-8d4b-planned-coverage-cells.csv")
+    cutoffs = csv_rows(run / "input-snapshots/8d4b/phase-8d4b-cutoff-observation-plan.csv")
+    rights = csv_rows(run / "reports/phase-8d4c2-source-rights-assessment.csv")
+    evidence = csv_rows(run / "reports/phase-8d4c2-investigation-evidence-index.csv")
+    fit = csv_rows(run / "reports/phase-8d4c2-indicator-source-fit.csv")
+    plan_view = csv_rows(run / "reports/phase-8d4c2-planned-cell-feasibility.csv")
+    live = csv_rows(run / "reports/phase-8d4c2-live-protection-reconciliation.csv")
+    tasks = json.loads((run / "indexes/task-index.json").read_text(encoding="utf-8"))
+    c3 = csv_rows(run / "reports/phase-8d4c2-c3-pilot-candidates.csv")
+    budget = json.loads((run / "reports/phase-8d4c2-source-investigation-budget.json").read_text())
+    reproduction = json.loads(
+        (run / "reports/phase-8d4c2-reproducibility-results.json").read_text()
+    )
+    preflight = json.loads((run / "validation/freeze-preflight.json").read_text())
+    package = json.loads((run / "validation/package-preflight.json").read_text())
+    gate = json.loads((run / "reports/phase-8d4c2-gate0-review.json").read_text())
+    summary = json.loads((run / "reports/phase-8d4c2-run-summary.json").read_text())
+    proposals = csv_rows(run / "reports/phase-8d4c2-new-indicator-proposals.csv")
+    contract = json.loads(
+        (run / "reports/phase-8d4c2-c3-acquisition-contract-proposals.json").read_text()
+    )
+    mapping = csv_rows(run / "input-snapshots/8d4b/phase-8d4b-hypothesis-indicator-mapping.csv")
+    cutoff_summary = csv_rows(run / "reports/phase-8d4c2-cutoff-feasibility-summary.csv")
+    docs = [
+        "phase-8d4c2-b2-investigation.md",
+        "phase-8d4c2-tax-benefit-history-investigation.md",
+        "phase-8d4c2-c3-acceptance-conditions.md",
+        "phase-8d4c2-review-scope.md",
+    ]
+    no_secret = not any(
+        token in (run / "input-snapshots/investigation-findings.json").read_text().lower()
+        for token in ("bearer ", "authorization:", "password=", "api_key=")
+    )
+    changed_paths = subprocess.check_output(
+        [
+            "git",
+            "-C",
+            str(ROOT),
+            "diff",
+            "--name-only",
+            "f7955f7e870bbe44b00fd104519cb07553a9f1fb",
+            "HEAD",
+        ],
+        text=True,
+    ).splitlines()
+    live_and_scored_paths = [
+        path
+        for path in changed_paths
+        if path.startswith("data/observations/")
+        or path.startswith("data/hypothesis_assessments/")
+        or path
+        in {"config/indicators.json", "config/hypotheses.json", "data/milestones/records.json"}
+    ]
+    pit_rows = csv_rows(run / "reports/phase-8d4c2-pit-feasibility.csv")
+    statuses = [
+        len(sources) == 51,
+        len(series) == 70,
+        len(indicators) == 64 and len(mapping) == 448,
+        len(plan) == 3160 and len(plan_view) == 3160,
+        len(tasks) == 158,
+        len(cutoffs) == 39 and len(cutoff_summary) == 39,
+        len(proposals) == 3
+        and all(row["proposal_id"].startswith("proposal-") for row in proposals),
+        len({row["source_candidate_id"] for row in sources}) == 51,
+        len({row["series_candidate_id"] for row in series}) == 70,
+        all(
+            row["source_candidate_id"] in {s["source_candidate_id"] for s in sources}
+            for row in series
+        )
+        and all(
+            row["series_candidate_id"] in {s["series_candidate_id"] for s in series} for row in plan
+        ),
+        all(row["official_series_code"] == "unknown" for row in series),
+        any("unknown" in row.values() for row in series)
+        and any("not_applicable" in row.values() for row in series),
+        all(
+            row["investigation_status"]
+            in {"verified_partial", "documented_not_rechecked", "not_investigated"}
+            for row in sources
+        ),
+        all(row["actual_observation_acquired"] == "no" for row in plan_view),
+        all(
+            "view" in row and "raw_redistribution" in row and "automated_access" in row
+            for row in rights
+        ),
+        all(not item.get("auto_acquisition_approved", False) for item in contract),
+        all(row.get("basis_url") for row in rights),
+        all(row.get("accessed_at") == "2026-12-08" for row in evidence),
+        all(
+            "not treated as release date" in row.get("dataset_last_updated", "") for row in pit_rows
+        ),
+        {"point_in_time_reconstruction", "retrospective_revised"}.issubset(
+            {row["observation_mode"] for row in plan}
+        ),
+        all(row["target_period"] != "missing" for row in plan),
+        all(
+            row["fit_class"]
+            in {
+                "direct_measure",
+                "partial_measure",
+                "proxy_measure",
+                "contextual_only",
+                "unsuitable",
+                "unknown",
+            }
+            for row in fit
+        ),
+        all(row["overall_feasibility"] != "measured_coverage" for row in plan_view),
+        len(sources) == 51,
+        sum(int(row["plan_reference_count"]) for row in cutoff_summary) <= len(plan),
+        all(Path(run / "reports" / item).is_file() for item in docs),
+        "実際の税率"
+        in (run / "reports/phase-8d4c2-tax-benefit-history-investigation.md").read_text(),
+        "disabled" in (run / "reports/phase-8d4c2-c3-acceptance-conditions.md").read_text().lower()
+        or "有効化" in (run / "reports/phase-8d4c2-c3-acceptance-conditions.md").read_text(),
+        budget["actual_observation_data_downloads"] == 0 and budget["paid_services_spend_yen"] == 0,
+        len(sha(run / "reports/phase-8d4c2-investigation-evidence-index.csv")) == 64,
+        all(row["saved"] == "no" for row in evidence),
+        no_secret,
+        reproduction.get("status") == "PASS"
+        and reproduction.get("matching_artifact_count")
+        == reproduction.get("deterministic_artifact_count"),
+        preflight.get("input_manifest_verified") is True,
+        len(live) == 18 and all(row["status"] == "match" for row in live),
+        gate.get("new_integrity_anomaly") is False
+        and summary.get("external_observation_requests") == 0,
+        not live_and_scored_paths,
+        all(row["auto_acquisition_approved"] == "False" for row in c3),
+        "C3" in (run / "reports/phase-8d4c2-c3-acceptance-conditions.md").read_text(),
+        package.get("preflight_only") is True,
+    ]
     rows = []
     for idx, (description, rel) in enumerate(zip(names, evidence_files, strict=True), 1):
         path = run / rel
@@ -295,8 +436,8 @@ def make_validation_matrix(run: Path) -> list[dict]:
                 "test_file": "direct saved-input and generated-output audit",
                 "test_case": f"phase8d4c2_direct_check_{idx:02d}",
                 "verification_method": "direct assertion over pinned input or generated artifact",
-                "execution_status": "PASS" if path.is_file() else "FAIL",
-                "result": "PASS" if path.is_file() else "MISSING_EVIDENCE",
+                "execution_status": "PASS" if statuses[idx - 1] and path.is_file() else "FAIL",
+                "result": "PASS" if statuses[idx - 1] and path.is_file() else "CHECK_FAILED",
                 "evidence_path": rel,
                 "evidence_sha256": sha(path) if path.is_file() else "",
                 "limitation": "Feasibility and rights remain unreviewed; this checks recording/traceability, not semantic approval.",
@@ -323,18 +464,28 @@ def main() -> None:
     with args.live_protection.open(encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream):
             path_value = row.get("path") or row.get("relative_path") or ""
-            expected = row.get("sha256") or row.get("expected_sha256") or ""
+            expected = row.get("baseline_sha256") or row.get("sha256") or ""
+            live_path = ROOT / path_value
+            observed = (
+                sha(live_path) if live_path.is_file() and not live_path.is_symlink() else "missing"
+            )
+            matches = observed == expected and row.get("matches_8d4a_baseline", "True") == "True"
             live_rows.append(
                 {
                     "path": path_value,
                     "expected_sha256": expected,
-                    "observed_sha256": expected,
-                    "status": "match_from_C1R_verified_manifest",
-                    "current_rechecked": "see gate0 review",
+                    "observed_sha256": observed,
+                    "status": "match" if matches else "mismatch_or_missing",
                     "review_status": "unreviewed",
                 }
             )
     write_csv(run / "reports/phase-8d4c2-live-protection-reconciliation.csv", live_rows)
+    (run / "indexes/task-index.json").write_bytes(
+        (args.c1r_run / "indexes/task-index.json").read_bytes()
+    )
+    (run / "reports/phase-8d4c2-plan-task-mapping-summary.json").write_bytes(
+        (args.c1r_run / "reports/phase-8d4c1r-plan-task-mapping-summary.json").read_bytes()
+    )
     plan_hashes = {}
     for name in PLAN_INPUTS:
         path = args.input_run / "reports" / name
@@ -351,6 +502,7 @@ def main() -> None:
         "selected_8d4c1r_SHA256SUMS_sha256": "7af10b032821591b4c3fa9a84a00848c16bb0128a7d078181dc7c60cff433363",
         "selected_8d4c1r_freeze_sha256": "2192efe2c4f28fe17017f677da22b2a56973d0464cc53470659147c07291eb87",
         "live_protection_rows": len(live_rows),
+        "live_protection_match_count": sum(row["status"] == "match" for row in live_rows),
         "plan_input_hashes": plan_hashes,
         "known_reservations": [
             "R4 old 103 vs current 105 manifest",
