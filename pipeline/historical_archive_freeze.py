@@ -79,6 +79,12 @@ def finalize(
         raise ValueError("freeze validation status differs from final validation artifact")
     if validation_result.get("run_id") != run_dir.name:
         raise ValueError("final validation artifact run_id differs from run directory")
+    if strict_execution_binding:
+        if validation_result.get("execution_commit") != execution_commit:
+            raise ValueError("final validation execution commit differs from freeze binding")
+        regression_ref = validation_result.get("regression_results", {})
+        if regression_ref.get("run_id") != run_dir.name:
+            raise ValueError("regression evidence run ID differs from final validation")
     manifest_path = run_dir / "manifests" / "input-manifest.json"
     if not manifest_path.is_file():
         raise ValueError("input manifest missing")

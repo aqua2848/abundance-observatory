@@ -662,8 +662,10 @@ def main() -> None:
         "phase": "8D-4C2",
         "status": "PASS_WITH_WARNING",
         "review_status": "unreviewed",
+        "execution_commit": args.commit,
         "external_observation_requests": 0,
         "regression_results": {
+            "run_id": run_id,
             "path": "reports/phase-8d4c2-regression-results.json",
             "sha256": sha(reg_path),
         },
