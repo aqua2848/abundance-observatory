@@ -147,7 +147,13 @@ def pin_inputs(run: Path, run_id: str, commit: str, input_run: Path, c1r_run: Pa
     inputs: list[dict] = []
     for git_path, kind in GIT_INPUTS:
         blob = subprocess.check_output(["git", "-C", str(ROOT), "show", f"{commit}:{git_path}"])
-        target = run / "input-snapshots" / "git" / git_path.replace("/", "__")
+        # Runtime binding checks the lockfile at input-snapshots/<basename>;
+        # keep that canonical location while other Git snapshots stay namespaced.
+        target = (
+            run / "input-snapshots" / "uv.lock"
+            if git_path == "uv.lock"
+            else run / "input-snapshots" / "git" / git_path.replace("/", "__")
+        )
         snapshot_git_input(
             {
                 "repository": REPOSITORY,
@@ -224,7 +230,7 @@ def pin_inputs(run: Path, run_id: str, commit: str, input_run: Path, c1r_run: Pa
             "selection": "selected",
         }
     )
-    lock = run / "input-snapshots/git/uv.lock"
+    lock = run / "input-snapshots/uv.lock"
     environment = execution_environment(lock)
     environment.update(
         {
