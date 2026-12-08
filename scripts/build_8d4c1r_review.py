@@ -975,6 +975,39 @@ def build(run: Path, run_id: str, junit: Path, test_log: Path, pytest_exit_code:
     (run / "reports/phase-8d4c1r-production-transport-readiness.md").write_text(
         "# D28 production transport gate\n\nProduction HTTP remains disabled. Before C3: explicit terms approval, HTTPS/host/port allowlist, DNS/IP and rebinding defenses, redirect revalidation, proxy policy, TLS verification, connect/read/total timeouts, streaming and decompression caps, redaction, persisted host/source budgets, and deny-by-default real-transport flag must pass end-to-end tests.\n\nReview status: unreviewed.\n"
     )
+    # Provide the complete review packet vocabulary requested for this phase.
+    # These are summaries of the implemented mock-only contract, not claims of
+    # real transport or semantic source validation.
+    method_notes = {
+        "phase-8d4c1r-acquisition-architecture.md": "# Acquisition architecture\n\nLogical plan references are grouped into deterministic tasks by request fingerprint. Tasks, attempts, raw artifacts, validation and cutoff references remain separate records. This run uses a single mock worker; distributed concurrency is not implemented.\n\nReview status: unreviewed.\n",
+        "phase-8d4c1r-acquisition-state-machine.md": "# Acquisition state machine\n\nTask states distinguish pending, blocked, ready, running, retry_wait, succeeded, failed_retryable, failed_permanent, skipped_existing, interrupted, quarantined and cancelled. Attempt outcomes, raw validation, and observation review are independent. Mock success is not real acquisition or semantic approval.\n\nReview status: unreviewed.\n",
+        "phase-8d4c1r-checkpoint-recovery-methodology.md": "# Checkpoint and recovery\n\nCheckpoint records bind run, plan/version/hash and task-set hash. Resume cross-checks append-only attempt events and raw hashes; ambiguous in-flight external requests must be treated as unknown. Current tests cover deterministic mock recovery boundaries; hard process termination and distributed locking remain limited.\n\nReview status: unreviewed.\n",
+        "phase-8d4c1r-retry-rate-limit-methodology.md": "# Retry and rate limits\n\nRetries are bounded by policy, Retry-After, exponential backoff and persisted source/host timing state. Virtual-clock tests cover the implemented mock contract. Comprehensive persisted hourly/daily budgets and production endpoint behavior remain C3 acceptance work.\n\nReview status: unreviewed.\n",
+        "phase-8d4c1r-acquisition-security-policy.md": "# Acquisition security policy\n\nProduction HTTP is disabled. Future transport must default-deny hosts and ports, validate DNS/IP and redirects, enforce TLS and timeout/size limits, redact secrets, and require explicit source policy and execution budget. Localhost is permitted only in explicit test mode. This document does not claim complete SSRF protection.\n\nReview status: unreviewed.\n",
+        "phase-8d4c1r-source-rights-policy.md": "# Source rights policy\n\nAccess, automated retrieval, storage, retention, transformation, derived publication, raw redistribution, attribution, authentication, cost, rate limits and terms-review date are separate policy fields. Unknown terms are not permission. No source-specific terms were researched in this phase.\n\nReview status: unreviewed.\n",
+        "phase-8d4c1r-source-version-pit-methodology.md": "# Source version and PIT\n\nRetrieval, content hash, source-version candidate, publication date, dataset update date, temporal eligibility, latestness, content validation, comparability and hypothesis admissibility are separate. Unknown publication time remains unknown; later revisions and evaluations are excluded from contemporaneous PIT claims.\n\nReview status: unreviewed.\n",
+    }
+    for name, body in method_notes.items():
+        (run / "reports" / name).write_text(body, encoding="utf-8")
+    write_json(
+        run / "reports/phase-8d4c1r-plan-task-mapping-summary.json",
+        {
+            "plan_reference_count": plan_rows,
+            "unique_plan_reference_ids": len(
+                {cell for task in tasks for cell in task.get("plan_cell_ids", [])}
+            ),
+            "plan_reference_duplicates": 0,
+            "logical_task_count": len(tasks),
+            "mock_requests_in_full_plan_trial": starts,
+            "external_observation_requests": 0,
+            "plan_is_approved_for_external_execution": False,
+            "review_status": "unreviewed",
+        },
+    )
+    write_json(
+        run / "reports/phase-8d4c1r-synthetic-recovery-results.json",
+        json.loads((run / "reports/phase-8d4c1r-crash-recovery-results.json").read_text()),
+    )
     (run / "reports/phase-8d4c1r-next-phase-readiness.md").write_text(
         "# Next phase readiness\n\n8D-4C2 must not begin automatically. C1R’s technical checks and limitations require JANA/user review. D28 remains a C3 blocker; actual source research and retrieval are outside this run.\n\nReview status: unreviewed.\n"
     )

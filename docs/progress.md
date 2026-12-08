@@ -8,6 +8,7 @@
 - ローカル品質検証: Ruff成功、pytest 274件成功、compileall成功、`git diff --check`成功。README回帰（signals/月次report/Observation・Milestone・Snapshot Schema/WDI CLI/隔離Snapshot）、選択済み5 cutoff Packet、3D canonical store検証も成功。保存raw 16ファイルからWDI 256件を再構築し、欠測37件とPacket値の一致を確認。実行ログ、行単位検証マトリクス、2回独立生成、private run freeze、展開検証済みJANA ZIPを作成する。すべて未レビュー。外部観測取得requestは0。
 - 生成器の独立実行で入力snapshot用ディレクトリが既に存在するケースを確認し、既存出力を上書きせず再利用できるよう初期化を修正。修正後もRuffとpytest 274件成功。
 - 独立生成の比較処理を追加し、論理成果物を比較対象、実処理時間とfile indexを非決定的記録として分離。比較処理テストを追加し、Ruff成功・pytest 275件成功。
+- レビューpacketの必要ファイルを照合し、取得アーキテクチャ、状態機械、checkpoint/recovery、retry/rate-limit、security、source rights、source-version/PITの説明とplan-task対応・合成回復summaryを生成器へ追加。報告書はmock実装の保証範囲を明記し、実HTTPや意味検証を主張しない。
 
 ## 2026-12-07 — Phase 8D-4B 観測計画（JANAレビュー待ち）
 
