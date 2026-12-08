@@ -546,11 +546,10 @@ def junit_cases(path: Path) -> dict[str, tuple[str, str]]:
 
 def junit_summary(path: Path) -> dict[str, int]:
     root = ET.parse(path).getroot()
+    suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
     return {
-        "tests": int(root.attrib.get("tests", "0")),
-        "failures": int(root.attrib.get("failures", "0")),
-        "errors": int(root.attrib.get("errors", "0")),
-        "skipped": int(root.attrib.get("skipped", "0")),
+        key: sum(int(suite.attrib.get(key, "0")) for suite in suites)
+        for key in ("tests", "failures", "errors", "skipped")
     }
 
 

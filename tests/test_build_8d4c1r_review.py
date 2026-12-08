@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from scripts.build_8d4c1r_review import compare_generations
+from scripts.build_8d4c1r_review import compare_generations, junit_summary
 
 
 def _tree(root: Path, *, body: str, runtime: str, index: str) -> None:
@@ -37,3 +37,17 @@ def test_comparison_excludes_runtime_metadata_but_detects_data_changes(tmp_path)
     result = compare_generations(left, right, report)
     assert result["status"] == "FAIL"
     assert result["differing_paths"] == ["reports/observations.csv"]
+
+
+def test_junit_summary_reads_pytest_testsuites_wrapper(tmp_path):
+    path = tmp_path / "junit.xml"
+    path.write_text(
+        '<testsuites><testsuite tests="275" failures="2" errors="1" skipped="3" />'
+        "</testsuites>"
+    )
+    assert junit_summary(path) == {
+        "tests": 275,
+        "failures": 2,
+        "errors": 1,
+        "skipped": 3,
+    }
