@@ -358,8 +358,14 @@ def main() -> None:
         "research_search_queries": findings["budget"]["search_queries_counted"],
         "actual_http_requests": "unknown; research tool does not expose redirects/retries/host request telemetry",
     }
+    summary_text = json.dumps(counts, ensure_ascii=False, indent=2) + "\n"
     (out / "reports/phase-8d4c2-generated-counts.json").write_text(
-        json.dumps(counts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        summary_text, encoding="utf-8"
+    )
+    # Named separately so the provisional Planned Coverage denominator summary
+    # is explicit and cannot be confused with observed coverage.
+    (out / "reports/phase-8d4c2-planned-coverage-summary.json").write_text(
+        summary_text, encoding="utf-8"
     )
 
 

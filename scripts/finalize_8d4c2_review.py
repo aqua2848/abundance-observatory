@@ -338,7 +338,7 @@ def make_validation_matrix(run: Path) -> list[dict]:
         "reports/phase-8d4c2-new-indicator-proposals.csv",
         "reports/phase-8d4c2-source-investigation.csv",
         "reports/phase-8d4c2-series-investigation.csv",
-        "reports/phase-8d4c2-planned-cell-feasibility.csv",
+        "reports/phase-8d4c2-series-investigation.csv",
         "reports/phase-8d4c2-series-investigation.csv",
         "reports/phase-8d4c2-source-investigation.csv",
         "reports/phase-8d4c2-investigation-evidence-index.csv",
@@ -351,7 +351,7 @@ def make_validation_matrix(run: Path) -> list[dict]:
         "reports/phase-8d4c2-pit-feasibility.csv",
         "reports/phase-8d4c2-historical-availability.csv",
         "reports/phase-8d4c2-indicator-source-fit.csv",
-        "reports/phase-8d4c2-planned-cell-feasibility.csv",
+        "reports/phase-8d4c2-planned-coverage-summary.json",
         "reports/phase-8d4c2-source-investigation.csv",
         "reports/phase-8d4c2-cutoff-feasibility-summary.csv",
         "reports/phase-8d4c2-basket-source-requirements.csv",
@@ -379,6 +379,9 @@ def make_validation_matrix(run: Path) -> list[dict]:
     evidence = csv_rows(run / "reports/phase-8d4c2-investigation-evidence-index.csv")
     fit = csv_rows(run / "reports/phase-8d4c2-indicator-source-fit.csv")
     plan_view = csv_rows(run / "reports/phase-8d4c2-planned-cell-feasibility.csv")
+    coverage_summary = json.loads(
+        (run / "reports/phase-8d4c2-planned-coverage-summary.json").read_text(encoding="utf-8")
+    )
     live = csv_rows(run / "reports/phase-8d4c2-live-protection-reconciliation.csv")
     tasks = json.loads((run / "indexes/task-index.json").read_text(encoding="utf-8"))
     c3 = csv_rows(run / "reports/phase-8d4c2-c3-pilot-candidates.csv")
@@ -482,7 +485,8 @@ def make_validation_matrix(run: Path) -> list[dict]:
         ),
         all(row["overall_feasibility"] != "measured_coverage" for row in plan_view),
         len(sources) == 51,
-        sum(int(row["plan_reference_count"]) for row in cutoff_summary) <= len(plan),
+        coverage_summary.get("plan_references") == len(plan)
+        and sum(int(row["plan_reference_count"]) for row in cutoff_summary) <= len(plan),
         all(Path(run / "reports" / item).is_file() for item in docs),
         "今回税率・給付額のコード化や必要労働時間計算は一切行っていない"
         in (run / "reports/phase-8d4c2-tax-benefit-history-investigation.md").read_text(),
