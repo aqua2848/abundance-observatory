@@ -484,7 +484,7 @@ def make_validation_matrix(run: Path) -> list[dict]:
         len(sources) == 51,
         sum(int(row["plan_reference_count"]) for row in cutoff_summary) <= len(plan),
         all(Path(run / "reports" / item).is_file() for item in docs),
-        "実際の税率"
+        "今回税率・給付額のコード化や必要労働時間計算は一切行っていない"
         in (run / "reports/phase-8d4c2-tax-benefit-history-investigation.md").read_text(),
         "開始・承認していない"
         in (run / "reports/phase-8d4c2-c3-acceptance-conditions.md").read_text(),
