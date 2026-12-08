@@ -596,6 +596,24 @@ def main() -> None:
         ],
     }
     write_json(run / "validation/phase-8d4c2-final-validation.json", final)
+    index_rows = []
+    for path in sorted(p for p in run.rglob("*") if p.is_file()):
+        relative = path.relative_to(run).as_posix()
+        if relative in {"reports/phase-8d4c2-file-index.csv", "SHA256SUMS"}:
+            continue
+        index_rows.append(
+            {
+                "path": relative,
+                "bytes": path.stat().st_size,
+                "sha256": sha(path),
+                "review_status": "unreviewed",
+            }
+        )
+    write_csv(
+        run / "reports/phase-8d4c2-file-index.csv",
+        index_rows,
+        ["path", "bytes", "sha256", "review_status"],
+    )
 
 
 if __name__ == "__main__":
