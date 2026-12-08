@@ -197,10 +197,26 @@ def finalize(
 
         with matrix_file.open(encoding="utf-8", newline="") as stream:
             matrix_rows = list(csv.DictReader(stream))
-        required_ids = {f"T{i:02d}" for i in range(1, 48)}
+        declared_ids = matrix_ref.get("requirement_ids")
+        if declared_ids is None:
+            # Backward compatibility for the original 8D-4C1R T01-T47 matrix.
+            required_ids = {f"T{i:02d}" for i in range(1, 48)}
+        else:
+            if (
+                not isinstance(declared_ids, list)
+                or not declared_ids
+                or any(not isinstance(value, str) or not value for value in declared_ids)
+                or len(declared_ids) != len(set(declared_ids))
+            ):
+                raise ValueError(
+                    "validation matrix requirement_ids must be unique non-empty strings"
+                )
+            required_ids = set(declared_ids)
         ids = [row.get("requirement_id") for row in matrix_rows]
         if set(ids) != required_ids or len(ids) != len(required_ids):
-            raise ValueError("validation matrix must contain unique T01-T47 rows")
+            raise ValueError(
+                "validation matrix must contain exactly its declared unique requirement IDs"
+            )
         if any(
             row.get("mandatory", "").casefold() != "true"
             or row.get("execution_status") != "PASS"

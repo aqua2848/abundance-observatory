@@ -903,11 +903,16 @@ def validate_frozen_run(run_dir: str | Path, freeze_record: dict[str, Any]) -> l
                                 try:
                                     with matrix_file.open(encoding="utf-8", newline="") as stream:
                                         rows = list(csv.DictReader(stream))
-                                    expected_ids = {f"T{index:02d}" for index in range(1, 48)}
+                                    declared_ids = matrix.get("requirement_ids")
+                                    expected_ids = (
+                                        set(declared_ids)
+                                        if isinstance(declared_ids, list)
+                                        else {f"T{index:02d}" for index in range(1, 48)}
+                                    )
                                     ids = [row.get("requirement_id") for row in rows]
                                     if len(ids) != len(expected_ids) or set(ids) != expected_ids:
                                         errors.append(
-                                            "validation matrix does not contain unique T01-T47 rows"
+                                            "validation matrix requirement IDs mismatch"
                                         )
                                     for row in rows:
                                         path_value = row.get("evidence_path", "")

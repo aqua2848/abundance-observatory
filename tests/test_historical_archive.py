@@ -476,6 +476,35 @@ def test_strict_freeze_binds_generator_execution_regression_and_rejects_commit_m
         )
     assert not (registry / "bad-log.json").exists()
 
+    phase_specific = prepare("strict-phase-specific-matrix")
+    matrix_path = phase_specific / "reports/matrix.csv"
+    matrix_text = matrix_path.read_text()
+    for number in range(1, 48):
+        matrix_text = matrix_text.replace(f"T{number:02d},", f"C2-T{number:02d},")
+    matrix_path.write_text(matrix_text)
+    final_path = phase_specific / "validation/final.json"
+    final_validation = json.loads(final_path.read_text())
+    final_validation["validation_matrix"]["requirement_ids"] = [
+        f"C2-T{number:02d}" for number in range(1, 48)
+    ]
+    final_validation["validation_matrix"]["sha256"] = hashlib.sha256(
+        matrix_path.read_bytes()
+    ).hexdigest()
+    final_path.write_text(json.dumps(final_validation) + "\n")
+    phase_record = finalize(
+        phase_specific,
+        registry / "phase-specific.json",
+        phase="8D-4C2",
+        repository_commit=commit,
+        execution_commit=commit,
+        strict_execution_binding=True,
+        predecessor_run_id="prev",
+        schema_methodology_version="v2",
+        validation_status="PASS",
+        validation_artifact="validation/final.json",
+    )
+    assert phase_record["status"] == "FINALIZED"
+
 
 def test_finalize_rejects_validation_from_another_run(tmp_path):
     run = tmp_path / "run-id-check"
