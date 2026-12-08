@@ -925,3 +925,12 @@
 - D20 is addressed for new runs. Legacy manifests without a proven generator commit remain audit-only; later content matches do not establish historical use.
 - The selected 8D-4B r2 plan remains unreviewed and unchanged. Its 3,160 cells are plan references, not request or observation counts.
 - Detailed verification and any residual technical blockers will be recorded in the private 8D-4C1 run report after the complete regression suite.
+
+## 2026-12-08 — Phase 8D-4C1 verification and freeze
+
+- Selected 8D-4B r2 was verified as FINALIZED/PASS_WITH_WARNING. Its 3,160 plan references were retained and grouped into 158 blocked tasks; this is not 158 approved external requests. The synthetic-only job made 6 mock requests, created 3 raw artifacts, retained one expected policy denial, and made zero external requests.
+- D20 new-run input binding uses full Git commit + path + blob SHA-256 and run-local immutable snapshots. Two independent builds with the same logical run ID compared byte-identically. Legacy 8D-1R still reports three Git-input hash mismatches against the current worktree; those historical pins are not inferred or repaired.
+- Regression: Ruff passed; pytest 256 passed; compileall, git diff --check, observation/milestone/snapshot schemas, WDI CLI, signals/monthly dry-runs, isolated snapshot, all three 3D packets and canonical store passed. Saved-raw WDI rebuild used 16 JSON files, reconstructed 256 rows including 37 nulls, and matched all old observation content. Live protection manifest matched 18/18 files.
+- Frontend local checks were NOT_RUN because dependencies were unavailable and system ESLint 6.4.0 could not consume the repository flat configuration; no package installation/network was attempted. GitHub CI, Pages deploy, and public browser workflow succeeded for the implementation commit.
+- Private run `20261208T111402Z-acquisition-foundation` is FINALIZED/PASS_WITH_WARNING, 53 manifest entries. SHA256SUMS hash `c2c1d25d74c89633203cea88002c5f0c1278f49859bf7ee1cda0f138e3f66200`; freeze-record SHA-256 `c787e7cf4ab71cdfc4582599270c7d2f38a459296c05adf323461496fa671525`. The report file index omits one subsequently added validation-notes log; the immutable SHA256SUMS includes it. This is an index completeness limitation, not an unprotected run file.
+- No real source was fetched; source terms and external network behavior remain for 8D-4C2/C3. No observations, Evidence approvals, hypothesis states, public observation records, live collectors, workflows, or UI were changed.
