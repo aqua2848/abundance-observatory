@@ -69,6 +69,66 @@ def csv_rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(stream))
 
 
+def audit_run_payload(path: Path, expected_sums_sha: str, expected_count: int) -> dict:
+    sums = path / "SHA256SUMS"
+    errors = []
+    if not sums.is_file() or sha(sums) != expected_sums_sha:
+        return {"path": str(path), "status": "FAIL", "errors": ["SHA256SUMS hash mismatch or missing"]}
+    entries = {}
+    for line in sums.read_text(encoding="utf-8").splitlines():
+        try:
+            digest, relative = line.split("  ", 1)
+        except ValueError:
+            errors.append("malformed SHA256SUMS row")
+            continue
+        rel = Path(relative)
+        if rel.is_absolute() or ".." in rel.parts or rel.as_posix() in entries:
+            errors.append(f"unsafe or duplicate path: {relative}")
+            continue
+        target = path / rel
+        if target.is_symlink() or not target.is_file() or sha(target) != digest:
+            errors.append(f"file missing/hash mismatch: {relative}")
+        entries[rel.as_posix()] = digest
+    actual = {
+        item.relative_to(path).as_posix()
+        for item in path.rglob("*")
+        if item.is_file() and item.name != "SHA256SUMS"
+    }
+    if actual != set(entries):
+        errors.append("manifest and file set differ")
+    if len(entries) != expected_count:
+        errors.append("manifest entry count differs")
+    return {"path": str(path), "sha256sums_sha256": sha(sums),
+            "entry_count": len(entries), "expected_entry_count": expected_count,
+            "status": "PASS" if not errors else "FAIL", "errors": errors}
+
+
+def audit_predecessors(c1r_run: Path) -> dict:
+    gate_path = c1r_run / "reports/phase-8d4c1r-gate0-review.json"
+    gate = json.loads(gate_path.read_text(encoding="utf-8"))
+    checks = []
+    for item in gate.get("checks", []):
+        if "path" in item and "entry_count" in item and "sha256sums_sha256" in item:
+            checks.append(
+                audit_run_payload(Path(item["path"]), item["sha256sums_sha256"], item["entry_count"])
+            )
+        elif "freeze_record" in item and "sha256" in item:
+            path = Path(item["freeze_record"])
+            actual = sha(path) if path.is_file() else "missing"
+            checks.append({"path": str(path), "sha256": actual,
+                           "expected_sha256": item["sha256"],
+                           "status": "PASS" if actual == item["sha256"] else "FAIL"})
+        elif "canonical_store" in item and "sha256" in item:
+            path = Path(item["canonical_store"])
+            actual = sha(path) if path.is_file() else "missing"
+            checks.append({"path": str(path), "sha256": actual,
+                           "expected_sha256": item["sha256"],
+                           "status": "PASS" if actual == item["sha256"] else "FAIL"})
+    return {"checks": checks, "failed_checks": [x for x in checks if x["status"] != "PASS"],
+            "inherited_known_d21_mismatch": gate.get("known_d21_commit_mismatch"),
+            "review_status": "unreviewed"}
+
+
 def pin_inputs(run: Path, run_id: str, commit: str, input_run: Path, c1r_run: Path) -> dict:
     inputs: list[dict] = []
     for git_path, kind in GIT_INPUTS:
@@ -503,6 +563,7 @@ def main() -> None:
         "selected_8d4c1r_freeze_sha256": "2192efe2c4f28fe17017f677da22b2a56973d0464cc53470659147c07291eb87",
         "live_protection_rows": len(live_rows),
         "live_protection_match_count": sum(row["status"] == "match" for row in live_rows),
+        "predecessor_payload_audit": audit_predecessors(args.c1r_run),
         "plan_input_hashes": plan_hashes,
         "known_reservations": [
             "R4 old 103 vs current 105 manifest",
@@ -513,7 +574,8 @@ def main() -> None:
             "D20 historical input linkage gaps",
             "D25-D28 live transport acceptance gates",
         ],
-        "new_integrity_anomaly": False,
+        "new_integrity_anomaly": any(row["status"] != "match" for row in live_rows)
+        or bool(audit_predecessors(args.c1r_run)["failed_checks"]),
     }
     write_json(run / "reports/phase-8d4c2-gate0-review.json", gate)
     counts = json.loads((run / "reports/phase-8d4c2-generated-counts.json").read_text())
