@@ -6,6 +6,7 @@
 - 新形式のstrict freezeに、repository identity、generator commit/path/hash、execution commit、freeze-operation commitの分離と照合を追加。固定Git blob、保存snapshot、lockfile、実行時importの検証と、T01-T47のJUnit証跡hash結合を強化。旧manifest/freeze recordはaudit-only後方互換。
 - acquisition jobのcheckpoint/attempt/raw整合性、mock retry・host rate state、秘密情報redaction、合成メディア多様性の検証を拡張。production HTTPは無効のまま。D25/D26のprocess-kill・包括的予算試験、D28の実通信受入は残課題として保持。
 - ローカル品質検証: Ruff成功、pytest 274件成功、compileall成功、`git diff --check`成功。README回帰（signals/月次report/Observation・Milestone・Snapshot Schema/WDI CLI/隔離Snapshot）、選択済み5 cutoff Packet、3D canonical store検証も成功。保存raw 16ファイルからWDI 256件を再構築し、欠測37件とPacket値の一致を確認。実行ログ、行単位検証マトリクス、2回独立生成、private run freeze、展開検証済みJANA ZIPを作成する。すべて未レビュー。外部観測取得requestは0。
+- 生成器の独立実行で入力snapshot用ディレクトリが既に存在するケースを確認し、既存出力を上書きせず再利用できるよう初期化を修正。修正後もRuffとpytest 274件成功。
 
 ## 2026-12-07 — Phase 8D-4B 観測計画（JANAレビュー待ち）
 

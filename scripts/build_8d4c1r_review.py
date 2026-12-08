@@ -358,7 +358,7 @@ def pin_inputs(run: Path, run_id: str) -> tuple[dict, str, str]:
     repository = "aqua2848/abundance-observatory"
     inputs = []
     snapshots = run / "input-snapshots"
-    snapshots.mkdir(mode=0o700)
+    snapshots.mkdir(mode=0o700, exist_ok=True)
     for git_path in INPUTS:
         blob = read_git_input(ROOT, repository, commit, git_path)
         relative = "input-snapshots/" + git_path.replace("/", "__")
