@@ -75,6 +75,7 @@ def audit_run_payload(path: Path, expected_sums_sha: str, expected_count: int) -
     if not sums.is_file() or sha(sums) != expected_sums_sha:
         return {"path": str(path), "status": "FAIL", "errors": ["SHA256SUMS hash mismatch or missing"]}
     entries = {}
+    root = path.resolve()
     for line in sums.read_text(encoding="utf-8").splitlines():
         try:
             digest, relative = line.split("  ", 1)
@@ -82,11 +83,24 @@ def audit_run_payload(path: Path, expected_sums_sha: str, expected_count: int) -
             errors.append("malformed SHA256SUMS row")
             continue
         rel = Path(relative)
-        if rel.is_absolute() or ".." in rel.parts or rel.as_posix() in entries:
+        if rel.is_absolute():
+            # Some selected, non-finalized legacy design runs recorded absolute
+            # paths. Accept only paths contained by this run after resolution.
+            try:
+                rel = rel.resolve(strict=False).relative_to(root)
+            except ValueError:
+                errors.append(f"absolute path escapes run: {relative}")
+                continue
+        if ".." in rel.parts or rel.as_posix() in entries:
             errors.append(f"unsafe or duplicate path: {relative}")
             continue
         target = path / rel
-        if target.is_symlink() or not target.is_file() or sha(target) != digest:
+        ancestors = [target, *target.parents]
+        if (
+            any(item.is_symlink() for item in ancestors if item != path.parent)
+            or not target.is_file()
+            or sha(target) != digest
+        ):
             errors.append(f"file missing/hash mismatch: {relative}")
         entries[rel.as_posix()] = digest
     actual = {
