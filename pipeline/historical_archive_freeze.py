@@ -81,7 +81,7 @@ def finalize(
         raise ValueError("final validation artifact run_id differs from run directory")
     if strict_execution_binding:
         if validation_result.get("execution_commit") != execution_commit:
-            raise ValueError("final validation execution commit differs from freeze binding")
+            raise ValueError("execution commit must match final validation and freeze binding")
         regression_ref = validation_result.get("regression_results", {})
         if regression_ref.get("run_id") != run_dir.name:
             raise ValueError("regression evidence run ID differs from final validation")
