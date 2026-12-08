@@ -51,6 +51,7 @@ INPUTS = [
     "schemas/historical/input-manifest-v2.schema.json",
     "tests/test_historical_acquisition.py",
     "tests/test_historical_archive.py",
+    "tests/test_build_8d4c1r_review.py",
     "docs/historical-live-transport-acceptance.md",
     "docs/progress.md",
     "uv.lock",
@@ -349,6 +350,61 @@ def write_csv(path: Path, rows: list[dict], fields: list[str] | None = None) -> 
         writer = csv.DictWriter(stream, fieldnames=columns, extrasaction="ignore")
         writer.writeheader()
         writer.writerows({"review_status": "unreviewed", **row} for row in rows)
+
+
+def refresh_file_index(run: Path) -> None:
+    file_rows = [
+        {
+            "path": path.relative_to(run).as_posix(),
+            "bytes": path.stat().st_size,
+            "sha256": sha(path),
+            "review_status": "unreviewed",
+        }
+        for path in sorted(run.rglob("*"))
+        if path.is_file() and path.name != "phase-8d4c1r-file-index.csv"
+    ]
+    write_csv(run / "reports/phase-8d4c1r-file-index.csv", file_rows)
+
+
+def compare_generations(left: Path, right: Path, report_path: Path) -> dict:
+    left_files = {p.relative_to(left).as_posix() for p in left.rglob("*") if p.is_file()}
+    right_files = {p.relative_to(right).as_posix() for p in right.rglob("*") if p.is_file()}
+    ignored = {
+        "reports/phase-8d4c1r-file-index.csv",
+        "reports/phase-8d4c1r-reproducibility-results.json",
+        "logs/synthetic-load-runtime.json",
+    }
+    deterministic = sorted((left_files & right_files) - ignored)
+    missing_left = sorted((right_files - left_files) - ignored)
+    missing_right = sorted((left_files - right_files) - ignored)
+    rows = [
+        {
+            "path": rel,
+            "left_sha256": sha(left / rel),
+            "right_sha256": sha(right / rel),
+            "matches": sha(left / rel) == sha(right / rel),
+        }
+        for rel in deterministic
+    ]
+    differences = [row["path"] for row in rows if not row["matches"]]
+    result = {
+        "status": "PASS" if not differences and not missing_left and not missing_right else "FAIL",
+        "generation_count": 2,
+        "logical_run_id": json.loads(
+            (left / "manifests/input-manifest.json").read_text(encoding="utf-8")
+        )["run_id"],
+        "deterministic_artifact_count": len(rows),
+        "matching_artifact_count": sum(row["matches"] for row in rows),
+        "differing_paths": differences,
+        "missing_from_left": missing_left,
+        "missing_from_right": missing_right,
+        "ignored_nondeterministic_paths": sorted(ignored),
+        "artifacts": rows,
+        "review_status": "unreviewed",
+    }
+    write_json(report_path, result)
+    refresh_file_index(left)
+    return result
 
 
 def pin_inputs(run: Path, run_id: str) -> tuple[dict, str, str]:
@@ -678,7 +734,6 @@ def build(run: Path, run_id: str, junit: Path, test_log: Path, pytest_exit_code:
         "raw_total_bytes": sum(path.stat().st_size for path in (load_dir / "raw").glob("*.bin")),
         "raw_reuse_count": sum(bool(event.get("raw_reused")) for event in events),
         "virtual_wait_seconds": virtual_wait[0],
-        "wall_clock_seconds": mock_elapsed,
         "max_concurrent_workers": 1,
         "resume_count": 0,
         "job_integrity_errors": job_integrity_errors,
@@ -687,6 +742,16 @@ def build(run: Path, run_id: str, junit: Path, test_log: Path, pytest_exit_code:
         "review_status": "unreviewed",
     }
     write_json(run / "reports/phase-8d4c1r-synthetic-load-test-results.json", load)
+    write_json(
+        run / "logs/synthetic-load-runtime.json",
+        {
+            "wall_clock_seconds": mock_elapsed,
+            "task_count": len(tasks),
+            "mock_request_count": transport.calls,
+            "execution_mode": "synthetic_mock",
+            "review_status": "unreviewed",
+        },
+    )
     write_csv(
         run / "reports/phase-8d4c1r-synthetic-acquisition-attempts.csv",
         events,
@@ -1049,17 +1114,7 @@ def build(run: Path, run_id: str, junit: Path, test_log: Path, pytest_exit_code:
         existing_debts,
         fields,
     )
-    file_rows = [
-        {
-            "path": path.relative_to(run).as_posix(),
-            "bytes": path.stat().st_size,
-            "sha256": sha(path),
-            "review_status": "unreviewed",
-        }
-        for path in sorted(run.rglob("*"))
-        if path.is_file() and path.name != "phase-8d4c1r-file-index.csv"
-    ]
-    write_csv(run / "reports/phase-8d4c1r-file-index.csv", file_rows)
+    refresh_file_index(run)
     # Permissions are finalized here; freeze adds SHA256SUMS later.
     for path in run.rglob("*"):
         if path.is_file():
@@ -1070,12 +1125,23 @@ def build(run: Path, run_id: str, junit: Path, test_log: Path, pytest_exit_code:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--run-id", required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--junit", type=Path, required=True)
-    parser.add_argument("--test-log", type=Path, required=True)
-    parser.add_argument("--pytest-exit-code", type=int, required=True)
+    parser.add_argument("--run-id")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--junit", type=Path)
+    parser.add_argument("--test-log", type=Path)
+    parser.add_argument("--pytest-exit-code", type=int)
+    parser.add_argument("--compare-left", type=Path)
+    parser.add_argument("--compare-right", type=Path)
+    parser.add_argument("--comparison-report", type=Path)
     args = parser.parse_args()
+    if args.compare_left or args.compare_right or args.comparison_report:
+        if not all((args.compare_left, args.compare_right, args.comparison_report)):
+            parser.error("comparison requires --compare-left, --compare-right, and --comparison-report")
+        result = compare_generations(args.compare_left, args.compare_right, args.comparison_report)
+        print(json.dumps({k: result[k] for k in ("status", "deterministic_artifact_count", "matching_artifact_count", "differing_paths")}))
+        raise SystemExit(0 if result["status"] == "PASS" else 2)
+    if not all((args.run_id, args.output, args.junit, args.test_log, args.pytest_exit_code is not None)):
+        parser.error("build requires --run-id, --output, --junit, --test-log, and --pytest-exit-code")
     build(args.output, args.run_id, args.junit, args.test_log, args.pytest_exit_code)
 
 
