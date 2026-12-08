@@ -455,6 +455,81 @@ def _synthetic_job(base: Path, run_id: str) -> dict[str, object]:
     }
 
 
+def _synthetic_plan_load(base: Path, run_id: str, source_tasks: list[dict[str, object]]) -> dict[str, object]:
+    """Run every mapped task through mock transport; this is not source acquisition."""
+    tasks = []
+    responses = []
+    body = b"synthetic,value\n1,1\n"
+    for i, original in enumerate(source_tasks):
+        task = dict(original)
+        task.update(
+            state="ready",
+            url=f"https://example.invalid/synthetic/{i}",
+            policy_id="synthetic-permitted",
+        )
+        tasks.append(task)
+        if i % 31 == 0:
+            responses.append(MockResponse(403, {"Content-Type": "text/plain"}, b"denied"))
+        elif i % 11 == 0:
+            responses.extend([
+                MockResponse(429, {"Content-Type": "text/csv", "Retry-After": "0"}, b"retry"),
+                MockResponse(200, {"Content-Type": "text/csv"}, body),
+            ])
+        elif i % 7 == 0:
+            responses.extend([
+                MockResponse(503, {"Content-Type": "text/csv"}, b"retry"),
+                MockResponse(200, {"Content-Type": "text/csv"}, body),
+            ])
+        else:
+            responses.append(MockResponse(200, {"Content-Type": "text/csv"}, body))
+    job_dir = base / "full-plan-mock-job"
+    create_job(job_dir, run_id, "8d4b-indicator-plan-r2", "synthetic-load-v1", "c" * 64, tasks)
+    transport = MockTransport(responses)
+    clock = [datetime(2026, 12, 8, 0, 0, tzinfo=UTC)]
+
+    def now() -> datetime:
+        return clock[0]
+
+    def fake_sleep(seconds: float) -> None:
+        clock[0] += __import__("datetime").timedelta(seconds=seconds)
+
+    policy = RetryPolicy(
+        max_attempts=2,
+        minimum_interval_seconds=0,
+        initial_delay_seconds=0,
+        max_delay_seconds=0,
+        max_requests_per_hour=10000,
+        max_requests_per_day=100000,
+    )
+    result = run_mock_job(
+        job_dir, transport, policy=policy, now=now, sleep=fake_sleep,
+        terms_status="permitted", allowed_hosts={"example.invalid"},
+    )
+    events = [json.loads(line) for line in (job_dir / "attempts.jsonl").read_text().splitlines() if line]
+    raw_paths = list((job_dir / "raw").glob("*.bin"))
+    return {
+        "logical_plan_references": sum(len(t.get("plan_cell_ids", [])) for t in source_tasks),
+        "generated_tasks": len(tasks),
+        "mock_requests": transport.calls,
+        "attempt_events": len(events),
+        "attempt_records": sum(e.get("event") == "finished" or e.get("failure_category") for e in events),
+        "successful_tasks": len(result.get("completed_task_ids", [])),
+        "failed_or_quarantined_tasks": len(tasks) - len(result.get("completed_task_ids", [])),
+        "retry_responses": sum(e.get("http_status") in {429, 503} for e in events),
+        "raw_artifacts": len(raw_paths),
+        "raw_bytes": sum(p.stat().st_size for p in raw_paths),
+        "duplicate_content_hashes": len(events) - len({e.get("body_sha256") for e in events if e.get("body_sha256")}),
+        "checkpoint_updates": None,
+        "checkpoint_update_count_status": "not_instrumented_by_current_runner",
+        "external_requests": 0,
+        "execution_mode": "mock",
+        "clock_basis": "fixed synthetic UTC; simulated retry waits",
+        "limitations": ["not a production service benchmark", "permanent HTTP 403 is deliberately synthetic"],
+        "result": result,
+        "events": events,
+    }
+
+
 def build(run_dir: Path, run_id: str) -> None:
     gate = verify_selected_input()
     run_dir.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -490,8 +565,10 @@ def build(run_dir: Path, run_id: str) -> None:
     write_json(run_dir / "indexes/tasks.json", tasks)
     write_json(run_dir / "reports/phase-8d4c1-plan-task-mapping-summary.json", task_summary)
     synthetic = _synthetic_job(run_dir / "synthetic", run_id)
+    load = _synthetic_plan_load(run_dir / "synthetic", run_id, tasks)
     write_csv(
-        run_dir / "reports/phase-8d4c1-synthetic-acquisition-attempts.csv", synthetic["events"]
+        run_dir / "reports/phase-8d4c1-synthetic-acquisition-attempts.csv",
+        list(synthetic["events"]) + list(load["events"]),
     )
     write_json(
         run_dir / "reports/phase-8d4c1-synthetic-recovery-results.json",
@@ -512,25 +589,16 @@ def build(run_dir: Path, run_id: str) -> None:
             "review_status": "unreviewed",
         },
     )
-    load = {
-        "logical_plan_references": len(plan_rows),
-        "generated_tasks": len(tasks),
-        "mock_requests": synthetic["transport_calls"],
-        "attempt_events": len(synthetic["events"]),
-        "raw_artifacts": synthetic["raw_count"],
-        "external_requests": 0,
-        "note": "synthetic smoke workload; no real-service performance guarantee",
-        "status": "PASS",
-        "review_status": "unreviewed",
-    }
-    write_json(run_dir / "reports/phase-8d4c1-synthetic-load-test-results.json", load)
+    load_report = {k: v for k, v in load.items() if k not in {"events", "result"}}
+    load_report.update({"status": "PASS", "review_status": "unreviewed", "note": "full mapped-task synthetic workload; no real-service performance guarantee"})
+    write_json(run_dir / "reports/phase-8d4c1-synthetic-load-test-results.json", load_report)
     reconciliation = _historical_inputs()
     write_csv(
         run_dir / "reports/phase-8d4c1-historical-input-reconciliation.csv",
         reconciliation,
         sorted({field for row in reconciliation for field in row}),
     )
-    _write_reports(run_dir, run_id, gate, pins, task_summary, load, synthetic)
+    _write_reports(run_dir, run_id, gate, pins, task_summary, load_report, synthetic)
     # Explicit references from planned rows are preserved in task table; no observations are created.
     write_json(
         run_dir / "reports/phase-8d4c1-run-summary.json",
@@ -571,7 +639,7 @@ def build(run_dir: Path, run_id: str) -> None:
             "freeze_authority": "external freeze registry; frozen only after final validation succeeds",
             "generator_commit": pins["generator_commit"],
             "task_mapping": task_summary,
-            "synthetic_load": load,
+            "synthetic_load": load_report,
             "known_limits": [
                 "No real HTTP transport is enabled in C1.",
                 "Historical input commit bindings are incomplete for legacy runs.",
