@@ -72,7 +72,7 @@ def main() -> None:
         raise ValueError("plan cell references unknown series")
     if any(row["source_candidate_id"] not in set(source_ids) for row in cells):
         raise ValueError("plan cell references unknown source candidate")
-    if any(row["cutoff_id"] not in cutoff_ids for row in cells):
+    if any(row["cutoff_id"] not in cutoff_ids | {"not_applicable", ""} for row in cells):
         raise ValueError("plan cell references unknown cutoff")
     findings = json.loads(args.findings.read_text(encoding="utf-8"))
     out = args.output
