@@ -277,7 +277,9 @@ def execution_environment(lockfile: Path | None = None) -> dict[str, Any]:
     return result
 
 
-def verify_pinned_manifest(manifest: dict[str, Any], repo: Path) -> list[str]:
+def verify_pinned_manifest(
+    manifest: dict[str, Any], repo: Path, manifest_root: Path | None = None
+) -> list[str]:
     """Verify a versioned D20 manifest without fetching unavailable Git objects."""
     errors: list[str] = []
     if manifest.get("manifest_version") != 2:
@@ -320,6 +322,8 @@ def verify_pinned_manifest(manifest: dict[str, Any], repo: Path) -> list[str]:
                 errors.append(f"missing immutable_path: {key}")
                 continue
             path = Path(value)
+            if not path.is_absolute() and manifest_root is not None:
+                path = manifest_root / path
             if path.is_symlink() or not path.is_file():
                 errors.append(f"immutable input missing or symlinked: {key}")
             elif sha256_bytes(path.read_bytes()) != digest:

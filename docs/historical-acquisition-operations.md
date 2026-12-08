@@ -25,3 +25,21 @@ Access, automation, storage, retention, transformation, derived publication, raw
 ## Limits
 
 Current code does not send real HTTP requests. DNS rebinding, proxy behavior, and a production HTTP client's redirect/TLS behavior are therefore not end-to-end proven. The current worker is single-process; no distributed locking or parallel-worker safety is claimed. The offline tests establish local validation, policy checks, mock retry behavior, recovery boundaries, and deterministic plan/task mapping only.
+
+## CLI examples
+
+Run from the repository root:
+
+```sh
+uv run python -m scripts.historical_acquisition map-plan \
+  --csv /path/to/phase-8d4b-planned-coverage-cells.csv \
+  --plan-id 8d4b-indicator-plan-r2 --plan-version <plan-sha256> \
+  --output /private/run/indexes/tasks.json
+uv run python -m scripts.historical_acquisition dry-run --job /private/run/job
+uv run python -m scripts.historical_acquisition inspect --job /private/run/job
+uv run python -m scripts.historical_acquisition attempts --job /private/run/job
+uv run python -m scripts.historical_acquisition validate-inputs \
+  --manifest /private/run/manifests/input-manifest.json --repo .
+```
+
+`mock-run` additionally requires a response-fixture file and explicit `--terms-status permitted`; it accepts only the in-process mock transport. There is no external-request subcommand in this phase.

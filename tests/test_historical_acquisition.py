@@ -214,6 +214,22 @@ def test_t09_t10_task_id_is_deterministic_and_duplicate_plan_rows_group():
     assert left == right and len(left) == 1 and left[0]["plan_cell_ids"] == ["a", "b"]
 
 
+def test_cli_dry_run_reports_zero_requests_and_no_writes(tmp_path):
+    import sys
+
+    root = _job(tmp_path)
+    before = (root / "checkpoint.json").read_bytes()
+    proc = subprocess.run(
+        [sys.executable, "-m", "scripts.historical_acquisition", "dry-run", "--job", str(root)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert '"external_requests": 0' in proc.stdout
+    assert '"writes": false' in proc.stdout
+    assert (root / "checkpoint.json").read_bytes() == before
+
+
 def test_t11_one_raw_is_reused_by_multiple_tasks(tmp_path):
     root = _job(tmp_path, [_task(1), _task(2)])
     result = run_mock_job(

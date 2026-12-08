@@ -810,6 +810,10 @@ def verify_input_manifest(
             continue
         raw_path = item["path"]
         path = Path(raw_path)
+        if manifest.get("manifest_version") == 2 and not path.is_absolute():
+            # Version-2 paths are safe run-relative references. The manifest is
+            # stored in manifests/, so resolve from the run root without `..`.
+            path = Path(manifest_path).resolve().parent.parent / path
         if not raw_path or ".." in path.parts or "\x00" in raw_path:
             errors.append(f"unsafe input path: {path}")
             continue

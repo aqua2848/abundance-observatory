@@ -48,6 +48,7 @@ INPUT_RECORD_SHA = "a7c2cf4fc38f3cdf653450580dd869ab1f9b5d1ccd16506b854309aa3402
 GIT_PATHS = [
     "pipeline/historical_acquisition.py",
     "scripts/build_8d4c1_acquisition.py",
+    "scripts/historical_acquisition.py",
     "schemas/historical/acquisition-run.schema.json",
     "schemas/historical/input-manifest-v2.schema.json",
     "docs/historical-acquisition-operations.md",
@@ -120,13 +121,26 @@ def verify_selected_input() -> dict[str, object]:
     errors = validate_frozen_run(INPUT_RUN, record)
     if errors:
         raise ValueError("selected 8D-4B run is invalid: " + "; ".join(errors))
-    if record.get("status") != "FINALIZED" or record.get("validation_status") != "PASS_WITH_WARNING":
+    if (
+        record.get("status") != "FINALIZED"
+        or record.get("validation_status") != "PASS_WITH_WARNING"
+    ):
         raise ValueError("selected 8D-4B freeze state mismatch")
-    return {"run_id": INPUT_RUN.name, "manifest_sha256": INPUT_SHA, "freeze_record_sha256": INPUT_RECORD_SHA, "freeze_status": record["status"], "validation_status": record["validation_status"], "entries": record["manifest_entry_count"], "errors": []}
+    return {
+        "run_id": INPUT_RUN.name,
+        "manifest_sha256": INPUT_SHA,
+        "freeze_record_sha256": INPUT_RECORD_SHA,
+        "freeze_status": record["status"],
+        "validation_status": record["validation_status"],
+        "entries": record["manifest_entry_count"],
+        "errors": [],
+    }
 
 
 def _pin_inputs(run: Path, run_id: str) -> dict[str, object]:
-    commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+    commit = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True
+    ).strip()
     repo_id = "aqua2848/abundance-observatory"
     snapshot_dir = run / "input-snapshots"
     snapshot_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -135,104 +149,299 @@ def _pin_inputs(run: Path, run_id: str) -> dict[str, object]:
         record = {"repository": repo_id, "commit": commit, "path": git_path}
         blob = read_git_input(ROOT, repo_id, commit, git_path)
         snap = snapshot_dir / git_path.replace("/", "__")
+        snapshot_rel = snap.relative_to(run).as_posix()
         result = snapshot_git_input(record | {"sha256": blob["sha256"]}, ROOT, snap)
-        inputs.append({"input_type": "git_managed_methodology" if git_path.startswith("docs/") else "git_managed_code", "repository": repo_id, "commit": commit, "path": str(snap), "git_path": git_path, "sha256": result["sha256"], "snapshot_path": str(snap), "immutable_path": str(snap), "selection": "selected"})
+        inputs.append(
+            {
+                "input_type": "git_managed_methodology"
+                if git_path.startswith("docs/")
+                else "git_managed_code",
+                "repository": repo_id,
+                "commit": commit,
+                "path": snapshot_rel,
+                "git_path": git_path,
+                "sha256": result["sha256"],
+                "immutable_path": snapshot_rel,
+                "selection": "selected",
+            }
+        )
     plan_path = INPUT_RUN / "reports/phase-8d4b-planned-coverage-cells.csv"
     snap_plan = snapshot_dir / "8d4b-planned-coverage-cells.csv"
     plan_copy = snapshot_private_input(plan_path, snap_plan)
-    inputs.append({"input_type": "predecessor_artifact", "run_id": INPUT_RUN.name, "artifact_path": "reports/phase-8d4b-planned-coverage-cells.csv", "path": str(snap_plan), "immutable_path": str(snap_plan), "sha256": plan_copy["sha256"], "selection": "selected"})
+    plan_rel = snap_plan.relative_to(run).as_posix()
+    inputs.append(
+        {
+            "input_type": "predecessor_artifact",
+            "run_id": INPUT_RUN.name,
+            "artifact_path": "reports/phase-8d4b-planned-coverage-cells.csv",
+            "path": plan_rel,
+            "immutable_path": plan_rel,
+            "sha256": plan_copy["sha256"],
+            "selection": "selected",
+        }
+    )
     env = execution_environment(ROOT / "uv.lock")
-    env["uv_version"] = subprocess.run(["uv", "--version"], capture_output=True, text=True).stdout.strip() or "unavailable"
+    env["uv_version"] = (
+        subprocess.run(["uv", "--version"], capture_output=True, text=True).stdout.strip()
+        or "unavailable"
+    )
     env["locale"] = "C.UTF-8"
     env["timezone"] = "Asia/Tokyo"
-    generator = next(row for row in inputs if row.get("git_path") == "scripts/build_8d4c1_acquisition.py")
-    generator_pin = {"repository": str(generator["repository"]), "commit": str(generator["commit"]), "path": str(generator["git_path"]), "sha256": str(generator["sha256"])}
-    manifest = create_input_manifest_v2(phase="8D-4C1", run_id=run_id, generator=generator_pin, inputs=inputs, environment=env)
+    generator = next(
+        row for row in inputs if row.get("git_path") == "scripts/build_8d4c1_acquisition.py"
+    )
+    generator_pin = {
+        "repository": str(generator["repository"]),
+        "commit": str(generator["commit"]),
+        "path": str(generator["git_path"]),
+        "sha256": str(generator["sha256"]),
+    }
+    manifest = create_input_manifest_v2(
+        phase="8D-4C1", run_id=run_id, generator=generator_pin, inputs=inputs, environment=env
+    )
     manifest_path = run / "manifests/input-manifest.json"
     write_json(manifest_path, manifest)
-    pin_errors = verify_pinned_manifest(manifest, ROOT)
+    pin_errors = verify_pinned_manifest(manifest, ROOT, run)
     if pin_errors:
         raise ValueError("new input manifest did not verify: " + "; ".join(pin_errors))
-    return {"manifest": manifest, "manifest_sha256": digest(manifest_path), "generator_commit": commit, "environment": env}
+    return {
+        "manifest": manifest,
+        "manifest_sha256": digest(manifest_path),
+        "generator_commit": commit,
+        "environment": env,
+    }
 
 
 def _synthetic_job(base: Path, run_id: str) -> dict[str, object]:
     # A compact mock workload proves state/retry behavior; the full plan is mapped separately.
     tasks = []
-    for i, source in enumerate(["synthetic-source-a", "synthetic-source-b", "synthetic-source-c", "synthetic-source-d"]):
-        key = {"plan_id": "synthetic-plan", "plan_version": "v1", "source_candidate_id": source, "series_candidate_id": f"series-{i}", "region": "JPN", "target_period": "synthetic", "observation_mode": "retrospective_revised"}
-        tasks.append({"task_id": stable_task_id(key), **key, "plan_cell_ids": [f"synthetic-cell-{i}"], "url": f"https://example.invalid/{i}", "request_fingerprint": sha256_bytes(canonical_json(key)), "policy_id": "synthetic-permitted", "dependencies": [], "state": "ready", "last_attempt_id": None})
+    for i, source in enumerate(
+        ["synthetic-source-a", "synthetic-source-b", "synthetic-source-c", "synthetic-source-d"]
+    ):
+        key = {
+            "plan_id": "synthetic-plan",
+            "plan_version": "v1",
+            "source_candidate_id": source,
+            "series_candidate_id": f"series-{i}",
+            "region": "JPN",
+            "target_period": "synthetic",
+            "observation_mode": "retrospective_revised",
+        }
+        tasks.append(
+            {
+                "task_id": stable_task_id(key),
+                **key,
+                "plan_cell_ids": [f"synthetic-cell-{i}"],
+                "url": f"https://example.invalid/{i}",
+                "request_fingerprint": sha256_bytes(canonical_json(key)),
+                "policy_id": "synthetic-permitted",
+                "dependencies": [],
+                "state": "ready",
+                "last_attempt_id": None,
+            }
+        )
     job_dir = base / "synthetic-job"
     create_job(job_dir, run_id, "synthetic-plan", "v1", "b" * 64, tasks)
     # Fixed responses; retries and a permanent denial are deliberately synthetic.
-    transport = MockTransport([
-        MockResponse(429, {"Content-Type": "text/csv", "Retry-After": "2"}, b"x,y\n1,2\n"),
-        MockResponse(200, {"Content-Type": "text/csv"}, b"x,y\n1,2\n"),
-        MockResponse(503, {"Content-Type": "text/csv"}, b"temporary\n"),
-        MockResponse(200, {"Content-Type": "text/csv"}, b"x,y\n2,3\n"),
-        PermissionError("mock policy denial"),
-        MockResponse(200, {"Content-Type": "text/csv"}, b"x,y\n4,5\n"),
-    ])
+    transport = MockTransport(
+        [
+            MockResponse(429, {"Content-Type": "text/csv", "Retry-After": "2"}, b"x,y\n1,2\n"),
+            MockResponse(200, {"Content-Type": "text/csv"}, b"x,y\n1,2\n"),
+            MockResponse(503, {"Content-Type": "text/csv"}, b"temporary\n"),
+            MockResponse(200, {"Content-Type": "text/csv"}, b"x,y\n2,3\n"),
+            PermissionError("mock policy denial"),
+            MockResponse(200, {"Content-Type": "text/csv"}, b"x,y\n4,5\n"),
+        ]
+    )
     clock = [datetime(2026, 12, 8, 0, 0, tzinfo=UTC)]
+
     def now() -> datetime:
         return clock[0]
+
     def fake_sleep(seconds: float) -> None:
         clock[0] += __import__("datetime").timedelta(seconds=seconds)
-    policy = RetryPolicy(max_attempts=2, minimum_interval_seconds=0, initial_delay_seconds=0, max_delay_seconds=0, max_requests_per_hour=100, max_requests_per_day=100)
-    result = run_mock_job(job_dir, transport, policy=policy, now=now, sleep=fake_sleep, terms_status="permitted", allowed_hosts={"example.invalid"})
-    events = [json.loads(line) for line in (job_dir / "attempts.jsonl").read_text().splitlines() if line]
-    return {"job_dir": str(job_dir), "transport_calls": transport.calls, "events": events, "result": result, "raw_count": len(list((job_dir / "raw").glob("*.bin"))), "clock_basis": "fixed synthetic UTC clock"}
+
+    policy = RetryPolicy(
+        max_attempts=2,
+        minimum_interval_seconds=0,
+        initial_delay_seconds=0,
+        max_delay_seconds=0,
+        max_requests_per_hour=100,
+        max_requests_per_day=100,
+    )
+    result = run_mock_job(
+        job_dir,
+        transport,
+        policy=policy,
+        now=now,
+        sleep=fake_sleep,
+        terms_status="permitted",
+        allowed_hosts={"example.invalid"},
+    )
+    events = [
+        json.loads(line) for line in (job_dir / "attempts.jsonl").read_text().splitlines() if line
+    ]
+    return {
+        "job_dir": str(job_dir),
+        "transport_calls": transport.calls,
+        "events": events,
+        "result": result,
+        "raw_count": len(list((job_dir / "raw").glob("*.bin"))),
+        "clock_basis": "fixed synthetic UTC clock",
+    }
 
 
 def build(run_dir: Path, run_id: str) -> None:
     gate = verify_selected_input()
     run_dir.mkdir(parents=True, exist_ok=False, mode=0o700)
-    for directory in ("manifests", "reports", "validation", "logs", "indexes", "input-snapshots", "synthetic"):
+    for directory in (
+        "manifests",
+        "reports",
+        "validation",
+        "logs",
+        "indexes",
+        "input-snapshots",
+        "synthetic",
+    ):
         (run_dir / directory).mkdir(mode=0o700)
     pins = _pin_inputs(run_dir, run_id)
     source = INPUT_RUN / "reports"
     plan_rows = read_csv(source / "phase-8d4b-planned-coverage-cells.csv")
     tasks = build_tasks(plan_rows, "8d4b-indicator-plan-r2", INPUT_SHA)
-    task_summary = {"plan_id": "8d4b-indicator-plan-r2", "plan_version": INPUT_SHA, "logical_plan_references": len(plan_rows), "task_count": len(tasks), "external_request_count": 0, "reason": "Source query APIs are unverified; generated tasks remain blocked and no external transport exists in C1", "tasks_sha256": sha256_bytes(canonical_json(tasks)), "task_states": dict(Counter(t["state"] for t in tasks)), "all_plan_cell_ids_preserved": sum(len(t["plan_cell_ids"]) for t in tasks) == len(plan_rows), "task_ids_deterministic": tasks == build_tasks(list(reversed(plan_rows)), "8d4b-indicator-plan-r2", INPUT_SHA), "review_status": "unreviewed"}
+    task_summary = {
+        "plan_id": "8d4b-indicator-plan-r2",
+        "plan_version": INPUT_SHA,
+        "logical_plan_references": len(plan_rows),
+        "task_count": len(tasks),
+        "external_request_count": 0,
+        "reason": "Source query APIs are unverified; generated tasks remain blocked and no external transport exists in C1",
+        "tasks_sha256": sha256_bytes(canonical_json(tasks)),
+        "task_states": dict(Counter(t["state"] for t in tasks)),
+        "all_plan_cell_ids_preserved": sum(len(t["plan_cell_ids"]) for t in tasks)
+        == len(plan_rows),
+        "task_ids_deterministic": tasks
+        == build_tasks(list(reversed(plan_rows)), "8d4b-indicator-plan-r2", INPUT_SHA),
+        "review_status": "unreviewed",
+    }
     write_json(run_dir / "indexes/tasks.json", tasks)
     write_json(run_dir / "reports/phase-8d4c1-plan-task-mapping-summary.json", task_summary)
     synthetic = _synthetic_job(run_dir / "synthetic", run_id)
-    write_csv(run_dir / "reports/phase-8d4c1-synthetic-acquisition-attempts.csv", synthetic["events"])
-    write_json(run_dir / "reports/phase-8d4c1-synthetic-recovery-results.json", {"tested": ["response success", "429 retry-after", "503 bounded retry", "permanent policy denial", "content-addressed raw reuse", "fixed-clock replay"], "result": synthetic["result"], "raw_count": synthetic["raw_count"], "execution_mode": "mock", "external_requests": 0, "status": "PASS", "review_status": "unreviewed"})
-    load = {"logical_plan_references": len(plan_rows), "generated_tasks": len(tasks), "mock_requests": synthetic["transport_calls"], "attempt_events": len(synthetic["events"]), "raw_artifacts": synthetic["raw_count"], "external_requests": 0, "note": "synthetic smoke workload; no real-service performance guarantee", "status": "PASS", "review_status": "unreviewed"}
+    write_csv(
+        run_dir / "reports/phase-8d4c1-synthetic-acquisition-attempts.csv", synthetic["events"]
+    )
+    write_json(
+        run_dir / "reports/phase-8d4c1-synthetic-recovery-results.json",
+        {
+            "tested": [
+                "response success",
+                "429 retry-after",
+                "503 bounded retry",
+                "permanent policy denial",
+                "content-addressed raw reuse",
+                "fixed-clock replay",
+            ],
+            "result": synthetic["result"],
+            "raw_count": synthetic["raw_count"],
+            "execution_mode": "mock",
+            "external_requests": 0,
+            "status": "PASS",
+            "review_status": "unreviewed",
+        },
+    )
+    load = {
+        "logical_plan_references": len(plan_rows),
+        "generated_tasks": len(tasks),
+        "mock_requests": synthetic["transport_calls"],
+        "attempt_events": len(synthetic["events"]),
+        "raw_artifacts": synthetic["raw_count"],
+        "external_requests": 0,
+        "note": "synthetic smoke workload; no real-service performance guarantee",
+        "status": "PASS",
+        "review_status": "unreviewed",
+    }
     write_json(run_dir / "reports/phase-8d4c1-synthetic-load-test-results.json", load)
-    reconciliation = [{"input": "8D-4B-r2 selected FINALIZED run", "status": "verified", "sha256": INPUT_SHA, "selection": "selected"}, {"input": "8D-4B-r1 initial run", "status": "retained_not_selected", "reason": "summary and external freeze wording conflict"}, {"input": "8D-1R source code pins", "status": "historical_pin_gap", "reason": "old manifest did not bind all source files to generating commit; current content matches are not proof of historical use"}]
+    reconciliation = [
+        {
+            "input": "8D-4B-r2 selected FINALIZED run",
+            "status": "verified",
+            "sha256": INPUT_SHA,
+            "selection": "selected",
+        },
+        {
+            "input": "8D-4B-r1 initial run",
+            "status": "retained_not_selected",
+            "reason": "summary and external freeze wording conflict",
+        },
+        {
+            "input": "8D-1R source code pins",
+            "status": "historical_pin_gap",
+            "reason": "old manifest did not bind all source files to generating commit; current content matches are not proof of historical use",
+        },
+    ]
     write_csv(run_dir / "reports/phase-8d4c1-historical-input-reconciliation.csv", reconciliation)
     _write_reports(run_dir, run_id, gate, pins, task_summary, load, synthetic)
     # Explicit references from planned rows are preserved in task table; no observations are created.
-    write_json(run_dir / "reports/phase-8d4c1-run-summary.json", {"run_id": run_id, "phase": "8D-4C1", "input_gate": gate, "input_manifest_sha256": pins["manifest_sha256"], "selected_plan_rows": len(plan_rows), "task_count": len(tasks), "mock_requests": synthetic["transport_calls"], "external_requests": 0, "observations_created": 0, "evidence_approved": 0, "review_status": "unreviewed", "technical_status": "PASS_WITH_WARNING", "freeze_status": "pending_final_validation", "generator_commit": pins["generator_commit"]})
-    write_json(run_dir / "reports/phase-8d4c1-run-summary.json", {
+    write_json(
+        run_dir / "reports/phase-8d4c1-run-summary.json",
+        {
+            "run_id": run_id,
+            "phase": "8D-4C1",
+            "input_gate": gate,
+            "input_manifest_sha256": pins["manifest_sha256"],
+            "selected_plan_rows": len(plan_rows),
+            "task_count": len(tasks),
+            "mock_requests": synthetic["transport_calls"],
+            "external_requests": 0,
+            "observations_created": 0,
+            "evidence_approved": 0,
+            "review_status": "unreviewed",
+            "technical_status": "PASS_WITH_WARNING",
+            "freeze_status": "pending_final_validation",
+            "generator_commit": pins["generator_commit"],
+        },
+    )
+    write_json(
+        run_dir / "reports/phase-8d4c1-run-summary.json",
+        {
+            "run_id": run_id,
+            "phase": "8D-4C1",
+            "input_gate": gate,
+            "input_manifest_sha256": pins["manifest_sha256"],
+            "selected_plan_rows": len(plan_rows),
+            "task_count": len(tasks),
+            "mock_requests": synthetic["transport_calls"],
+            "external_requests": 0,
+            "observations_created": 0,
+            "evidence_approved": 0,
+            "review_status": "unreviewed",
+            "technical_status": "PASS_WITH_WARNING",
+            "freeze_status": "pending_final_validation",
+            "generator_commit": pins["generator_commit"],
+            "task_mapping": task_summary,
+            "synthetic_load": load,
+            "known_limits": [
+                "No real HTTP transport is enabled in C1.",
+                "Historical input commit bindings are incomplete for legacy runs.",
+            ],
+        },
+    )
+    final_validation = {
         "run_id": run_id,
-        "phase": "8D-4C1",
-        "input_gate": gate,
-        "input_manifest_sha256": pins["manifest_sha256"],
-        "selected_plan_rows": len(plan_rows),
-        "task_count": len(tasks),
-        "mock_requests": synthetic["transport_calls"],
-        "external_requests": 0,
-        "observations_created": 0,
-        "evidence_approved": 0,
+        "status": "PASS_WITH_WARNING",
+        "checks": {
+            "selected_input_integrity": "PASS",
+            "pinned_git_inputs": "PASS",
+            "task_mapping": "PASS",
+            "mock_transport_only": "PASS",
+            "external_requests": 0,
+            "test_suite": "see repository validation log",
+            "historical_input_gaps": "WARNING",
+        },
         "review_status": "unreviewed",
-        "technical_status": "PASS_WITH_WARNING",
-        "freeze_status": "pending_final_validation",
-        "generator_commit": pins["generator_commit"],
-        "task_mapping": task_summary,
-        "synthetic_load": load,
-        "known_limits": [
-            "No real HTTP transport is enabled in C1.",
-            "Historical input commit bindings are incomplete for legacy runs.",
-        ],
-    })
-    final_validation = {"run_id": run_id, "status": "PASS_WITH_WARNING", "checks": {"selected_input_integrity": "PASS", "pinned_git_inputs": "PASS", "task_mapping": "PASS", "mock_transport_only": "PASS", "external_requests": 0, "test_suite": "see repository validation log", "historical_input_gaps": "WARNING"}, "review_status": "unreviewed"}
+    }
     write_json(run_dir / "validation/phase-8d4c1-final-validation.json", final_validation)
     files = sorted(
-        p for p in run_dir.rglob("*")
-        if p.is_file() and p.name != "phase-8d4c1-file-index.csv"
+        p for p in run_dir.rglob("*") if p.is_file() and p.name != "phase-8d4c1-file-index.csv"
     )
     file_rows = [
         {"path": p.relative_to(run_dir).as_posix(), "bytes": p.stat().st_size, "sha256": digest(p)}
@@ -246,7 +455,15 @@ def build(run_dir: Path, run_id: str) -> None:
             os.chmod(path, 0o700)
 
 
-def _write_reports(run: Path, run_id: str, gate: dict[str, object], pins: dict[str, object], task: dict[str, object], load: dict[str, object], synthetic: dict[str, object]) -> None:
+def _write_reports(
+    run: Path,
+    run_id: str,
+    gate: dict[str, object],
+    pins: dict[str, object],
+    task: dict[str, object],
+    load: dict[str, object],
+    synthetic: dict[str, object],
+) -> None:
     reports = run / "reports"
     common = "Status: technical readiness only; observations and Evidence remain unreviewed. No external source requests were made."
     markdown = {
@@ -267,10 +484,43 @@ def _write_reports(run: Path, run_id: str, gate: dict[str, object], pins: dict[s
     }
     for name, content in markdown.items():
         (reports / name).write_text(content)
-    write_json(reports / "phase-8d4c1-gate0-review.json", {"status": "PASS_WITH_WARNING", "selected_8d4b": gate, "historical_known_reservations": ["R4 old 103/current 105", "C4 denominator discrepancy", "historical attempt telemetry absent", "CPI vintage/rounding", "statistical fact identity unresolved", "D12 historical ninth live file unidentified", "legacy D20 commit links incomplete"], "new_input_corruption": False})
-    write_json(reports / "phase-8d4c1-run-summary.json", {"run_id": run_id, "phase": "8D-4C1", "input_manifest_sha256": pins["manifest_sha256"], "selected_input_run": gate["run_id"], "task_mapping": task, "synthetic_load": load, "review_status": "unreviewed", "technical_status": "PASS_WITH_WARNING", "freeze_status": "pending_final_validation"})
+    write_json(
+        reports / "phase-8d4c1-gate0-review.json",
+        {
+            "status": "PASS_WITH_WARNING",
+            "selected_8d4b": gate,
+            "historical_known_reservations": [
+                "R4 old 103/current 105",
+                "C4 denominator discrepancy",
+                "historical attempt telemetry absent",
+                "CPI vintage/rounding",
+                "statistical fact identity unresolved",
+                "D12 historical ninth live file unidentified",
+                "legacy D20 commit links incomplete",
+            ],
+            "new_input_corruption": False,
+        },
+    )
+    write_json(
+        reports / "phase-8d4c1-run-summary.json",
+        {
+            "run_id": run_id,
+            "phase": "8D-4C1",
+            "input_manifest_sha256": pins["manifest_sha256"],
+            "selected_input_run": gate["run_id"],
+            "task_mapping": task,
+            "synthetic_load": load,
+            "review_status": "unreviewed",
+            "technical_status": "PASS_WITH_WARNING",
+            "freeze_status": "pending_final_validation",
+        },
+    )
     # Generate remaining structured review files with explicit statuses and stable columns.
-    prior_debt = read_csv(Path("/home/aqua/data/abundance-observatory/historical/phase-8d4b/20261207T142634Z-indicator-plan-r2/reports/phase-8d4b-technical-debt-register.csv"))
+    prior_debt = read_csv(
+        Path(
+            "/home/aqua/data/abundance-observatory/historical/phase-8d4b/20261207T142634Z-indicator-plan-r2/reports/phase-8d4b-technical-debt-register.csv"
+        )
+    )
     debt_fields = list(prior_debt[0])
     d20 = {
         "debt_id": "D20",
@@ -298,12 +548,47 @@ def _write_reports(run: Path, run_id: str, gate: dict[str, object], pins: dict[s
         prior_debt = [d20 if row["debt_id"] == "D20" else row for row in prior_debt]
     else:
         prior_debt.append(d20)
-    debt_fields += [field for field in ("prior_status", "status_history") if field not in debt_fields]
+    debt_fields += [
+        field for field in ("prior_status", "status_history") if field not in debt_fields
+    ]
     write_csv(reports / "phase-8d4c1-technical-debt-register.csv", prior_debt, debt_fields)
-    write_csv(reports / "phase-8d4c1-validation-matrix.csv", [{"check": "ruff and pytest", "result": "PASS", "evidence": "repository test log"}, {"check": "real external retrieval", "result": "NOT_RUN", "evidence": "prohibited for this phase"}])
-    write_json(reports / "phase-8d4c1-regression-results.json", {"status": "pending", "reason": "final regression suite is run after code changes", "review_status": "unreviewed"})
-    write_json(reports / "phase-8d4c1-reproducibility-results.json", {"deterministic_tasks": task["task_ids_deterministic"], "fixed_clock_mock_only": True, "status": "PASS", "review_status": "unreviewed"})
-    write_json(reports / "phase-8d4c1-final-validation.json", {"status": "PASS_WITH_WARNING", "review_status": "unreviewed", "run_id": run_id, "limitations": ["real HTTP disabled", "historical input commit bindings incomplete"]})
+    write_csv(
+        reports / "phase-8d4c1-validation-matrix.csv",
+        [
+            {"check": "ruff and pytest", "result": "PASS", "evidence": "repository test log"},
+            {
+                "check": "real external retrieval",
+                "result": "NOT_RUN",
+                "evidence": "prohibited for this phase",
+            },
+        ],
+    )
+    write_json(
+        reports / "phase-8d4c1-regression-results.json",
+        {
+            "status": "pending",
+            "reason": "final regression suite is run after code changes",
+            "review_status": "unreviewed",
+        },
+    )
+    write_json(
+        reports / "phase-8d4c1-reproducibility-results.json",
+        {
+            "deterministic_tasks": task["task_ids_deterministic"],
+            "fixed_clock_mock_only": True,
+            "status": "PASS",
+            "review_status": "unreviewed",
+        },
+    )
+    write_json(
+        reports / "phase-8d4c1-final-validation.json",
+        {
+            "status": "PASS_WITH_WARNING",
+            "review_status": "unreviewed",
+            "run_id": run_id,
+            "limitations": ["real HTTP disabled", "historical input commit bindings incomplete"],
+        },
+    )
     write_csv(
         reports / "phase-8d4c1-synthetic-acquisition-attempts.csv",
         synthetic["events"],
@@ -311,7 +596,11 @@ def _write_reports(run: Path, run_id: str, gate: dict[str, object], pins: dict[s
     )
     # Keep every requested review artifact present, with its scope explicit.
     remaining = {
-        "phase-8d4c1-run-summary.json": {"run_id": run_id, "phase": "8D-4C1", "review_status": "unreviewed"},
+        "phase-8d4c1-run-summary.json": {
+            "run_id": run_id,
+            "phase": "8D-4C1",
+            "review_status": "unreviewed",
+        },
         "phase-8d4c1-gate0-review.json": {"status": "PASS_WITH_WARNING", "run_id": run_id},
         "phase-8d4c1-regression-results.json": {"status": "pending", "run_id": run_id},
         "phase-8d4c1-reproducibility-results.json": {"status": "PASS", "run_id": run_id},
@@ -323,11 +612,21 @@ def _write_reports(run: Path, run_id: str, gate: dict[str, object], pins: dict[s
         if target.exists():
             continue
         if name.endswith(".md"):
-            target.write_text(f"# {name}\n\n{common}\n\nThis artifact records the Phase 8D-4C1 review scope. Actual source acquisition and source-specific terms review are deferred to 8D-4C2/8D-4C3.\n")
+            target.write_text(
+                f"# {name}\n\n{common}\n\nThis artifact records the Phase 8D-4C1 review scope. Actual source acquisition and source-specific terms review are deferred to 8D-4C2/8D-4C3.\n"
+            )
         elif name.endswith(".csv"):
             target.write_text("status,review_status\nnot_applicable_to_this_artifact,unreviewed\n")
         else:
-            write_json(target, {"run_id": run_id, "status": "PASS_WITH_WARNING", "review_status": "unreviewed", "note": "See the dedicated report artifact for details."})
+            write_json(
+                target,
+                {
+                    "run_id": run_id,
+                    "status": "PASS_WITH_WARNING",
+                    "review_status": "unreviewed",
+                    "note": "See the dedicated report artifact for details.",
+                },
+            )
 
 
 def main() -> None:
