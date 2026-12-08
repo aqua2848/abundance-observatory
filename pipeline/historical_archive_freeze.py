@@ -6,6 +6,8 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import subprocess
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,6 +27,8 @@ def finalize(
     schema_methodology_version: str,
     validation_status: str,
     validation_artifact: str = "validation/phase-8d1r-final-validation.json",
+    execution_commit: str | None = None,
+    strict_execution_binding: bool = False,
 ) -> dict[str, object]:
     run_dir = run_dir.resolve()
     registry_record = registry_record.resolve(strict=False)
@@ -83,6 +87,150 @@ def finalize(
     manifest_errors = verify_input_manifest(manifest_path, require_selected=True)
     if manifest_errors:
         raise ValueError("input manifest failed verification: " + "; ".join(manifest_errors))
+    strict_fields: dict[str, object] = {}
+    if strict_execution_binding:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("manifest_version") != 2:
+            raise ValueError("strict freeze requires pinned input-manifest v2")
+        generator = manifest.get("generator", {})
+        generator_commit = generator.get("commit")
+        generator_path = generator.get("path")
+        generator_sha = generator.get("sha256")
+        repository = generator.get("repository")
+        if not all((repository, generator_commit, generator_path, generator_sha, execution_commit)):
+            raise ValueError("strict freeze requires repository, generator and execution pins")
+        commits = (generator_commit, execution_commit, repository_commit)
+        if any(not re.fullmatch(r"[0-9a-f]{40}", str(value)) for value in commits):
+            raise ValueError("strict freeze commits must be full 40-character object IDs")
+        if execution_commit != generator_commit:
+            raise ValueError("execution commit must match the executed generator commit")
+        repo_root = Path(__file__).resolve().parent.parent
+        for commit in commits:
+            check = subprocess.run(
+                ["git", "-C", str(repo_root), "cat-file", "-e", f"{commit}^{{commit}}"],
+                capture_output=True,
+            )
+            if check.returncode:
+                raise ValueError(f"commit object does not exist: {commit}")
+        remote = subprocess.run(
+            ["git", "-C", str(repo_root), "remote", "get-url", "origin"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        normalized = remote.removesuffix(".git").removesuffix("/")
+        normalized = normalized.replace("https://github.com/", "").replace("git@github.com:", "")
+        if normalized.casefold() != str(repository).casefold():
+            raise ValueError("manifest repository identity differs from execution repository")
+        blob = subprocess.run(
+            ["git", "-C", str(repo_root), "show", f"{generator_commit}:{generator_path}"],
+            capture_output=True,
+            check=True,
+        ).stdout
+        if hashlib.sha256(blob).hexdigest() != generator_sha:
+            raise ValueError("generator path hash differs from pinned Git blob")
+        regression_ref = validation_result.get("regression_results", {})
+        regression_path = regression_ref.get("path")
+        regression_sha = regression_ref.get("sha256")
+        if not regression_path or not regression_sha:
+            raise ValueError("strict freeze requires a hash-bound regression result")
+        relative_regression = Path(regression_path)
+        if relative_regression.is_absolute() or ".." in relative_regression.parts:
+            raise ValueError("regression result path is unsafe")
+        regression_file = run_dir / relative_regression
+        if (
+            regression_file.is_symlink()
+            or not regression_file.is_file()
+            or sha256_file(regression_file) != regression_sha
+        ):
+            raise ValueError("regression result missing or hash mismatch")
+        regression = json.loads(regression_file.read_text(encoding="utf-8"))
+        if (
+            regression.get("status") not in {"PASS", "PASS_WITH_WARNING"}
+            or regression.get("execution_status") != "completed"
+        ):
+            raise ValueError("regression result is pending, incomplete or failed")
+        if (
+            regression.get("run_id") != run_dir.name
+            or regression.get("execution_commit") != execution_commit
+        ):
+            raise ValueError("regression result run/commit does not match freeze")
+        if (
+            regression.get("exit_code") != 0
+            or regression.get("execution_status") != "completed"
+            or regression.get("failure_count") != 0
+            or regression.get("error_count") != 0
+        ):
+            raise ValueError("regression result is not a successful completed test run")
+        for path_key, hash_key in (
+            ("log_path", "log_sha256"),
+            ("junit_path", "junit_sha256"),
+        ):
+            evidence_value = regression.get(path_key)
+            expected_hash = regression.get(hash_key)
+            evidence_path = Path(evidence_value) if isinstance(evidence_value, str) else Path("/")
+            if not evidence_value or evidence_path.is_absolute() or ".." in evidence_path.parts:
+                raise ValueError(f"regression {path_key} is missing or unsafe")
+            evidence_file = run_dir / evidence_path
+            if (
+                evidence_file.is_symlink()
+                or not evidence_file.is_file()
+                or sha256_file(evidence_file) != expected_hash
+            ):
+                raise ValueError(f"regression {path_key} hash mismatch")
+        matrix_ref = validation_result.get("validation_matrix", {})
+        matrix_path = matrix_ref.get("path")
+        matrix_sha = matrix_ref.get("sha256")
+        if not matrix_path or not matrix_sha:
+            raise ValueError("strict freeze requires hash-bound T01-T47 validation matrix")
+        matrix_relative = Path(matrix_path)
+        if matrix_relative.is_absolute() or ".." in matrix_relative.parts:
+            raise ValueError("validation matrix path is unsafe")
+        matrix_file = run_dir / matrix_relative
+        if (
+            matrix_file.is_symlink()
+            or not matrix_file.is_file()
+            or sha256_file(matrix_file) != matrix_sha
+        ):
+            raise ValueError("validation matrix missing or hash mismatch")
+        import csv
+
+        with matrix_file.open(encoding="utf-8", newline="") as stream:
+            matrix_rows = list(csv.DictReader(stream))
+        required_ids = {f"T{i:02d}" for i in range(1, 48)}
+        ids = [row.get("requirement_id") for row in matrix_rows]
+        if set(ids) != required_ids or len(ids) != len(required_ids):
+            raise ValueError("validation matrix must contain unique T01-T47 rows")
+        if any(
+            row.get("mandatory", "").casefold() != "true"
+            or row.get("execution_status") != "PASS"
+            or not row.get("test_case")
+            or not row.get("evidence_sha256")
+            for row in matrix_rows
+        ):
+            raise ValueError("mandatory T01-T47 validation row is incomplete or not PASS")
+        for row in matrix_rows:
+            evidence_path = Path(row["evidence_path"])
+            if evidence_path.is_absolute() or ".." in evidence_path.parts:
+                raise ValueError("validation matrix evidence path is unsafe")
+            evidence_file = run_dir / evidence_path
+            if (
+                evidence_file.is_symlink()
+                or not evidence_file.is_file()
+                or sha256_file(evidence_file) != row["evidence_sha256"]
+            ):
+                raise ValueError(
+                    f"validation matrix evidence missing or hash mismatch: {row['requirement_id']}"
+                )
+        strict_fields = {
+            "integrity_version": 2,
+            "repository_identity": repository,
+            "generator_commit": generator_commit,
+            "generator_path": generator_path,
+            "generator_sha256": generator_sha,
+            "execution_commit": execution_commit,
+            "freeze_operation_commit": repository_commit,
+        }
 
     # Recover an interrupted publication only when the pending pair is complete.
     if pending_sums.exists() or pending_record.exists():
@@ -139,6 +287,7 @@ def finalize(
         "predecessor_run_id": predecessor_run_id,
         "review_status": "unreviewed",
         "status": "AUDIT_ONLY" if validation_status == "FAIL" else "FINALIZED",
+        **strict_fields,
     }
     schema_path = (
         Path(__file__).resolve().parent.parent / "schemas/historical/freeze-record.schema.json"
@@ -203,6 +352,8 @@ def main() -> int:
         "--validation-artifact",
         default="validation/phase-8d1r-final-validation.json",
     )
+    parser.add_argument("--execution-commit")
+    parser.add_argument("--strict-execution-binding", action="store_true")
     args = parser.parse_args()
     print(
         json.dumps(
@@ -215,6 +366,8 @@ def main() -> int:
                 schema_methodology_version=args.schema_methodology_version,
                 validation_status=args.validation_status,
                 validation_artifact=args.validation_artifact,
+                execution_commit=args.execution_commit,
+                strict_execution_binding=args.strict_execution_binding,
             ),
             ensure_ascii=False,
             indent=2,

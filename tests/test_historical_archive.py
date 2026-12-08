@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -294,9 +295,12 @@ def test_finalize_records_external_hash_and_refuses_overwrite(tmp_path, monkeypa
         validation_artifact="validation/phase-8d4a-final-validation.json",
     )
     assert record["status"] == "FINALIZED"
-    assert record["final_validation_sha256"] == hashlib.sha256(
-        (run / "validation" / "phase-8d4a-final-validation.json").read_bytes()
-    ).hexdigest()
+    assert (
+        record["final_validation_sha256"]
+        == hashlib.sha256(
+            (run / "validation" / "phase-8d4a-final-validation.json").read_bytes()
+        ).hexdigest()
+    )
     assert validate_frozen_run(run, record) == []
     with pytest.raises(FileExistsError):
         finalize(
@@ -308,6 +312,169 @@ def test_finalize_records_external_hash_and_refuses_overwrite(tmp_path, monkeypa
             schema_methodology_version="test-v1",
             validation_status="PASS",
         )
+
+
+def test_strict_freeze_binds_generator_execution_regression_and_rejects_commit_mismatch(tmp_path):
+    import subprocess
+
+    repo = Path(__file__).resolve().parents[1]
+    commit = subprocess.check_output(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True
+    ).strip()
+    git_path = "pipeline/historical_archive_freeze.py"
+    blob = subprocess.check_output(["git", "-C", str(repo), "show", f"{commit}:{git_path}"])
+    digest = hashlib.sha256(blob).hexdigest()
+
+    def prepare(run_id):
+        run = tmp_path / run_id
+        (run / "manifests").mkdir(parents=True)
+        (run / "input-snapshots").mkdir()
+        snap = run / "input-snapshots/freeze.py"
+        snap.write_bytes(blob)
+        manifest = {
+            "manifest_version": 2,
+            "run_id": run_id,
+            "generator": {
+                "repository": "aqua2848/abundance-observatory",
+                "commit": commit,
+                "path": git_path,
+                "sha256": digest,
+            },
+            "execution": {
+                "repository": "aqua2848/abundance-observatory",
+                "commit": commit,
+                "mode": "pinned_snapshot",
+            },
+            "execution_environment": {
+                "python_version": "3.12",
+                "os": "Linux",
+                "architecture": "x86_64",
+                "lockfile_sha256": None,
+            },
+            "inputs": [
+                {
+                    "input_type": "git_managed_code",
+                    "repository": "aqua2848/abundance-observatory",
+                    "commit": commit,
+                    "path": "input-snapshots/freeze.py",
+                    "git_path": git_path,
+                    "immutable_path": "input-snapshots/freeze.py",
+                    "sha256": digest,
+                    "selection": "selected",
+                }
+            ],
+            "review_status": "unreviewed",
+        }
+        (run / "manifests/input-manifest.json").write_text(json.dumps(manifest) + "\n")
+        (run / "reports").mkdir()
+        (run / "logs").mkdir()
+        regression = {
+            "run_id": run_id,
+            "execution_commit": commit,
+            "execution_status": "completed",
+            "status": "PASS",
+            "exit_code": 0,
+            "failure_count": 0,
+            "error_count": 0,
+        }
+        (run / "logs/pytest.log").write_text("274 passed\n")
+        (run / "logs/pytest.xml").write_text("<testsuite tests='1' failures='0'/>\n")
+        regression.update(
+            {
+                "log_path": "logs/pytest.log",
+                "log_sha256": hashlib.sha256((run / "logs/pytest.log").read_bytes()).hexdigest(),
+                "junit_path": "logs/pytest.xml",
+                "junit_sha256": hashlib.sha256((run / "logs/pytest.xml").read_bytes()).hexdigest(),
+            }
+        )
+        reg_path = run / "reports/regression.json"
+        reg_path.write_text(json.dumps(regression) + "\n")
+        reg_hash = hashlib.sha256(reg_path.read_bytes()).hexdigest()
+        matrix_path = run / "reports/matrix.csv"
+        (run / "logs/evidence.bin").write_bytes(b"evidence")
+        matrix_header = (
+            "requirement_id,mandatory,execution_status,test_case,evidence_path,evidence_sha256"
+        )
+        evidence = hashlib.sha256(b"evidence").hexdigest()
+        matrix_rows = [
+            f"T{i:02d},true,PASS,test_case,logs/evidence.bin,{evidence}" for i in range(1, 48)
+        ]
+        matrix_path.write_text(matrix_header + "\n" + "\n".join(matrix_rows) + "\n")
+        matrix_hash = hashlib.sha256(matrix_path.read_bytes()).hexdigest()
+        (run / "validation").mkdir()
+        (run / "validation/final.json").write_text(
+            json.dumps(
+                {
+                    "run_id": run_id,
+                    "execution_commit": commit,
+                    "status": "PASS",
+                    "regression_results": {
+                        "run_id": run_id,
+                        "path": "reports/regression.json",
+                        "sha256": reg_hash,
+                    },
+                    "validation_matrix": {
+                        "path": "reports/matrix.csv",
+                        "sha256": matrix_hash,
+                    },
+                }
+            )
+            + "\n"
+        )
+        return run
+
+    good = prepare("strict-good")
+    registry = tmp_path / "strict-registry"
+    registry.mkdir()
+    record = finalize(
+        good,
+        registry / "good.json",
+        phase="8D-4C1R",
+        repository_commit=commit,
+        execution_commit=commit,
+        strict_execution_binding=True,
+        predecessor_run_id="prev",
+        schema_methodology_version="v2",
+        validation_status="PASS",
+        validation_artifact="validation/final.json",
+    )
+    assert record["generator_commit"] == commit
+    assert record["execution_commit"] == commit
+    assert record["freeze_operation_commit"] == commit
+    assert validate_frozen_run(good, record) == []
+    (good / "logs/evidence.bin").write_bytes(b"changed")
+    assert validate_frozen_run(good, record)
+    bad = prepare("strict-bad")
+    with pytest.raises(ValueError, match="execution commit must match"):
+        finalize(
+            bad,
+            registry / "bad.json",
+            phase="8D-4C1R",
+            repository_commit=commit,
+            execution_commit="f" * 40,
+            strict_execution_binding=True,
+            predecessor_run_id="prev",
+            schema_methodology_version="v2",
+            validation_status="PASS",
+            validation_artifact="validation/final.json",
+        )
+    assert not (registry / "bad.json").exists()
+    bad_log = prepare("strict-bad-log")
+    (bad_log / "logs/pytest.log").unlink()
+    with pytest.raises(ValueError, match="regression log_path hash mismatch"):
+        finalize(
+            bad_log,
+            registry / "bad-log.json",
+            phase="8D-4C1R",
+            repository_commit=commit,
+            execution_commit=commit,
+            strict_execution_binding=True,
+            predecessor_run_id="prev",
+            schema_methodology_version="v2",
+            validation_status="PASS",
+            validation_artifact="validation/final.json",
+        )
+    assert not (registry / "bad-log.json").exists()
 
 
 def test_finalize_rejects_validation_from_another_run(tmp_path):

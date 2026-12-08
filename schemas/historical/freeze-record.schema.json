@@ -5,6 +5,13 @@
   "type": "object",
   "required": ["run_id", "phase", "finalized_at", "input_manifest_sha256", "sha256sums_sha256", "manifest_entry_count", "validation_status", "repository_commit", "schema_methodology_version", "predecessor_run_id", "review_status", "status"],
   "properties": {
+    "integrity_version": {"type": "integer", "minimum": 1},
+    "repository_identity": {"type": "string", "minLength": 1},
+    "generator_commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "generator_path": {"type": "string", "minLength": 1},
+    "generator_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "execution_commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "freeze_operation_commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
     "run_id": {"type": "string", "minLength": 1},
     "phase": {"type": "string", "minLength": 1},
     "finalized_at": {"type": "string", "format": "date-time"},
@@ -20,5 +27,11 @@
     "review_status": {"const": "unreviewed"},
     "status": {"enum": ["FINALIZED", "AUDIT_ONLY"]}
   },
+  "allOf": [
+    {
+      "if": {"properties": {"integrity_version": {"const": 2}}, "required": ["integrity_version"]},
+      "then": {"required": ["repository_identity", "generator_commit", "generator_path", "generator_sha256", "execution_commit", "freeze_operation_commit"]}
+    }
+  ],
   "additionalProperties": true
 }

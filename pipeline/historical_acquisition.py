@@ -29,7 +29,22 @@ from typing import Any, Protocol
 from pipeline.historical_archive import acquisition_attempt_identity, stable_id
 
 HEX40 = re.compile(r"^[0-9a-fA-F]{40}$")
-SECRET_KEYS = {"token", "access_token", "api_key", "key", "password", "secret", "auth"}
+SECRET_KEYS = {
+    "token",
+    "access_token",
+    "api_key",
+    "key",
+    "password",
+    "secret",
+    "auth",
+    "signature",
+    "sig",
+    "credential",
+    "x-amz-signature",
+    "x-amz-credential",
+    "client_secret",
+    "refresh_token",
+}
 TASK_STATES = {
     "pending",
     "blocked",
@@ -112,14 +127,42 @@ def validate_url(
 
 def redact(value: str) -> str:
     """Remove common credential forms before persistence or log output."""
-    try:
-        return sanitize_url(value)
-    except Exception:
-        return re.sub(
-            r"(?i)(authorization|cookie|token|api[_-]?key|password)=([^&\s]+)",
-            r"\1=[REDACTED]",
-            value,
-        )
+    result = value
+    if "://" in result:
+        try:
+            result = sanitize_url(result)
+        except Exception:
+            pass
+    result = re.sub(
+        r"(?i)(authorization\s*[:=]\s*)(?:bearer\s+)?[^\s,;]+",
+        r"\1[REDACTED]",
+        result,
+    )
+    result = re.sub(r"(?i)(cookie|set-cookie)\s*[:=]\s*[^\r\n]+", r"\1=[REDACTED]", result)
+    result = re.sub(
+        r"(?i)(token|access_token|api[_-]?key|password|secret|signature|sig|credential|x-amz-[\w-]+)\s*([=:])\s*([^&\s,;]+)",
+        r"\1\2[REDACTED]",
+        result,
+    )
+    result = re.sub(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]+", "Bearer [REDACTED]", result)
+    return result
+
+
+def redact_value(value: Any) -> Any:
+    """Recursively redact secret-shaped keys in nested request/config structures."""
+    if isinstance(value, dict):
+        safe = {}
+        for key, item in value.items():
+            if str(key).casefold() in SECRET_KEYS:
+                safe[key] = "[REDACTED]"
+            else:
+                safe[key] = redact_value(item)
+        return safe
+    if isinstance(value, list):
+        return [redact_value(item) for item in value]
+    if isinstance(value, str):
+        return redact(value)
+    return value
 
 
 def read_git_input(
@@ -291,6 +334,10 @@ def verify_pinned_manifest(
     ):
         return ["version-2 manifest requires run_id and nonempty inputs"]
     seen: set[tuple[str, str]] = set()
+    seen_snapshots: set[str] = set()
+    root_resolved = manifest_root.resolve() if manifest_root is not None else None
+    if manifest_root is not None and manifest_root.is_symlink():
+        errors.append("manifest root must not be a symlink")
     for row in manifest["inputs"]:
         input_type = row.get("input_type")
         key = (str(input_type), str(row.get("path") or row.get("artifact_path")))
@@ -307,13 +354,44 @@ def verify_pinned_manifest(
                 errors.append(f"incomplete Git pin: {key}")
                 continue
             try:
-                read_git_input(
+                blob = read_git_input(
                     repo,
                     row["repository"],
                     row["commit"],
                     row.get("git_path", row["path"]),
                     digest,
                 )
+                snapshot_value = row.get("immutable_path")
+                if not snapshot_value or manifest_root is None:
+                    errors.append(f"Git input snapshot binding missing: {key}")
+                    continue
+                snapshot = Path(snapshot_value)
+                if snapshot.is_absolute() or ".." in snapshot.parts:
+                    errors.append(f"unsafe Git input snapshot path: {key}")
+                    continue
+                resolved = root_resolved / snapshot
+                resolved_parent = resolved.parent.resolve(strict=False)
+                if root_resolved is None or (
+                    resolved_parent != root_resolved
+                    and root_resolved not in resolved_parent.parents
+                ):
+                    errors.append(f"Git input snapshot escapes manifest root: {key}")
+                    continue
+                snapshot_key = resolved.relative_to(root_resolved).as_posix()
+                if snapshot_key in seen_snapshots:
+                    errors.append(f"duplicate immutable snapshot path: {snapshot_key}")
+                seen_snapshots.add(snapshot_key)
+                cursor = resolved
+                symlinked = False
+                while cursor != root_resolved and cursor != cursor.parent:
+                    if cursor.is_symlink():
+                        symlinked = True
+                        break
+                    cursor = cursor.parent
+                if symlinked or not resolved.is_file():
+                    errors.append(f"Git input snapshot missing or symlinked: {key}")
+                elif sha256_bytes(resolved.read_bytes()) != sha256_bytes(blob["content"]):
+                    errors.append(f"Git input snapshot differs from pinned blob: {key}")
             except (ValueError, FileNotFoundError, subprocess.SubprocessError) as exc:
                 errors.append(f"Git pin invalid {key}: {redact(str(exc))}")
         elif input_type in {"external_raw", "private_config", "predecessor_artifact"}:
@@ -347,8 +425,59 @@ def verify_pinned_manifest(
             )
         except (KeyError, ValueError, FileNotFoundError, subprocess.SubprocessError) as exc:
             errors.append(f"generator pin invalid: {redact(str(exc))}")
+    if manifest.get("manifest_version") == 2:
+        generator = manifest.get("generator", {})
+        execution = manifest.get("execution", {})
+        if execution.get("repository") != generator.get("repository"):
+            errors.append("execution repository differs from generator repository")
+        if execution.get("commit") != generator.get("commit"):
+            errors.append("execution commit differs from pinned generator commit")
+        if execution.get("mode") not in {"pinned_snapshot", "isolated_worktree"}:
+            errors.append("execution mode is missing or unsupported")
     if not manifest.get("execution_environment"):
         errors.append("execution environment metadata missing")
+    if manifest.get("manifest_version") == 2:
+        env = manifest.get("execution_environment", {})
+        lock_hash = env.get("lockfile_sha256")
+        if lock_hash:
+            lock_path = env.get("lockfile_path")
+            if not lock_path or not manifest_root:
+                errors.append("lockfile binding lacks a manifest-relative path")
+            else:
+                lock = Path(lock_path)
+                candidate = manifest_root / "input-snapshots" / lock.name
+                if (
+                    candidate.is_symlink()
+                    or not candidate.is_file()
+                    or sha256_bytes(candidate.read_bytes()) != lock_hash
+                ):
+                    errors.append("execution lockfile snapshot missing or hash mismatch")
+    return errors
+
+
+def verify_runtime_bindings(manifest: dict[str, Any], repo: Path, manifest_root: Path) -> list[str]:
+    """Verify pinned blobs, immutable snapshots, and currently imported project files."""
+    import sys
+
+    errors = verify_pinned_manifest(manifest, repo, manifest_root)
+    repo_resolved = repo.resolve()
+    for row in manifest.get("inputs", []):
+        if not row.get("input_type", "").startswith("git_managed"):
+            continue
+        git_path = row.get("git_path", row.get("path"))
+        try:
+            current = (repo_resolved / git_path).resolve(strict=True)
+            current.relative_to(repo_resolved)
+        except (OSError, ValueError):
+            continue
+        loaded = [
+            module.__file__
+            for module in tuple(sys.modules.values())
+            if getattr(module, "__file__", None)
+            and Path(module.__file__).resolve(strict=False) == current
+        ]
+        if loaded and sha256_bytes(current.read_bytes()) != row.get("sha256"):
+            errors.append(f"executed module differs from pinned input: {git_path}")
     return errors
 
 
@@ -365,6 +494,11 @@ def create_input_manifest_v2(
         "phase": phase,
         "run_id": run_id,
         "generator": generator,
+        "execution": {
+            "repository": generator["repository"],
+            "commit": generator["commit"],
+            "mode": "pinned_snapshot",
+        },
         "execution_environment": environment,
         "inputs": sorted(
             inputs,
@@ -393,6 +527,9 @@ class RetryPolicy:
     max_run_seconds: float = 7200.0
     max_requests_per_hour: int = 60
     max_requests_per_day: int = 500
+    minimum_interval_per_host_seconds: float = 0.0
+    max_requests_per_host_per_hour: int = 60
+    max_requests_per_host_per_day: int = 500
 
 
 @dataclass(frozen=True)
@@ -574,6 +711,114 @@ def validate_job(
     return job, checkpoint
 
 
+def validate_job_integrity(root: Path) -> list[str]:
+    """Cross-check task, checkpoint, attempt and raw records before treating a job as consistent."""
+    errors: list[str] = []
+    if (root / ".worker.lock").exists():
+        errors.append("worker lock exists; job may be running or requires stale-lock review")
+    try:
+        job, checkpoint = validate_job(root)
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        return [f"job/checkpoint invalid: {redact(str(exc))}"]
+    task_ids = {task["task_id"] for task in job["tasks"]}
+    completed = set(checkpoint.get("completed_task_ids", []))
+    if not completed <= task_ids:
+        errors.append("checkpoint completed task is absent from job")
+    parsed: list[dict[str, Any]] = []
+    log = root / "attempts.jsonl"
+    if log.is_symlink() or not log.is_file():
+        return errors + ["attempt log missing or symlinked"]
+    for index, line in enumerate(log.read_bytes().splitlines(), start=1):
+        try:
+            parsed.append(json.loads(line))
+        except json.JSONDecodeError:
+            errors.append(f"attempt log malformed at line {index}")
+    starts: dict[str, dict[str, Any]] = {}
+    terminals: dict[str, dict[str, Any]] = {}
+    attempt_task: dict[str, str] = {}
+    sequences: dict[str, list[int]] = {}
+    raw_success_tasks: set[str] = set()
+    for event in parsed:
+        aid = event.get("attempt_id")
+        task_id = event.get("task_id")
+        if task_id not in task_ids:
+            errors.append("attempt references task absent from job")
+        event_mode = event.get("execution_mode")
+        job_mode = job.get("execution_mode", "mock_only")
+        if (
+            event_mode
+            and not (job_mode == "mock_only" and event_mode in {"mock", "synthetic"})
+            and event_mode != job_mode
+        ):
+            errors.append("attempt execution mode differs from job mode")
+        if not aid:
+            continue
+        if aid in attempt_task and attempt_task[aid] != task_id:
+            errors.append("attempt ID is reused across task IDs")
+        attempt_task[aid] = task_id
+        if event.get("event") == "started":
+            if aid in starts:
+                errors.append("duplicate started event for attempt ID")
+            starts[aid] = event
+            seq = event.get("attempt_sequence")
+            if isinstance(seq, int):
+                sequences.setdefault(task_id, []).append(seq)
+        elif event.get("event") in {"finished", "policy_rejected"}:
+            if aid in terminals:
+                errors.append("duplicate terminal event for attempt ID")
+            terminals[aid] = event
+    for aid, terminal in terminals.items():
+        if aid not in starts:
+            errors.append("terminal attempt has no started event")
+        elif starts[aid].get("task_id") != terminal.get("task_id"):
+            errors.append("attempt start and terminal task IDs differ")
+        if terminal.get("outcome") == "response_received_raw_saved_unreviewed":
+            rel = terminal.get("raw_artifact")
+            digest = terminal.get("raw_sha256")
+            if not rel or not digest:
+                errors.append("successful attempt lacks raw reference or hash")
+            else:
+                try:
+                    if verify_raw_artifact(root, rel, digest):
+                        raw_success_tasks.add(terminal.get("task_id"))
+                    else:
+                        errors.append("successful attempt raw is missing or hash mismatched")
+                except (OSError, ValueError):
+                    errors.append("successful attempt raw reference is unsafe")
+    for aid, started in starts.items():
+        if aid not in terminals:
+            errors.append(
+                f"attempt {started.get('task_id')} has unknown outcome after started event"
+            )
+    for task_id in completed:
+        if task_id not in raw_success_tasks:
+            errors.append("checkpoint completed task has no verified successful raw evidence")
+    for task_id, values in sequences.items():
+        if sorted(values) != list(range(1, len(values) + 1)):
+            errors.append(f"attempt sequence is not contiguous for task {task_id}")
+    # Dependency cycles are rejected rather than left to worker-order behavior.
+    graph = {task["task_id"]: set(task.get("dependencies", [])) for task in job["tasks"]}
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def visit(node: str) -> bool:
+        if node in visiting:
+            return False
+        if node in visited:
+            return True
+        visiting.add(node)
+        for dependency in graph[node]:
+            if not visit(dependency):
+                return False
+        visiting.remove(node)
+        visited.add(node)
+        return True
+
+    if any(not visit(node) for node in graph):
+        errors.append("task dependency graph contains a cycle")
+    return errors
+
+
 def _failure(exc: Exception) -> tuple[str, bool]:
     if isinstance(exc, TimeoutError):
         return "timeout", True
@@ -624,6 +869,7 @@ def run_mock_job(
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     sleep: Callable[[float], None] = time.sleep,
     jitter: Callable[[], float] = lambda: 0.0,
+    monotonic: Callable[[], float] = time.monotonic,
     allowed_hosts: set[str] | None = None,
     terms_status: str = "unknown",
     test_mode: bool = False,
@@ -639,7 +885,14 @@ def run_mock_job(
     fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     os.close(fd)
     attempts = []
-    run_started = time.monotonic()
+    checkpoint_updates = 0
+
+    def save_checkpoint(value: dict[str, Any]) -> None:
+        nonlocal checkpoint_updates
+        _atomic_json(root / "checkpoint.json", value)
+        checkpoint_updates += 1
+
+    run_started = monotonic()
     try:
         job, checkpoint = validate_job(root)
         completed = set(checkpoint["completed_task_ids"])
@@ -692,9 +945,9 @@ def run_mock_job(
                 set(checkpoint["unknown_outcome_task_ids"]) | unknown_tasks
             )
             checkpoint["state"] = "interrupted_unknown_outcome"
-            _atomic_json(root / "checkpoint.json", checkpoint)
+            save_checkpoint(checkpoint)
         elif checkpoint.get("completed_task_ids"):
-            _atomic_json(root / "checkpoint.json", checkpoint)
+            save_checkpoint(checkpoint)
         completed = set(checkpoint["completed_task_ids"])
         for task in job["tasks"]:
             if task["task_id"] in completed or task["state"] in {
@@ -705,9 +958,9 @@ def run_mock_job(
                 continue
             if task["task_id"] in unknown_tasks:
                 continue
-            if time.monotonic() - run_started > policy.max_run_seconds:
+            if monotonic() - run_started > policy.max_run_seconds:
                 checkpoint["state"] = "interrupted"
-                _atomic_json(root / "checkpoint.json", checkpoint)
+                save_checkpoint(checkpoint)
                 break
             url = task.get("url")
             if url:
@@ -735,17 +988,18 @@ def run_mock_job(
                         },
                     )
                     checkpoint["state"] = "partial_policy_blocked"
-                    _atomic_json(root / "checkpoint.json", checkpoint)
+                    save_checkpoint(checkpoint)
                     continue
             sequence = attempt_seq.get(task["task_id"], 0)
             last_failure = None
-            task_started = time.monotonic()
+            task_started = monotonic()
             for retry in range(policy.max_attempts):
-                if time.monotonic() - task_started > policy.max_task_seconds:
+                if monotonic() - task_started > policy.max_task_seconds:
                     last_failure = "retry_exhausted"
                     break
                 schedule = checkpoint.setdefault("source_rate_state", {})
                 source_key = str(task.get("source_candidate_id") or "unknown-source")
+                host_key = urllib.parse.urlsplit(url or "").hostname or "unknown-host"
                 now_dt = now().astimezone(UTC)
                 rate_state = schedule.get(source_key, {})
                 if isinstance(rate_state, str):
@@ -763,6 +1017,21 @@ def run_mock_job(
                     wait_for = max(
                         wait_for,
                         (datetime.fromisoformat(next_allowed) - now_dt).total_seconds(),
+                    )
+                host_schedule = checkpoint.setdefault("host_rate_state", {})
+                host_state = host_schedule.get(host_key, {})
+                host_last = host_state.get("last_started_at")
+                if host_last:
+                    wait_for = max(
+                        wait_for,
+                        policy.minimum_interval_per_host_seconds
+                        - (now_dt - datetime.fromisoformat(host_last)).total_seconds(),
+                    )
+                host_next = host_state.get("next_allowed_at")
+                if host_next:
+                    wait_for = max(
+                        wait_for,
+                        (datetime.fromisoformat(host_next) - now_dt).total_seconds(),
                     )
                 if wait_for > 0:
                     sleep(wait_for)
@@ -790,10 +1059,33 @@ def run_mock_job(
                     sleep(budget_wait)
                     started_dt = now().astimezone(UTC)
                     started = started_dt.isoformat()
+                host_times_by_key = checkpoint.setdefault("host_request_times", {})
+                host_times = host_times_by_key.setdefault(host_key, [])
+                host_parsed = [datetime.fromisoformat(value) for value in host_times]
+                host_parsed = [value for value in host_parsed if value > one_day_ago]
+                host_hourly = [value for value in host_parsed if value > one_hour_ago]
+                host_budget_wait = 0.0
+                if len(host_hourly) >= policy.max_requests_per_host_per_hour:
+                    host_budget_wait = max(
+                        host_budget_wait,
+                        (host_hourly[0] + timedelta(hours=1) - started_dt).total_seconds(),
+                    )
+                if len(host_parsed) >= policy.max_requests_per_host_per_day:
+                    host_budget_wait = max(
+                        host_budget_wait,
+                        (host_parsed[0] + timedelta(days=1) - started_dt).total_seconds(),
+                    )
+                if host_budget_wait > 0:
+                    sleep(host_budget_wait)
+                    started_dt = now().astimezone(UTC)
+                    started = started_dt.isoformat()
                 request_times[:] = [value.isoformat() for value in parsed_times]
                 request_times.append(started)
                 schedule[source_key] = {"last_started_at": started}
-                _atomic_json(root / "checkpoint.json", checkpoint)
+                host_times[:] = [value.isoformat() for value in host_parsed]
+                host_times.append(started)
+                host_schedule[host_key] = {"last_started_at": started}
+                save_checkpoint(checkpoint)
                 sequence += 1
                 attempt_seq[task["task_id"]] = sequence
                 attempt_id = acquisition_attempt_identity(
@@ -889,20 +1181,46 @@ def run_mock_job(
                             attempts.append(record)
                             break
                         delay = min(
-                            policy.max_delay_seconds, policy.initial_delay_seconds * (2 ** (retry))
-                        ) + max(0.0, jitter())
+                            policy.max_delay_seconds,
+                            policy.initial_delay_seconds * (2**retry) + max(0.0, jitter()),
+                        )
                         retry_after = response.headers.get("Retry-After", "")
+                        explicit_retry_after = False
                         if retry_after.isdigit():
-                            delay = min(policy.max_delay_seconds, float(retry_after))
+                            delay = float(retry_after)
+                            explicit_retry_after = True
                         elif retry_after:
                             try:
                                 retry_time = parsedate_to_datetime(retry_after).astimezone(UTC)
-                                delay = min(
-                                    policy.max_delay_seconds,
-                                    max(0.0, (retry_time - now()).total_seconds()),
-                                )
+                                delay = max(0.0, (retry_time - now()).total_seconds())
+                                explicit_retry_after = True
                             except (TypeError, ValueError, OverflowError):
                                 pass
+                        if (
+                            retry + 1 < policy.max_attempts
+                            and explicit_retry_after
+                            and delay
+                            > max(0.0, policy.max_run_seconds - (monotonic() - run_started))
+                        ):
+                            record.update(
+                                failure_category=f"http_{response.status}",
+                                retry_allowed=True,
+                                retry_reason="Retry-After deferred beyond remaining run budget",
+                                next_attempt_at=(now() + timedelta(seconds=delay))
+                                .astimezone(UTC)
+                                .isoformat(),
+                            )
+                            checkpoint["source_rate_state"][source_key]["next_allowed_at"] = record[
+                                "next_attempt_at"
+                            ]
+                            checkpoint["host_rate_state"][host_key]["next_allowed_at"] = record[
+                                "next_attempt_at"
+                            ]
+                            save_checkpoint(checkpoint)
+                            _append_jsonl(attempt_log, record)
+                            attempts.append(record)
+                            last_failure = "deferred"
+                            break
                         record.update(
                             failure_category=f"http_{response.status}",
                             retry_allowed=retry + 1 < policy.max_attempts,
@@ -914,7 +1232,10 @@ def run_mock_job(
                         checkpoint["source_rate_state"][source_key]["next_allowed_at"] = record[
                             "next_attempt_at"
                         ]
-                        _atomic_json(root / "checkpoint.json", checkpoint)
+                        checkpoint["host_rate_state"][host_key]["next_allowed_at"] = record[
+                            "next_attempt_at"
+                        ]
+                        save_checkpoint(checkpoint)
                         _append_jsonl(attempt_log, record)
                         attempts.append(record)
                         if retry + 1 < policy.max_attempts:
@@ -1030,54 +1351,64 @@ def run_mock_job(
                     attempts.append(record)
                     if retryable and retry + 1 < policy.max_attempts:
                         delay = min(
-                            policy.max_delay_seconds, policy.initial_delay_seconds * (2**retry)
-                        ) + max(0.0, jitter())
+                            policy.max_delay_seconds,
+                            policy.initial_delay_seconds * (2**retry) + max(0.0, jitter()),
+                        )
                         record["next_attempt_at"] = (
                             (now() + timedelta(seconds=delay)).astimezone(UTC).isoformat()
                         )
                         checkpoint["source_rate_state"][source_key]["next_allowed_at"] = record[
                             "next_attempt_at"
                         ]
-                        _atomic_json(root / "checkpoint.json", checkpoint)
+                        checkpoint["host_rate_state"][host_key]["next_allowed_at"] = record[
+                            "next_attempt_at"
+                        ]
+                        save_checkpoint(checkpoint)
                         continue
                     last_failure = "permanent"
                     break
                 if stop_after_attempts is not None and len(attempts) >= stop_after_attempts:
                     checkpoint["state"] = "interrupted"
-                    _atomic_json(root / "checkpoint.json", checkpoint)
+                    save_checkpoint(checkpoint)
                     return {
                         "status": "interrupted",
                         "attempts": attempts,
                         "mock_calls": getattr(transport, "calls", None),
+                        "checkpoint_updates": checkpoint_updates,
                     }
             if last_failure == "success":
                 completed.add(task["task_id"])
                 checkpoint["completed_task_ids"] = sorted(completed)
                 checkpoint["state"] = "running"
                 checkpoint["updated_at"] = now().astimezone(UTC).isoformat()
-                _atomic_json(root / "checkpoint.json", checkpoint)
+                save_checkpoint(checkpoint)
                 if fault_hook:
                     fault_hook("checkpoint_updated", checkpoint)
             else:
                 task["state"] = (
-                    "failed_permanent" if last_failure == "permanent" else "failed_retryable"
+                    "retry_wait"
+                    if last_failure == "deferred"
+                    else "failed_permanent"
+                    if last_failure == "permanent"
+                    else "failed_retryable"
                 )
-                checkpoint["state"] = "partial"
-                _atomic_json(root / "checkpoint.json", checkpoint)
+                checkpoint["state"] = "interrupted" if last_failure == "deferred" else "partial"
+                save_checkpoint(checkpoint)
             completed_attempts = len({r["attempt_id"] for r in attempts})
             if stop_after_attempts is not None and completed_attempts >= stop_after_attempts:
                 checkpoint["state"] = "interrupted"
-                _atomic_json(root / "checkpoint.json", checkpoint)
+                save_checkpoint(checkpoint)
                 return {
                     "status": "interrupted",
                     "completed": len(completed),
                     "attempts": attempts,
                     "mock_calls": getattr(transport, "calls", None),
+                    "checkpoint_updates": checkpoint_updates,
                 }
         checkpoint["state"] = "completed" if len(completed) == len(job["tasks"]) else "partial"
         checkpoint["completed_task_ids"] = sorted(completed)
         checkpoint["updated_at"] = now().astimezone(UTC).isoformat()
-        _atomic_json(root / "checkpoint.json", checkpoint)
+        save_checkpoint(checkpoint)
         if fault_hook:
             fault_hook("checkpoint_updated", checkpoint)
         return {
@@ -1085,6 +1416,7 @@ def run_mock_job(
             "completed": len(completed),
             "attempts": attempts,
             "mock_calls": getattr(transport, "calls", None),
+            "checkpoint_updates": checkpoint_updates,
         }
     finally:
         lock.unlink(missing_ok=True)

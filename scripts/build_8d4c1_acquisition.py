@@ -33,7 +33,8 @@ from pipeline.historical_acquisition import (
     snapshot_git_input,
     snapshot_private_input,
     stable_task_id,
-    verify_pinned_manifest,
+    validate_job_integrity,
+    verify_runtime_bindings,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -365,7 +366,7 @@ def _pin_inputs(run: Path, run_id: str) -> dict[str, object]:
     )
     manifest_path = run / "manifests/input-manifest.json"
     write_json(manifest_path, manifest)
-    pin_errors = verify_pinned_manifest(manifest, ROOT, run)
+    pin_errors = verify_runtime_bindings(manifest, ROOT, run)
     if pin_errors:
         raise ValueError("new input manifest did not verify: " + "; ".join(pin_errors))
     return {
@@ -405,7 +406,16 @@ def _synthetic_job(base: Path, run_id: str) -> dict[str, object]:
             }
         )
     job_dir = base / "synthetic-job"
-    create_job(job_dir, run_id, "synthetic-plan", "v1", "b" * 64, tasks)
+    synthetic_plan_hash = sha256_bytes(
+        canonical_json(
+            {
+                "plan_id": "synthetic-plan",
+                "version": "v1",
+                "task_ids": [t["task_id"] for t in tasks],
+            }
+        )
+    )
+    create_job(job_dir, run_id, "synthetic-plan", "v1", synthetic_plan_hash, tasks)
     # Fixed responses; retries and a permanent denial are deliberately synthetic.
     transport = MockTransport(
         [
@@ -455,7 +465,9 @@ def _synthetic_job(base: Path, run_id: str) -> dict[str, object]:
     }
 
 
-def _synthetic_plan_load(base: Path, run_id: str, source_tasks: list[dict[str, object]]) -> dict[str, object]:
+def _synthetic_plan_load(
+    base: Path, run_id: str, source_tasks: list[dict[str, object]], source_plan_hash: str
+) -> dict[str, object]:
     """Run every mapped task through mock transport; this is not source acquisition."""
     tasks = []
     responses = []
@@ -471,19 +483,33 @@ def _synthetic_plan_load(base: Path, run_id: str, source_tasks: list[dict[str, o
         if i % 31 == 0:
             responses.append(MockResponse(403, {"Content-Type": "text/plain"}, b"denied"))
         elif i % 11 == 0:
-            responses.extend([
-                MockResponse(429, {"Content-Type": "text/csv", "Retry-After": "0"}, b"retry"),
-                MockResponse(200, {"Content-Type": "text/csv"}, body),
-            ])
+            responses.extend(
+                [
+                    MockResponse(429, {"Content-Type": "text/csv", "Retry-After": "0"}, b"retry"),
+                    MockResponse(200, {"Content-Type": "text/csv"}, body),
+                ]
+            )
         elif i % 7 == 0:
-            responses.extend([
-                MockResponse(503, {"Content-Type": "text/csv"}, b"retry"),
-                MockResponse(200, {"Content-Type": "text/csv"}, body),
-            ])
+            responses.extend(
+                [
+                    MockResponse(503, {"Content-Type": "text/csv"}, b"retry"),
+                    MockResponse(200, {"Content-Type": "text/csv"}, body),
+                ]
+            )
         else:
             responses.append(MockResponse(200, {"Content-Type": "text/csv"}, body))
     job_dir = base / "full-plan-mock-job"
-    create_job(job_dir, run_id, "8d4b-indicator-plan-r2", "synthetic-load-v1", "c" * 64, tasks)
+    synthetic_plan_hash = sha256_bytes(
+        canonical_json({"source_plan_hash": source_plan_hash, "mode": "synthetic-load-v1"})
+    )
+    create_job(
+        job_dir,
+        run_id,
+        "synthetic-load:8d4b-indicator-plan-r2",
+        "synthetic-load-v1",
+        synthetic_plan_hash,
+        tasks,
+    )
     transport = MockTransport(responses)
     clock = [datetime(2026, 12, 8, 0, 0, tzinfo=UTC)]
 
@@ -502,17 +528,32 @@ def _synthetic_plan_load(base: Path, run_id: str, source_tasks: list[dict[str, o
         max_requests_per_day=100000,
     )
     result = run_mock_job(
-        job_dir, transport, policy=policy, now=now, sleep=fake_sleep,
-        terms_status="permitted", allowed_hosts={"example.invalid"},
+        job_dir,
+        transport,
+        policy=policy,
+        now=now,
+        sleep=fake_sleep,
+        terms_status="permitted",
+        allowed_hosts={"example.invalid"},
     )
-    events = [json.loads(line) for line in (job_dir / "attempts.jsonl").read_text().splitlines() if line]
+    events = [
+        json.loads(line) for line in (job_dir / "attempts.jsonl").read_text().splitlines() if line
+    ]
     raw_paths = list((job_dir / "raw").glob("*.bin"))
+    source_task_ids = {str(task["task_id"]) for task in source_tasks}
+    mock_task_ids = {str(task["task_id"]) for task in tasks}
+    plan_cell_ids = [str(cell) for task in source_tasks for cell in task.get("plan_cell_ids", [])]
     return {
         "logical_plan_references": sum(len(t.get("plan_cell_ids", [])) for t in source_tasks),
         "generated_tasks": len(tasks),
+        "task_ids_match_source": mock_task_ids == source_task_ids,
+        "unique_plan_reference_ids": len(set(plan_cell_ids)),
+        "duplicate_plan_reference_ids": len(plan_cell_ids) - len(set(plan_cell_ids)),
         "mock_requests": transport.calls,
         "attempt_events": len(events),
-        "attempt_records": sum(bool(e.get("event") == "finished" or e.get("failure_category")) for e in events),
+        "attempt_records": sum(
+            bool(e.get("event") == "finished" or e.get("failure_category")) for e in events
+        ),
         "successful_tasks": result.get("completed", 0),
         "failed_or_quarantined_tasks": len(tasks) - result.get("completed", 0),
         "retry_responses": sum(e.get("http_status") in {429, 503} for e in events),
@@ -520,14 +561,21 @@ def _synthetic_plan_load(base: Path, run_id: str, source_tasks: list[dict[str, o
         "raw_bytes": sum(p.stat().st_size for p in raw_paths),
         "raw_reuse_events": sum(bool(e.get("raw_reused")) for e in events),
         "duplicate_content_hashes": 0,
-        "checkpoint_updates": None,
-        "checkpoint_update_count_status": "not_instrumented_by_current_runner",
         "external_requests": 0,
         "execution_mode": "mock",
         "clock_basis": "fixed synthetic UTC; simulated retry waits",
-        "limitations": ["not a production service benchmark", "permanent HTTP 403 is deliberately synthetic"],
+        "limitations": [
+            "not a production service benchmark",
+            "permanent HTTP 403 is deliberately synthetic",
+        ],
         "result": result,
         "events": events,
+        "integrity_errors": validate_job_integrity(job_dir),
+        "checkpoint_completion_count": len(
+            json.loads((job_dir / "checkpoint.json").read_text()).get("completed_task_ids", [])
+        ),
+        "checkpoint_update_count_status": "instrumented_in_runner",
+        "checkpoint_updates": result.get("checkpoint_updates"),
     }
 
 
@@ -566,7 +614,8 @@ def build(run_dir: Path, run_id: str) -> None:
     write_json(run_dir / "indexes/tasks.json", tasks)
     write_json(run_dir / "reports/phase-8d4c1-plan-task-mapping-summary.json", task_summary)
     synthetic = _synthetic_job(run_dir / "synthetic", run_id)
-    load = _synthetic_plan_load(run_dir / "synthetic", run_id, tasks)
+    plan_path = source / "phase-8d4b-planned-coverage-cells.csv"
+    load = _synthetic_plan_load(run_dir / "synthetic", run_id, tasks, digest(plan_path))
     write_csv(
         run_dir / "reports/phase-8d4c1-synthetic-acquisition-attempts.csv",
         list(synthetic["events"]) + list(load["events"]),
@@ -591,7 +640,13 @@ def build(run_dir: Path, run_id: str) -> None:
         },
     )
     load_report = {k: v for k, v in load.items() if k not in {"events", "result"}}
-    load_report.update({"status": "PASS", "review_status": "unreviewed", "note": "full mapped-task synthetic workload; no real-service performance guarantee"})
+    load_report.update(
+        {
+            "status": "PASS",
+            "review_status": "unreviewed",
+            "note": "full mapped-task synthetic workload; no real-service performance guarantee",
+        }
+    )
     write_json(run_dir / "reports/phase-8d4c1-synthetic-load-test-results.json", load_report)
     reconciliation = _historical_inputs()
     write_csv(

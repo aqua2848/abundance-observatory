@@ -1,5 +1,12 @@
 # 作業進捗
 
+## 2026-12-08 — Phase 8D-4C1R 取得基盤の修正・再検証（JANAレビュー待ち）
+
+- Gate 0で開始HEAD/originを確認し、C1R訂正版の53項目、8D-4A/3/2/1R/1、8C-4/R4/3Dの保存manifest、指定freeze recordおよび3D canonical storeを読み取り検証。C1R前任runのmanifest-generator commitとfreeze record commitの不一致は既知のD21として再現。既存run・freeze recordは変更していない。
+- 新形式のstrict freezeに、repository identity、generator commit/path/hash、execution commit、freeze-operation commitの分離と照合を追加。固定Git blob、保存snapshot、lockfile、実行時importの検証と、T01-T47のJUnit証跡hash結合を強化。旧manifest/freeze recordはaudit-only後方互換。
+- acquisition jobのcheckpoint/attempt/raw整合性、mock retry・host rate state、秘密情報redaction、合成メディア多様性の検証を拡張。production HTTPは無効のまま。D25/D26のprocess-kill・包括的予算試験、D28の実通信受入は残課題として保持。
+- ローカル品質検証: Ruff成功、pytest 274件成功、compileall成功、`git diff --check`成功。README回帰（signals/月次report/Observation・Milestone・Snapshot Schema/WDI CLI/隔離Snapshot）、選択済み5 cutoff Packet、3D canonical store検証も成功。保存raw 16ファイルからWDI 256件を再構築し、欠測37件とPacket値の一致を確認。実行ログ、行単位検証マトリクス、2回独立生成、private run freeze、展開検証済みJANA ZIPを作成する。すべて未レビュー。外部観測取得requestは0。
+
 ## 2026-12-07 — Phase 8D-4B 観測計画（JANAレビュー待ち）
 
 - Gate 0: 開始HEAD/origin `d0af5221bb5ad76b2df0ef4454808860515d6120`、開始worktree clean。8D-4A finalized run (26 entries), 8D-3 selected (33), 8D-2 selected (15), 8D-1R/8D-1 finalized, C4/R4/3D canonical inputs were checked against the supplied SHA256SUMS hashes. 8D-1/1R/4A external freeze records and the 8D-4A 18-file protection manifest were verified. 8D-2/8D-3 remain selected but not finalized. Their payloads match; historical generator commit linkage remains a D20 issue, not new payload corruption.

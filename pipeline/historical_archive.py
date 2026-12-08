@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import re
+import subprocess
 from collections.abc import Iterable
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
@@ -704,6 +705,86 @@ def validate_frozen_run(run_dir: str | Path, freeze_record: dict[str, Any]) -> l
             errors.append("input manifest hash differs from freeze record")
         # Frozen legacy 8D-1 manifests may repeat a path as separate lineage references.
         errors.extend(verify_input_manifest(input_manifest, allow_duplicate_identical=True))
+        if freeze_record.get("integrity_version") == 2:
+            try:
+                manifest = json.loads(input_manifest.read_text(encoding="utf-8"))
+                generator = manifest.get("generator", {})
+                pairs = {
+                    "repository_identity": generator.get("repository"),
+                    "generator_commit": generator.get("commit"),
+                    "generator_path": generator.get("path"),
+                    "generator_sha256": generator.get("sha256"),
+                    "execution_commit": manifest.get("execution", {}).get("commit"),
+                }
+                for key, value in pairs.items():
+                    if value != freeze_record.get(key):
+                        errors.append(f"freeze record {key} differs from input manifest")
+                if freeze_record.get("freeze_operation_commit") != freeze_record.get(
+                    "repository_commit"
+                ):
+                    errors.append(
+                        "freeze operation commit differs from legacy repository_commit field"
+                    )
+                for commit_field in (
+                    "generator_commit",
+                    "execution_commit",
+                    "freeze_operation_commit",
+                ):
+                    commit = freeze_record.get(commit_field)
+                    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+                        errors.append(f"freeze record has invalid {commit_field}")
+                    else:
+                        checked = subprocess.run(
+                            [
+                                "git",
+                                "-C",
+                                str(Path(__file__).resolve().parent.parent),
+                                "cat-file",
+                                "-e",
+                                f"{commit}^{{commit}}",
+                            ],
+                            capture_output=True,
+                        )
+                        if checked.returncode:
+                            errors.append(f"freeze record {commit_field} object is unavailable")
+                if manifest.get("manifest_version") != 2:
+                    errors.append("integrity v2 freeze requires input manifest v2")
+                else:
+                    from pipeline.historical_acquisition import verify_pinned_manifest
+
+                    pinned_errors = verify_pinned_manifest(
+                        manifest, Path(__file__).resolve().parent.parent, root
+                    )
+                    errors.extend(
+                        f"pinned input verification: {message}" for message in pinned_errors
+                    )
+                    repository = generator.get("repository")
+                    remote = subprocess.run(
+                        [
+                            "git",
+                            "-C",
+                            str(Path(__file__).resolve().parent.parent),
+                            "remote",
+                            "get-url",
+                            "origin",
+                        ],
+                        capture_output=True,
+                        text=True,
+                    )
+                    if remote.returncode:
+                        errors.append("integrity v2 repository origin is unavailable")
+                    else:
+                        normalized = (
+                            remote.stdout.strip()
+                            .removesuffix(".git")
+                            .removesuffix("/")
+                            .replace("https://github.com/", "")
+                            .replace("git@github.com:", "")
+                        )
+                        if normalized.casefold() != str(repository).casefold():
+                            errors.append("integrity v2 repository identity mismatch")
+            except (OSError, json.JSONDecodeError, AttributeError) as exc:
+                errors.append(f"integrity v2 manifest binding cannot be checked: {exc}")
     validation_hash = freeze_record.get("final_validation_sha256")
     if validation_hash is not None:
         validation_relative = Path(
@@ -729,6 +810,139 @@ def validate_frozen_run(run_dir: str | Path, freeze_record: dict[str, Any]) -> l
                     errors.append("final validation artifact run_id differs from freeze record")
                 if validation.get("status") != freeze_record.get("validation_status"):
                     errors.append("final validation status differs from freeze record")
+                if freeze_record.get("integrity_version") == 2:
+                    if validation.get("execution_commit") != freeze_record.get("execution_commit"):
+                        errors.append(
+                            "final validation execution commit differs from freeze record"
+                        )
+                    regression = validation.get("regression_results", {})
+                    if not regression.get("path") or not regression.get("sha256"):
+                        errors.append("final validation lacks hash-bound regression evidence")
+                    elif validation.get("run_id") != regression.get("run_id"):
+                        errors.append("regression evidence run ID differs from final validation")
+                    else:
+                        regression_path = Path(regression["path"])
+                        if regression_path.is_absolute() or ".." in regression_path.parts:
+                            errors.append("regression evidence path is unsafe")
+                        else:
+                            regression_file = root / regression_path
+                            if (
+                                regression_file.is_symlink()
+                                or not regression_file.is_file()
+                                or sha256_file(regression_file) != regression["sha256"]
+                            ):
+                                errors.append(
+                                    "regression evidence hash differs from final validation"
+                                )
+                            else:
+                                try:
+                                    regression_data = json.loads(
+                                        regression_file.read_text(encoding="utf-8")
+                                    )
+                                except (OSError, json.JSONDecodeError):
+                                    errors.append("regression result is invalid JSON")
+                                else:
+                                    if (
+                                        regression_data.get("run_id") != freeze_record.get("run_id")
+                                        or regression_data.get("execution_commit")
+                                        != freeze_record.get("execution_commit")
+                                        or regression_data.get("execution_status") != "completed"
+                                        or regression_data.get("exit_code") != 0
+                                        or regression_data.get("failure_count") != 0
+                                        or regression_data.get("error_count") != 0
+                                    ):
+                                        errors.append(
+                                            "regression result run/commit/status does not "
+                                            "match freeze"
+                                        )
+                                    for path_key, hash_key in (
+                                        ("log_path", "log_sha256"),
+                                        ("junit_path", "junit_sha256"),
+                                    ):
+                                        raw = regression_data.get(path_key)
+                                        evidence_path = (
+                                            Path(raw) if isinstance(raw, str) else Path("/")
+                                        )
+                                        if (
+                                            not raw
+                                            or evidence_path.is_absolute()
+                                            or ".." in evidence_path.parts
+                                        ):
+                                            errors.append(
+                                                f"regression {path_key} is missing or unsafe"
+                                            )
+                                            continue
+                                        evidence_file = root / evidence_path
+                                        if (
+                                            evidence_file.is_symlink()
+                                            or not evidence_file.is_file()
+                                            or sha256_file(evidence_file)
+                                            != regression_data.get(hash_key)
+                                        ):
+                                            errors.append(f"regression {path_key} hash mismatch")
+                    matrix = validation.get("validation_matrix", {})
+                    if not matrix.get("path") or not matrix.get("sha256"):
+                        errors.append("final validation lacks hash-bound validation matrix")
+                    else:
+                        matrix_path = Path(matrix["path"])
+                        if matrix_path.is_absolute() or ".." in matrix_path.parts:
+                            errors.append("validation matrix path is unsafe")
+                        else:
+                            matrix_file = root / matrix_path
+                            if (
+                                matrix_file.is_symlink()
+                                or not matrix_file.is_file()
+                                or sha256_file(matrix_file) != matrix["sha256"]
+                            ):
+                                errors.append(
+                                    "validation matrix hash differs from final validation"
+                                )
+                            else:
+                                import csv
+
+                                try:
+                                    with matrix_file.open(encoding="utf-8", newline="") as stream:
+                                        rows = list(csv.DictReader(stream))
+                                    expected_ids = {f"T{index:02d}" for index in range(1, 48)}
+                                    ids = [row.get("requirement_id") for row in rows]
+                                    if len(ids) != len(expected_ids) or set(ids) != expected_ids:
+                                        errors.append(
+                                            "validation matrix does not contain unique T01-T47 rows"
+                                        )
+                                    for row in rows:
+                                        path_value = row.get("evidence_path", "")
+                                        evidence_path = Path(path_value)
+                                        if (
+                                            evidence_path.is_absolute()
+                                            or ".." in evidence_path.parts
+                                            or not path_value
+                                        ):
+                                            errors.append(
+                                                "validation matrix evidence path unsafe: "
+                                                f"{row.get('requirement_id')}"
+                                            )
+                                            continue
+                                        evidence_file = root / evidence_path
+                                        if (
+                                            evidence_file.is_symlink()
+                                            or not evidence_file.is_file()
+                                            or sha256_file(evidence_file)
+                                            != row.get("evidence_sha256")
+                                        ):
+                                            errors.append(
+                                                "validation matrix evidence invalid: "
+                                                f"{row.get('requirement_id')}"
+                                            )
+                                        if (
+                                            row.get("mandatory", "").casefold() == "true"
+                                            and row.get("execution_status") != "PASS"
+                                        ):
+                                            errors.append(
+                                                "mandatory validation requirement not passed: "
+                                                f"{row.get('requirement_id')}"
+                                            )
+                                except (OSError, csv.Error):
+                                    errors.append("validation matrix CSV is unreadable")
     listed = 0
     listed_paths: set[str] = set()
     for line in sums.read_text(encoding="utf-8").splitlines():

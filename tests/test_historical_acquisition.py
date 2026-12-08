@@ -19,12 +19,15 @@ from pipeline.historical_acquisition import (
     create_input_manifest_v2,
     create_job,
     read_git_input,
+    redact,
+    redact_value,
     request_fingerprint,
     run_mock_job,
     snapshot_git_input,
     snapshot_private_input,
     stable_task_id,
     validate_job,
+    validate_job_integrity,
     validate_policy,
     validate_url,
     verify_pinned_manifest,
@@ -164,7 +167,11 @@ def test_v2_manifest_requires_pinned_git_and_environment_metadata(tmp_path):
         "commit": commit,
         "path": "method.md",
         "sha256": hashlib.sha256(body).hexdigest(),
+        "immutable_path": "input-snapshots/method.md",
     }
+    snapshot = tmp_path / row["immutable_path"]
+    snapshot.parent.mkdir(parents=True)
+    snapshot.write_bytes(body)
     manifest = create_input_manifest_v2(
         phase="test",
         run_id="r1",
@@ -187,7 +194,11 @@ def test_v2_manifest_requires_pinned_git_and_environment_metadata(tmp_path):
 
     Draft202012Validator.check_schema(schema)
     Draft202012Validator(schema).validate(manifest)
-    assert not verify_pinned_manifest(manifest, repo)
+    assert not verify_pinned_manifest(manifest, repo, tmp_path)
+    snapshot.write_bytes(b"mutated")
+    assert any(
+        "snapshot differs" in error for error in verify_pinned_manifest(manifest, repo, tmp_path)
+    )
 
 
 def test_t09_t10_task_id_is_deterministic_and_duplicate_plan_rows_group():
@@ -257,6 +268,11 @@ def test_t12_mock_success_and_raw_hash_validation(tmp_path):
         if json.loads(x).get("event") == "finished"
     ][0]
     assert verify_raw_artifact(root, record["raw_artifact"], record["raw_sha256"])
+    assert validate_job_integrity(root) == []
+    checkpoint = json.loads((root / "checkpoint.json").read_text())
+    checkpoint["completed_task_ids"].append("unknown-task")
+    (root / "checkpoint.json").write_text(json.dumps(checkpoint))
+    assert "checkpoint completed task is absent from job" in validate_job_integrity(root)
 
 
 @pytest.mark.parametrize(
@@ -284,6 +300,14 @@ def test_t13_t14_transient_transport_failures_are_attempted_and_bounded(tmp_path
 def test_t15_t16_retry_after_and_5xx_are_bounded(tmp_path):
     root = _job(tmp_path)
     delays = []
+    clock = [datetime(2026, 1, 1, tzinfo=UTC)]
+    mono = [0.0]
+
+    def sleep(seconds):
+        delays.append(seconds)
+        clock[0] += __import__("datetime").timedelta(seconds=seconds)
+        mono[0] += seconds
+
     responses = [
         MockResponse(
             429, {"Retry-After": "3", "Content-Type": "application/json"}, b'{"error":"slow"}'
@@ -296,9 +320,85 @@ def test_t15_t16_retry_after_and_5xx_are_bounded(tmp_path):
         MockTransport(responses),
         terms_status="permitted",
         policy=RetryPolicy(max_attempts=3, initial_delay_seconds=0.1, minimum_interval_seconds=0),
-        sleep=delays.append,
+        sleep=sleep,
+        now=lambda: clock[0],
+        monotonic=lambda: mono[0],
     )
     assert result["status"] == "completed" and len(delays) == 2 and 2.9 <= delays[0] <= 3
+    starts = [
+        datetime.fromisoformat(json.loads(line)["request_started_at"])
+        for line in (root / "attempts.jsonl").read_text().splitlines()
+        if json.loads(line).get("event") == "started"
+    ]
+    assert (starts[1] - starts[0]).total_seconds() >= 3
+    assert result["checkpoint_updates"] > 0
+
+
+def test_retry_after_beyond_run_budget_is_deferred_without_early_request(tmp_path):
+    root = _job(tmp_path)
+    clock = [datetime(2026, 1, 1, tzinfo=UTC)]
+    mono = [0.0]
+
+    def sleep(seconds):
+        clock[0] += __import__("datetime").timedelta(seconds=seconds)
+        mono[0] += seconds
+
+    transport = MockTransport(
+        [
+            MockResponse(429, {"Retry-After": "20", "Content-Type": "text/csv"}, b"busy"),
+            _csv_response(),
+        ]
+    )
+    result = run_mock_job(
+        root,
+        transport,
+        terms_status="permitted",
+        policy=RetryPolicy(max_attempts=3, max_run_seconds=5, initial_delay_seconds=1),
+        sleep=sleep,
+        now=lambda: clock[0],
+        monotonic=lambda: mono[0],
+    )
+    assert transport.calls == 1
+    assert result["status"] in {"partial", "interrupted"}
+    record = [json.loads(row) for row in (root / "attempts.jsonl").read_text().splitlines()]
+    assert any(
+        "deferred beyond remaining run budget" in row.get("retry_reason", "") for row in record
+    )
+
+
+@pytest.mark.parametrize(
+    "retry_after,minimum_wait",
+    [
+        ("Thu, 01 Jan 2026 00:00:04 GMT", 4),
+        ("malformed", 1),
+        (None, 1),
+    ],
+)
+def test_retry_after_http_date_and_fallback_use_virtual_clock(tmp_path, retry_after, minimum_wait):
+    root = _job(tmp_path)
+    clock = [datetime(2026, 1, 1, tzinfo=UTC)]
+    mono = [0.0]
+    sleeps = []
+
+    def sleep(seconds):
+        sleeps.append(seconds)
+        clock[0] += __import__("datetime").timedelta(seconds=seconds)
+        mono[0] += seconds
+
+    headers = {"Content-Type": "text/csv"}
+    if retry_after is not None:
+        headers["Retry-After"] = retry_after
+    result = run_mock_job(
+        root,
+        MockTransport([MockResponse(429, headers, b"busy"), _csv_response()]),
+        terms_status="permitted",
+        policy=RetryPolicy(max_attempts=2, initial_delay_seconds=1, max_delay_seconds=5),
+        now=lambda: clock[0],
+        sleep=sleep,
+        monotonic=lambda: mono[0],
+    )
+    assert result["status"] == "completed"
+    assert sleeps[0] >= minimum_wait
 
 
 def test_t17_access_denied_is_not_retried(tmp_path):
@@ -348,6 +448,52 @@ def test_t19_t20_rate_limit_state_is_persisted_and_reused(tmp_path):
     assert check["source_rate_state"] and delays
 
 
+def test_host_budget_applies_across_distinct_sources_with_virtual_time(tmp_path):
+    tasks = [_task(1, source="source-one"), _task(2, source="source-two")]
+    root = _job(tmp_path, tasks)
+    clock = [datetime(2026, 1, 1, tzinfo=UTC)]
+    mono = [0.0]
+    waits = []
+
+    def sleep(seconds):
+        waits.append(seconds)
+        clock[0] += __import__("datetime").timedelta(seconds=seconds)
+        mono[0] += seconds
+
+    job_data = json.loads((root / "job.json").read_text())
+    for task in job_data["tasks"]:
+        task["url"] = "https://same-host.example/data.csv"
+    from pipeline.historical_acquisition import canonical_json, sha256_bytes
+
+    job_data["tasks_hash"] = sha256_bytes(canonical_json(job_data["tasks"]))
+    (root / "job.json").write_bytes(canonical_json(job_data) + b"\n")
+    result = run_mock_job(
+        root,
+        MockTransport([_csv_response(), _csv_response()]),
+        terms_status="permitted",
+        policy=RetryPolicy(
+            minimum_interval_seconds=0,
+            minimum_interval_per_host_seconds=0,
+            max_requests_per_host_per_hour=1,
+        ),
+        now=lambda: clock[0],
+        sleep=sleep,
+        monotonic=lambda: mono[0],
+        allowed_hosts={"same-host.example"},
+    )
+    starts = [
+        datetime.fromisoformat(json.loads(line)["request_started_at"])
+        for line in (root / "attempts.jsonl").read_text().splitlines()
+        if json.loads(line).get("event") == "started"
+    ]
+    assert result["completed"] == 2
+    assert (starts[1] - starts[0]).total_seconds() >= 3600
+    assert (
+        "same-host.example"
+        in json.loads((root / "checkpoint.json").read_text())["host_request_times"]
+    )
+
+
 def test_t21_response_size_limit_quarantines_payload(tmp_path):
     root = _job(tmp_path)
     result = run_mock_job(
@@ -393,6 +539,89 @@ def test_t23_t24_http_200_error_html_and_bad_content_type_rejected(tmp_path):
     assert result2["status"] == "partial"
 
 
+@pytest.mark.parametrize(
+    "media_type,body,encoding,expected",
+    [
+        ("text/csv", b"a,b\n1,2\n", "identity", "saved"),
+        ("application/json", b'{"value":1}', "identity", "saved"),
+        ("text/html", b"<html>not data</html>", "identity", "rejected"),
+        ("application/pdf", b"%PDF-1.4\n%%EOF", "identity", "saved"),
+        ("text/csv", gzip.compress(b"a,b\n1,2\n"), "gzip", "saved"),
+        ("application/json", b"{broken", "identity", "saved"),
+        ("text/csv", b"", "identity", "saved"),
+        ("text/csv", b"truncated-partial", "identity", "saved"),
+        ("image/png", b"x", "identity", "rejected"),
+    ],
+)
+def test_t48_synthetic_media_diversity_is_not_semantic_validation(
+    tmp_path, media_type, body, encoding, expected
+):
+    root = _job(tmp_path)
+    headers = {"Content-Type": media_type}
+    if encoding != "identity":
+        headers["Content-Encoding"] = encoding
+    result = run_mock_job(
+        root,
+        MockTransport([MockResponse(200, headers, body)]),
+        terms_status="permitted",
+        policy=RetryPolicy(max_response_bytes=1024, minimum_interval_seconds=0),
+    )
+    terminal = [
+        json.loads(line)
+        for line in (root / "attempts.jsonl").read_text().splitlines()
+        if json.loads(line).get("event") == "finished"
+    ][-1]
+    if expected == "rejected":
+        assert result["status"] == "partial"
+        assert terminal.get("failure_category") in {"content_type_mismatch", "malformed_response"}
+    else:
+        assert result["status"] == "completed"
+        assert terminal.get("validation_status") == "content_type_and_hash_only_not_semantic"
+
+
+def test_t49_checkpoint_completion_requires_success_attempt_and_verified_raw(tmp_path):
+    root = _job(tmp_path)
+    task = json.loads((root / "job.json").read_text())["tasks"][0]
+    from pipeline.historical_acquisition import _append_jsonl
+
+    started = {
+        "event": "started",
+        "attempt_id": "same-attempt",
+        "task_id": task["task_id"],
+        "attempt_sequence": 1,
+        "execution_mode": "mock",
+    }
+    finished = {
+        "event": "finished",
+        "attempt_id": "same-attempt",
+        "task_id": task["task_id"],
+        "attempt_sequence": 1,
+        "execution_mode": "mock",
+        "outcome": "response_received_raw_saved_unreviewed",
+        "raw_artifact": "raw/missing.bin",
+        "raw_sha256": hashlib.sha256(b"missing").hexdigest(),
+    }
+    _append_jsonl(root / "attempts.jsonl", started)
+    _append_jsonl(root / "attempts.jsonl", finished)
+    checkpoint = json.loads((root / "checkpoint.json").read_text())
+    checkpoint["completed_task_ids"] = [task["task_id"]]
+    (root / "checkpoint.json").write_text(json.dumps(checkpoint) + "\n")
+    errors = validate_job_integrity(root)
+    assert "successful attempt raw is missing or hash mismatched" in errors
+
+
+def test_t50_response_equal_to_configured_size_limit_is_accepted(tmp_path):
+    root = _job(tmp_path)
+    body = b"1234567890"
+    result = run_mock_job(
+        root,
+        MockTransport([_csv_response(body)]),
+        terms_status="permitted",
+        policy=RetryPolicy(max_response_bytes=len(body), minimum_interval_seconds=0),
+    )
+    assert result["status"] == "completed"
+
+
 def test_t25_t26_redirect_and_internal_host_policy_rejected(tmp_path):
     with pytest.raises(ValueError, match="non-public"):
         validate_url("https://169.254.169.254/latest", allowed_hosts=set())
@@ -416,6 +645,23 @@ def test_t27_credentials_are_redacted_from_fingerprint_and_attempt_url(tmp_path)
     assert a == b
     with pytest.raises(ValueError, match="credentials"):
         validate_url("https://user:pass@example.org/x", allowed_hosts={"example.org"})
+
+
+def test_t27_redacts_headers_signed_urls_exceptions_and_nested_configuration():
+    safe = redact("Authorization: Bearer abc.def\nCookie: sid=secret-value")
+    assert "abc.def" not in safe and "secret-value" not in safe
+    signed = redact("https://example.invalid/file?X-Amz-Signature=signature-value")
+    assert "signature-value" not in signed
+    nested = redact_value(
+        {
+            "headers": {"Authorization": "Bearer nested-token"},
+            "error": "request failed with token=exception-token",
+            "child": [{"api_key": "nested-key"}],
+        }
+    )
+    serialized = json.dumps(nested)
+    for secret in ("nested-token", "exception-token", "nested-key"):
+        assert secret not in serialized
 
 
 def test_t28_t29_content_addressing_deduplicates_bytes_but_preserves_new_version(tmp_path):
