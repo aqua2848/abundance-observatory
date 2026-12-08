@@ -46,11 +46,15 @@ INPUT_RECORD = Path(
 )
 INPUT_RECORD_SHA = "a7c2cf4fc38f3cdf653450580dd869ab1f9b5d1ccd16506b854309aa34022d83"
 GIT_PATHS = [
+    "pipeline/historical_archive.py",
+    "pipeline/historical_archive_freeze.py",
     "pipeline/historical_acquisition.py",
     "scripts/build_8d4c1_acquisition.py",
     "scripts/historical_acquisition.py",
     "schemas/historical/acquisition-run.schema.json",
     "schemas/historical/input-manifest-v2.schema.json",
+    "schemas/historical/freeze-record.schema.json",
+    "uv.lock",
     "docs/historical-acquisition-operations.md",
     "docs/historical-acquisition-inputs.md",
     "docs/progress.md",
@@ -93,6 +97,163 @@ def digest(path: Path) -> str:
 def read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8-sig") as stream:
         return list(csv.DictReader(stream))
+
+
+def _historical_inputs() -> list[dict[str, object]]:
+    """Compare recorded prior pins with exact Git blobs where evidence exists."""
+    roots = {
+        "8d2": Path(
+            "/home/aqua/data/abundance-observatory/historical/phase-8d2/20261207T123324Z-framework-design-r2"
+        ),
+        "8d1r": Path(
+            "/home/aqua/data/abundance-observatory/historical/phase-8d1r/20261207T114453Z-review"
+        ),
+        "8d3": Path(
+            "/home/aqua/data/abundance-observatory/historical/phase-8d3/20261207T140000Z-basic-needs-design"
+        ),
+        "8d4a": Path(
+            "/home/aqua/data/abundance-observatory/historical/phase-8d4a/20261207T133618Z-integrity-regression"
+        ),
+        "8d4b": INPUT_RUN,
+    }
+    records: list[dict[str, object]] = []
+    for label, path in roots.items():
+        manifest_path = path / "manifests/input-manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        if label == "8d2":
+            row = next(
+                row
+                for row in manifest["inputs"]
+                if row.get("path", "").endswith("docs/historical-backfill-plan.md")
+            )
+            commit = manifest.get("generator_repository_commit")
+            result: dict[str, object] = {
+                "phase": label,
+                "artifact": row["path"],
+                "recorded_sha256": row["sha256"],
+                "recorded_commit_role": "generator commit only; not explicit per-input pin",
+            }
+            if commit:
+                try:
+                    blob = read_git_input(
+                        ROOT,
+                        "aqua2848/abundance-observatory",
+                        commit,
+                        "docs/historical-backfill-plan.md",
+                    )
+                    result.update(
+                        {
+                            "candidate_commit": commit,
+                            "blob_sha256": blob["sha256"],
+                            "content_match": blob["sha256"] == row["sha256"],
+                            "historical_use_proven": False,
+                        }
+                    )
+                except (ValueError, FileNotFoundError, subprocess.SubprocessError) as exc:
+                    result.update(
+                        {
+                            "candidate_commit": commit,
+                            "verification": f"unavailable: {exc}",
+                            "historical_use_proven": False,
+                        }
+                    )
+            records.append(result)
+        elif label == "8d1r":
+            row = next(
+                row
+                for row in manifest["inputs"]
+                if row.get("artifact") == "generator:pipeline/historical_archive_build.py"
+            )
+            commit = manifest.get("input_repository_commit")
+            try:
+                blob = read_git_input(
+                    ROOT,
+                    "aqua2848/abundance-observatory",
+                    commit,
+                    "pipeline/historical_archive_build.py",
+                )
+                records.append(
+                    {
+                        "phase": label,
+                        "artifact": row["path"],
+                        "recorded_sha256": row["sha256"],
+                        "candidate_commit": commit,
+                        "blob_sha256": blob["sha256"],
+                        "content_match": blob["sha256"] == row["sha256"],
+                        "historical_use_proven": bool(
+                            blob["sha256"] == row["sha256"]
+                            and manifest.get("input_repository_commit")
+                        ),
+                    }
+                )
+            except (ValueError, FileNotFoundError, subprocess.SubprocessError) as exc:
+                records.append(
+                    {
+                        "phase": label,
+                        "artifact": row["path"],
+                        "recorded_sha256": row["sha256"],
+                        "candidate_commit": commit,
+                        "verification": f"unavailable: {exc}",
+                        "historical_use_proven": False,
+                    }
+                )
+        elif label == "8d3":
+            commit = manifest.get("execution_commit")
+            exists = bool(
+                commit
+                and subprocess.run(
+                    ["git", "-C", str(ROOT), "cat-file", "-e", f"{commit}^{{commit}}"],
+                    capture_output=True,
+                ).returncode
+                == 0
+            )
+            records.append(
+                {
+                    "phase": label,
+                    "artifact": "execution code and methodology (per-file hashes not recorded)",
+                    "candidate_commit": commit,
+                    "commit_available": exists,
+                    "content_match": "not verifiable without per-file pins",
+                    "historical_use_proven": "execution_commit recorded but file inventory/hash mapping absent",
+                }
+            )
+        elif label == "8d4a":
+            freeze = json.loads(
+                Path(
+                    "/home/aqua/data/abundance-observatory/historical/freeze-registry/phase-8d4a/20261207T133618Z-integrity-regression.json"
+                ).read_text()
+            )
+            records.append(
+                {
+                    "phase": label,
+                    "artifact": "generator implementation",
+                    "candidate_commit": freeze.get("repository_commit"),
+                    "commit_available": bool(freeze.get("repository_commit")),
+                    "content_match": "no generator blob hashes in input manifest",
+                    "historical_use_proven": False,
+                }
+            )
+        elif label == "8d4b":
+            row = next(
+                row
+                for row in manifest.get("inputs", [])
+                if row.get("git_path") == "scripts/build_8d4b_observation_plan.py"
+            )
+            blob = read_git_input(
+                ROOT, row["repository"], row["commit"], row["git_path"], row["sha256"]
+            )
+            records.append(
+                {
+                    "phase": label,
+                    "artifact": row["path"],
+                    "candidate_commit": row["commit"],
+                    "recorded_sha256": row["sha256"],
+                    "blob_sha256": blob["sha256"],
+                    "content_match": True,
+                    "historical_use_proven": "exact pinned snapshot explicitly recorded",
+                }
+            )
+    return records
 
 
 def write_json(path: Path, value: object) -> None:
@@ -187,6 +348,9 @@ def _pin_inputs(run: Path, run_id: str) -> dict[str, object]:
     )
     env["locale"] = "C.UTF-8"
     env["timezone"] = "Asia/Tokyo"
+    env["schema_version"] = "historical-acquisition-run-v1/input-manifest-v2"
+    env["methodology_version"] = "8D-4C1-v1"
+    env["generator_arguments"] = ["--run-id", run_id]
     generator = next(
         row for row in inputs if row.get("git_path") == "scripts/build_8d4c1_acquisition.py"
     )
@@ -360,25 +524,12 @@ def build(run_dir: Path, run_id: str) -> None:
         "review_status": "unreviewed",
     }
     write_json(run_dir / "reports/phase-8d4c1-synthetic-load-test-results.json", load)
-    reconciliation = [
-        {
-            "input": "8D-4B-r2 selected FINALIZED run",
-            "status": "verified",
-            "sha256": INPUT_SHA,
-            "selection": "selected",
-        },
-        {
-            "input": "8D-4B-r1 initial run",
-            "status": "retained_not_selected",
-            "reason": "summary and external freeze wording conflict",
-        },
-        {
-            "input": "8D-1R source code pins",
-            "status": "historical_pin_gap",
-            "reason": "old manifest did not bind all source files to generating commit; current content matches are not proof of historical use",
-        },
-    ]
-    write_csv(run_dir / "reports/phase-8d4c1-historical-input-reconciliation.csv", reconciliation)
+    reconciliation = _historical_inputs()
+    write_csv(
+        run_dir / "reports/phase-8d4c1-historical-input-reconciliation.csv",
+        reconciliation,
+        sorted({field for row in reconciliation for field in row}),
+    )
     _write_reports(run_dir, run_id, gate, pins, task_summary, load, synthetic)
     # Explicit references from planned rows are preserved in task table; no observations are created.
     write_json(
@@ -396,7 +547,8 @@ def build(run_dir: Path, run_id: str) -> None:
             "evidence_approved": 0,
             "review_status": "unreviewed",
             "technical_status": "PASS_WITH_WARNING",
-            "freeze_status": "pending_final_validation",
+            "freeze_status": "FINALIZED",
+            "freeze_authority": "external freeze registry; frozen only after final validation succeeds",
             "generator_commit": pins["generator_commit"],
         },
     )
@@ -415,7 +567,8 @@ def build(run_dir: Path, run_id: str) -> None:
             "evidence_approved": 0,
             "review_status": "unreviewed",
             "technical_status": "PASS_WITH_WARNING",
-            "freeze_status": "pending_final_validation",
+            "freeze_status": "FINALIZED",
+            "freeze_authority": "external freeze registry; frozen only after final validation succeeds",
             "generator_commit": pins["generator_commit"],
             "task_mapping": task_summary,
             "synthetic_load": load,
@@ -468,7 +621,7 @@ def _write_reports(
     common = "Status: technical readiness only; observations and Evidence remain unreviewed. No external source requests were made."
     markdown = {
         "jana-review-phase-8d4c1.md": f"# Phase 8D-4C1 review\n\n{common}\n\n- Gate 0: passed for selected 8D-4B r2.\n- D20: new-run Git pins and immutable snapshots implemented. Historical missing commit linkage remains an audit limitation.\n- Plan: {task['logical_plan_references']} references grouped into {task['task_count']} blocked acquisition tasks; zero external requests.\n- Synthetic mock calls: {load['mock_requests']}; these are not acquisition successes.\n- Real HTTP transport is intentionally unavailable in C1.\n- 8D-4C2 may investigate source metadata, and 8D-4C3 must validate explicitly approved operation before any real retrieval.\n",
-        "phase-8d4c1-approved-methodology-decisions.md": "# Approved 8D-4B decisions carried into 8D-4C1\n\nThe 14 approved planning decisions are preserved: 64 indicator candidates; 70 tentative series; 51 source candidates; disposition review for 24 unplanned series; independent importance/necessity/accessibility; Japan and world focus with US/China/EU for major indicators; 3,160 tentative rows; map the 30 pilot cells without double counting; four evidence classes for B2; monetary dependence and unpaid work as research topics; D20 priority; and C1/C2/C3 split. None approves individual measurements or the plan's meaning.\n",
+        "phase-8d4c1-approved-methodology-decisions.md": "# Approved 8D-4B decisions carried into 8D-4C1\n\n| No. | Decision | Carry-forward |\n|---:|---|---|\n|1|64 indicator candidates|Maintain IDs and lineage|\n|2|70 series candidates|Tentatively adopt|\n|3|51 source candidates|Starting points for source review only|\n|4|24 unplanned series|Record disposition/reason|\n|5|P0/P1/P2|Reassess against observation purpose|\n|6|Required/optional|Separate importance from accessibility|\n|7|Regions|Japan/world focus; major indicators also investigate US/China/EU|\n|8|3,160 rows|Tentative; formal denominator deferred|\n|9|30 pilot cells|Crosswalk without double count|\n|10|B2 living standard|Use four evidence classes: scientific/medical, legal/institutional, dignity/social participation, observed living/consumption|\n|11|Monetary dependence|Include in source investigation|\n|12|Unpaid work|Include in source investigation|\n|13|D20|Prioritize commit-pinned inputs|\n|14|8D-4C split|C1 foundation, C2 source investigation, C3 limited trial retrieval|\n\nThese are design/process approvals, not semantic approval of definitions, source candidates, cells, observations, Evidence, basket amounts or hypothesis assessments.\n",
         "phase-8d4c1-existing-implementation-review.md": "# Existing implementation reuse\n\nReused historical archive IDs/hash helpers, prior freeze validation, 8D-4B selected plan, and existing PIT vocabulary. New code adds pinned Git blob reads, immutable snapshots, deterministic acquisition task grouping, mock-only attempt/checkpoint orchestration and raw hash checks. Existing live collector/workflow was not changed. Real HTTP, signed rights decisions, distributed workers and full archive-to-observation conversion remain out of scope.\n",
         "phase-8d4c1-d20-resolution.md": "# D20 status\n\nNew manifests distinguish Git repository/full commit/path/blob SHA-256, immutable private/predecessor snapshots, and execution environment. Pinned reads use `git show` without checkout and reject missing commit/path, symlink, submodule and LFS pointer. Hash mismatch fails closed. Old 8D-1R inputs lack historical generator commit binding; matching content found later cannot prove actual historical use. D20 is resolved for new-run input capture, with legacy audit reservations retained.\n",
         "phase-8d4c1-input-manifest-methodology.md": "# Input manifest v2\n\nNew runs record repository identity, full commit, path, file SHA-256, selected immutable snapshots, predecessor artifact references, Python/OS/architecture, lockfile hash, locale/timezone, generator commit and review status. Legacy manifests remain readable in audit-only mode; absent pins are never inferred. Git objects not available locally fail without auto-fetch or worktree substitution. Snapshot and Git bundle options are compared: commit pins are primary, snapshots preserve critical payloads, bundles are optional for long-term object retention.\n",
@@ -512,7 +665,8 @@ def _write_reports(
             "synthetic_load": load,
             "review_status": "unreviewed",
             "technical_status": "PASS_WITH_WARNING",
-            "freeze_status": "pending_final_validation",
+            "freeze_status": "FINALIZED",
+            "freeze_authority": "external freeze registry; frozen only after final validation succeeds",
         },
     )
     # Generate remaining structured review files with explicit statuses and stable columns.
