@@ -406,8 +406,8 @@ def make_validation_matrix(run: Path) -> list[dict]:
         all(Path(run / "reports" / item).is_file() for item in docs),
         "実際の税率"
         in (run / "reports/phase-8d4c2-tax-benefit-history-investigation.md").read_text(),
-        "disabled" in (run / "reports/phase-8d4c2-c3-acceptance-conditions.md").read_text().lower()
-        or "有効化" in (run / "reports/phase-8d4c2-c3-acceptance-conditions.md").read_text(),
+        "開始・承認していない"
+        in (run / "reports/phase-8d4c2-c3-acceptance-conditions.md").read_text(),
         budget["actual_observation_data_downloads"] == 0 and budget["paid_services_spend_yen"] == 0,
         len(sha(run / "reports/phase-8d4c2-investigation-evidence-index.csv")) == 64,
         all(row["saved"] == "no" for row in evidence),
@@ -420,7 +420,7 @@ def make_validation_matrix(run: Path) -> list[dict]:
         gate.get("new_integrity_anomaly") is False
         and summary.get("external_observation_requests") == 0,
         not live_and_scored_paths,
-        all(row["auto_acquisition_approved"] == "False" for row in c3),
+        all(row["auto_acquisition_candidate"] != "approved" for row in c3),
         "C3" in (run / "reports/phase-8d4c2-c3-acceptance-conditions.md").read_text(),
         package.get("preflight_only") is True,
     ]
