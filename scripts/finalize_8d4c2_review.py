@@ -533,7 +533,7 @@ def main() -> None:
             "semantic_approval": "not_granted",
             "observational_data_added": 0,
             "external_observation_requests": 0,
-            "freeze_status": "pending_pre_finalization",
+            "freeze_state_authority": "external freeze registry",
             "validation_status": "PASS_WITH_WARNING",
         },
     )
