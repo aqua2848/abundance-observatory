@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.local/schemas/historical/input-manifest-v2.schema.json",
+  "title": "Pinned historical run input manifest v2",
+  "type": "object",
+  "required": ["manifest_version", "phase", "run_id", "generator", "execution_environment", "inputs", "review_status"],
+  "properties": {
+    "manifest_version": {"const": 2},
+    "phase": {"type": "string"},
+    "run_id": {"type": "string", "minLength": 1},
+    "generator": {"type": "object", "required": ["repository", "commit", "path", "sha256"], "properties": {"repository": {"type": "string"}, "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}, "path": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}, "additionalProperties": true},
+    "execution_environment": {"type": "object", "required": ["python_version", "os", "architecture", "lockfile_sha256"], "properties": {"python_version": {"type": "string"}, "os": {"type": "string"}, "architecture": {"type": "string"}, "lockfile_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}}, "additionalProperties": true},
+    "inputs": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["input_type", "sha256"], "properties": {"input_type": {"enum": ["git_managed_code", "git_managed_methodology", "git_managed_config", "external_raw", "private_config", "predecessor_artifact", "execution_environment"]}, "repository": {"type": "string"}, "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}, "path": {"type": "string"}, "immutable_path": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "run_id": {"type": "string"}, "artifact_path": {"type": "string"}}, "additionalProperties": true}},
+    "review_status": {"const": "unreviewed"}
+  },
+  "additionalProperties": true
+}

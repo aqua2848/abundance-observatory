@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abundance-observatory.local/schemas/historical/acquisition-run.schema.json",
+  "title": "Historical acquisition operations (offline-first, reviewable)",
+  "$defs": {
+    "attemptEvent": {
+      "type": "object",
+      "required": ["event", "execution_mode", "review_status"],
+      "properties": {
+        "event": {"enum": ["started", "finished", "policy_rejected"]},
+        "attempt_id": {"type": ["string", "null"]},
+        "task_id": {"type": "string"},
+        "attempt_sequence": {"type": ["integer", "null"], "minimum": 1},
+        "execution_mode": {"enum": ["mock", "synthetic", "external"]},
+        "http_status": {"type": ["integer", "null"], "minimum": 100, "maximum": 599},
+        "body_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "review_status": {"const": "unreviewed"}
+      },
+      "additionalProperties": true
+    },
+    "checkpoint": {
+      "type": "object",
+      "required": ["run_id", "plan_id", "plan_version", "plan_hash", "completed_task_ids", "state"],
+      "properties": {
+        "run_id": {"type": "string"},
+        "plan_id": {"type": "string"},
+        "plan_version": {"type": "string"},
+        "plan_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "completed_task_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "unknown_outcome_task_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "state": {"enum": ["initialized", "running", "partial", "completed", "interrupted", "interrupted_unknown_outcome", "partial_policy_blocked"]}
+      },
+      "additionalProperties": true
+    },
+    "acquisitionPolicy": {
+      "type": "object",
+      "required": ["policy_id", "terms_status", "access_status", "save_status", "redistribution_status", "review_status"],
+      "properties": {
+        "policy_id": {"type": "string"},
+        "terms_status": {"enum": ["permitted", "prohibited", "restricted", "unknown", "review_required"]},
+        "access_status": {"enum": ["permitted", "prohibited", "restricted", "unknown", "review_required"]},
+        "save_status": {"enum": ["permitted", "prohibited", "restricted", "unknown", "review_required"]},
+        "redistribution_status": {"enum": ["permitted", "prohibited", "restricted", "unknown", "review_required"]},
+        "review_status": {"const": "unreviewed"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "type": "object",
+  "required": ["run_id", "plan_id", "plan_version", "plan_hash", "tasks_hash", "tasks", "review_status", "execution_mode"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "plan_id": {"type": "string", "minLength": 1},
+    "plan_version": {"type": "string", "minLength": 1},
+    "plan_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "tasks_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "tasks": {"type": "array", "items": {"type": "object", "required": ["task_id", "request_fingerprint", "policy_id", "state", "plan_cell_ids"], "properties": {"task_id": {"type": "string"}, "request_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "policy_id": {"type": "string"}, "state": {"enum": ["pending", "blocked", "ready", "running", "retry_wait", "succeeded", "failed_retryable", "failed_permanent", "skipped_existing", "interrupted", "quarantined", "cancelled"]}, "plan_cell_ids": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": true}},
+    "review_status": {"const": "unreviewed"},
+    "execution_mode": {"enum": ["mock_only", "synthetic", "external"]}
+  },
+  "additionalProperties": true
+}

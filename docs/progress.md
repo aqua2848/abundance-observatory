@@ -918,3 +918,10 @@
 - 新規source retrieval manifestの再実行時に最初のIRENA response timestamp metadataが上書きされた。原PDFは保持し、同じhashの別コピーを再取得して開始・完了時刻/Content-Type/hashを保存。元の成功responseの正確な取得時刻は復元していない。mtimeは取得時刻として使わない。
 - IFRの詳細stock/density、IFR exact unit values、ロボット作業当たり費用/労働投入、同条件AI model capability、品質調整済みタスク価格、IRENA全版seriesは取得不足。METR TH2はモデル別seriesとして取得不能。source termsがunknownの資料は非公開のままにする。
 - 公開方法論・既存データを変えず、進捗記録と汎用検証記述のみを更新。private source bodies, packet, store, reportはGit対象外。Phase 8C-3R-3Dと仮説再評価は未着手、JANA・ユーザーのレビュー/承認待ち。
+# Phase 8D-4C1 — acquisition operations and D20
+
+- Implemented an offline-only acquisition module with commit-pinned Git inputs, immutable snapshots, deterministic task grouping, append-only mock attempt records, bounded retry/rate state, raw hash validation, and checkpoint recovery.
+- Added versioned input and acquisition-run schemas plus synthetic tests. Real external HTTP remains disabled; this phase performs no external dataset retrieval.
+- D20 is addressed for new runs. Legacy manifests without a proven generator commit remain audit-only; later content matches do not establish historical use.
+- The selected 8D-4B r2 plan remains unreviewed and unchanged. Its 3,160 cells are plan references, not request or observation counts.
+- Detailed verification and any residual technical blockers will be recorded in the private 8D-4C1 run report after the complete regression suite.
